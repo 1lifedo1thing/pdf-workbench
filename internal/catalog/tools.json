@@ -1,0 +1,1513 @@
+[
+  {
+    "id": "merge-pdf",
+    "name": "PDF合并",
+    "categories": [
+      "经常使用的",
+      "整理"
+    ],
+    "source": "https://tools.pdf24.org/zh/merge-pdf",
+    "status": "available",
+    "capability": "merge-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "选择 A 和 B，上移 B，导出后依次读取 B、A。"
+  },
+  {
+    "id": "split-pdf",
+    "name": "PDF拆分",
+    "categories": [
+      "经常使用的",
+      "整理"
+    ],
+    "source": "https://tools.pdf24.org/zh/split-pdf",
+    "status": "planned",
+    "capability": "split-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+  },
+  {
+    "id": "compress-pdf",
+    "name": "PDF压缩",
+    "categories": [
+      "经常使用的",
+      "优化与修复"
+    ],
+    "source": "https://tools.pdf24.org/zh/compress-pdf",
+    "status": "planned",
+    "capability": "compress-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "比较输入和输出的页数、可读文字和渲染质量。"
+  },
+  {
+    "id": "edit-pdf",
+    "name": "PDF编辑",
+    "categories": [
+      "经常使用的",
+      "编辑"
+    ],
+    "source": "https://tools.pdf24.org/zh/edit-pdf",
+    "status": "planned",
+    "capability": "edit-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+  },
+  {
+    "id": "sign-pdf",
+    "name": "PDF签署",
+    "categories": [
+      "经常使用的",
+      "安全与隐私"
+    ],
+    "source": "https://tools.pdf24.org/zh/sign-pdf",
+    "status": "planned",
+    "capability": "sign-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "分别以允许和受限的输入核对处理结果。"
+  },
+  {
+    "id": "create-pdf",
+    "name": "生成PDF",
+    "categories": [
+      "经常使用的",
+      "创建"
+    ],
+    "source": "https://tools.pdf24.org/zh/create-pdf",
+    "status": "planned",
+    "capability": "create-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "打开生成结果，核对样本文字、图形和页数。"
+  },
+  {
+    "id": "pdf-converter",
+    "name": "PDF转换器",
+    "categories": [
+      "经常使用的"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-converter",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "images-to-pdf",
+    "name": "图片转PDF",
+    "categories": [
+      "经常使用的",
+      "创建",
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/images-to-pdf",
+    "status": "planned",
+    "capability": "images-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "打开生成结果，核对样本文字、图形和页数。"
+  },
+  {
+    "id": "pdf-to-images",
+    "name": "PDF转图像",
+    "categories": [
+      "经常使用的",
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-images",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "write-pdf",
+    "name": "撰写 PDF",
+    "categories": [
+      "创建"
+    ],
+    "source": "https://tools.pdf24.org/zh/write-pdf",
+    "status": "planned",
+    "capability": "write-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "打开生成结果，核对样本文字、图形和页数。"
+  },
+  {
+    "id": "scan-pdf",
+    "name": "用摄像头创建PDF文件",
+    "categories": [
+      "创建"
+    ],
+    "source": "https://tools.pdf24.org/zh/scan-pdf",
+    "status": "planned",
+    "capability": "scan-pdf",
+    "platformRequirement": "相机和设备授权",
+    "acceptance": "打开生成结果，核对样本文字、图形和页数。"
+  },
+  {
+    "id": "straighten-pdf",
+    "name": "扫描件纠偏",
+    "categories": [
+      "创建"
+    ],
+    "source": "https://tools.pdf24.org/zh/straighten-pdf",
+    "status": "planned",
+    "capability": "straighten-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "打开生成结果，核对样本文字、图形和页数。"
+  },
+  {
+    "id": "webpage-to-pdf",
+    "name": "网页转PDF",
+    "categories": [
+      "创建"
+    ],
+    "source": "https://tools.pdf24.org/zh/webpage-to-pdf",
+    "status": "planned",
+    "capability": "webpage-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "打开生成结果，核对样本文字、图形和页数。"
+  },
+  {
+    "id": "create-photo-collage",
+    "name": "制作照片拼图",
+    "categories": [
+      "创建"
+    ],
+    "source": "https://tools.pdf24.org/zh/create-photo-collage",
+    "status": "planned",
+    "capability": "create-photo-collage",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "打开生成结果，核对样本文字、图形和页数。"
+  },
+  {
+    "id": "create-card",
+    "name": "制作贺卡",
+    "categories": [
+      "创建"
+    ],
+    "source": "https://tools.pdf24.org/zh/create-card",
+    "status": "planned",
+    "capability": "create-card",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "打开生成结果，核对样本文字、图形和页数。"
+  },
+  {
+    "id": "create-fillable-pdf-form",
+    "name": "创建PDF表单",
+    "categories": [
+      "创建"
+    ],
+    "source": "https://tools.pdf24.org/zh/create-fillable-pdf-form",
+    "status": "planned",
+    "capability": "create-fillable-pdf-form",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "打开生成结果，核对样本文字、图形和页数。"
+  },
+  {
+    "id": "create-job-application",
+    "name": "创建PDF求职申请书",
+    "categories": [
+      "创建"
+    ],
+    "source": "https://tools.pdf24.org/zh/create-job-application",
+    "status": "planned",
+    "capability": "create-job-application",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "打开生成结果，核对样本文字、图形和页数。"
+  },
+  {
+    "id": "generate-qr-code",
+    "name": "生成二维码",
+    "categories": [
+      "创建"
+    ],
+    "source": "https://tools.pdf24.org/zh/generate-qr-code",
+    "status": "planned",
+    "capability": "generate-qr-code",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "解码结果与输入文本一致。"
+  },
+  {
+    "id": "create-invoice",
+    "name": "创建发票",
+    "categories": [
+      "发票"
+    ],
+    "source": "https://tools.pdf24.org/zh/create-invoice",
+    "status": "planned",
+    "capability": "create-invoice",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用两行不同税率的明细核对税额和合计。"
+  },
+  {
+    "id": "create-invoice-visually",
+    "name": "可视化创建PDF发票",
+    "categories": [
+      "发票"
+    ],
+    "source": "https://tools.pdf24.org/zh/create-invoice-visually",
+    "status": "planned",
+    "capability": "create-invoice-visually",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用两行不同税率的明细核对税额和合计。"
+  },
+  {
+    "id": "create-electronic-invoice",
+    "name": "创建电子发票",
+    "categories": [
+      "发票"
+    ],
+    "source": "https://tools.pdf24.org/zh/create-electronic-invoice",
+    "status": "planned",
+    "capability": "create-electronic-invoice",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用两行不同税率的明细核对税额和合计。"
+  },
+  {
+    "id": "pdf-to-e-invoice",
+    "name": "PDF 发票转电子发票",
+    "categories": [
+      "发票"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-e-invoice",
+    "status": "planned",
+    "capability": "pdf-to-e-invoice",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用两行不同税率的明细核对税额和合计。"
+  },
+  {
+    "id": "xml-invoice-to-pdf",
+    "name": "XML 电子发票转 PDF",
+    "categories": [
+      "发票"
+    ],
+    "source": "https://tools.pdf24.org/zh/xml-invoice-to-pdf",
+    "status": "planned",
+    "capability": "xml-invoice-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用两行不同税率的明细核对税额和合计。"
+  },
+  {
+    "id": "validate-e-invoice",
+    "name": "验证电子发票",
+    "categories": [
+      "发票"
+    ],
+    "source": "https://tools.pdf24.org/zh/validate-e-invoice",
+    "status": "planned",
+    "capability": "validate-e-invoice",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "分别验证有效发票和缺少必填字段的样本。"
+  },
+  {
+    "id": "annotate-pdf",
+    "name": "注释PDF",
+    "categories": [
+      "编辑"
+    ],
+    "source": "https://tools.pdf24.org/zh/annotate-pdf",
+    "status": "planned",
+    "capability": "annotate-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+  },
+  {
+    "id": "fill-out-pdf",
+    "name": "填写PDF",
+    "categories": [
+      "编辑"
+    ],
+    "source": "https://tools.pdf24.org/zh/fill-out-pdf",
+    "status": "planned",
+    "capability": "fill-out-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+  },
+  {
+    "id": "make-pdf-fillable",
+    "name": "使PDF可填写",
+    "categories": [
+      "编辑"
+    ],
+    "source": "https://tools.pdf24.org/zh/make-pdf-fillable",
+    "status": "planned",
+    "capability": "make-pdf-fillable",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+  },
+  {
+    "id": "add-watermark",
+    "name": "在PDF文件添加水印",
+    "categories": [
+      "编辑"
+    ],
+    "source": "https://tools.pdf24.org/zh/add-watermark",
+    "status": "planned",
+    "capability": "add-watermark",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+  },
+  {
+    "id": "add-page-numbers",
+    "name": "在PDF文件添加页码",
+    "categories": [
+      "编辑"
+    ],
+    "source": "https://tools.pdf24.org/zh/add-page-numbers",
+    "status": "planned",
+    "capability": "add-page-numbers",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+  },
+  {
+    "id": "overlay-pdf",
+    "name": "PDF叠加",
+    "categories": [
+      "编辑"
+    ],
+    "source": "https://tools.pdf24.org/zh/overlay-pdf",
+    "status": "planned",
+    "capability": "overlay-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+  },
+  {
+    "id": "crop-pdf",
+    "name": "裁剪 PDF",
+    "categories": [
+      "编辑"
+    ],
+    "source": "https://tools.pdf24.org/zh/crop-pdf",
+    "status": "planned",
+    "capability": "crop-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+  },
+  {
+    "id": "change-pdf-page-size",
+    "name": "更改 PDF 页面大小",
+    "categories": [
+      "编辑"
+    ],
+    "source": "https://tools.pdf24.org/zh/change-pdf-page-size",
+    "status": "planned",
+    "capability": "change-pdf-page-size",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+  },
+  {
+    "id": "change-pdf-doc-info",
+    "name": "修改 PDF 文档信息",
+    "categories": [
+      "编辑"
+    ],
+    "source": "https://tools.pdf24.org/zh/change-pdf-doc-info",
+    "status": "planned",
+    "capability": "change-pdf-doc-info",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+  },
+  {
+    "id": "analyze-pdf",
+    "name": "PDF信息",
+    "categories": [
+      "编辑"
+    ],
+    "source": "https://tools.pdf24.org/zh/analyze-pdf",
+    "status": "planned",
+    "capability": "analyze-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+  },
+  {
+    "id": "assemble-pdf",
+    "name": "PDF组合",
+    "categories": [
+      "整理"
+    ],
+    "source": "https://tools.pdf24.org/zh/assemble-pdf",
+    "status": "planned",
+    "capability": "assemble-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+  },
+  {
+    "id": "rearrange-pdf-pages",
+    "name": "PDF页面重排",
+    "categories": [
+      "整理"
+    ],
+    "source": "https://tools.pdf24.org/zh/rearrange-pdf-pages",
+    "status": "planned",
+    "capability": "rearrange-pdf-pages",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+  },
+  {
+    "id": "remove-pdf-pages",
+    "name": "删除PDF页面",
+    "categories": [
+      "整理"
+    ],
+    "source": "https://tools.pdf24.org/zh/remove-pdf-pages",
+    "status": "planned",
+    "capability": "remove-pdf-pages",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+  },
+  {
+    "id": "extract-pdf-pages",
+    "name": "PDF页面提取",
+    "categories": [
+      "整理"
+    ],
+    "source": "https://tools.pdf24.org/zh/extract-pdf-pages",
+    "status": "planned",
+    "capability": "extract-pdf-pages",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+  },
+  {
+    "id": "rotate-pdf-pages",
+    "name": "旋转PDF页面",
+    "categories": [
+      "整理"
+    ],
+    "source": "https://tools.pdf24.org/zh/rotate-pdf-pages",
+    "status": "planned",
+    "capability": "rotate-pdf-pages",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+  },
+  {
+    "id": "pages-per-sheet",
+    "name": "每页页面数",
+    "categories": [
+      "整理"
+    ],
+    "source": "https://tools.pdf24.org/zh/pages-per-sheet",
+    "status": "planned",
+    "capability": "pages-per-sheet",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+  },
+  {
+    "id": "print-pdf",
+    "name": "打印PDF",
+    "categories": [
+      "整理"
+    ],
+    "source": "https://tools.pdf24.org/zh/print-pdf",
+    "status": "planned",
+    "capability": "print-pdf",
+    "platformRequirement": "系统打印接口",
+    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+  },
+  {
+    "id": "create-pdf-booklet",
+    "name": "制作小册子",
+    "categories": [
+      "整理"
+    ],
+    "source": "https://tools.pdf24.org/zh/create-pdf-booklet",
+    "status": "planned",
+    "capability": "create-pdf-booklet",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+  },
+  {
+    "id": "print-pdf-as-poster",
+    "name": "将PDF打印成海报",
+    "categories": [
+      "整理"
+    ],
+    "source": "https://tools.pdf24.org/zh/print-pdf-as-poster",
+    "status": "planned",
+    "capability": "print-pdf-as-poster",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+  },
+  {
+    "id": "halve-pdf-pages",
+    "name": "将PDF页面裁切为两半",
+    "categories": [
+      "整理"
+    ],
+    "source": "https://tools.pdf24.org/zh/halve-pdf-pages",
+    "status": "planned",
+    "capability": "halve-pdf-pages",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+  },
+  {
+    "id": "bookmark-pdf",
+    "name": "为PDF添加书签",
+    "categories": [
+      "整理"
+    ],
+    "source": "https://tools.pdf24.org/zh/bookmark-pdf",
+    "status": "planned",
+    "capability": "bookmark-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+  },
+  {
+    "id": "extract-images",
+    "name": "从PDF文件中提取图像",
+    "categories": [
+      "整理"
+    ],
+    "source": "https://tools.pdf24.org/zh/extract-images",
+    "status": "planned",
+    "capability": "extract-images",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+  },
+  {
+    "id": "copy-from-pdf",
+    "name": "从 PDF 复制",
+    "categories": [
+      "整理"
+    ],
+    "source": "https://tools.pdf24.org/zh/copy-from-pdf",
+    "status": "planned",
+    "capability": "copy-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+  },
+  {
+    "id": "convert-pdf-to-grayscale",
+    "name": "PDF转灰度",
+    "categories": [
+      "优化与修复"
+    ],
+    "source": "https://tools.pdf24.org/zh/convert-pdf-to-grayscale",
+    "status": "planned",
+    "capability": "convert-pdf-to-grayscale",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "比较输入和输出的页数、可读文字和渲染质量。"
+  },
+  {
+    "id": "invert-pdf",
+    "name": "PDF反色",
+    "categories": [
+      "优化与修复"
+    ],
+    "source": "https://tools.pdf24.org/zh/invert-pdf",
+    "status": "planned",
+    "capability": "invert-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "比较输入和输出的页数、可读文字和渲染质量。"
+  },
+  {
+    "id": "web-optimize-pdf",
+    "name": "优化PDF",
+    "categories": [
+      "优化与修复"
+    ],
+    "source": "https://tools.pdf24.org/zh/web-optimize-pdf",
+    "status": "planned",
+    "capability": "web-optimize-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "比较输入和输出的页数、可读文字和渲染质量。"
+  },
+  {
+    "id": "ocr-pdf",
+    "name": "PDF 文本识别",
+    "categories": [
+      "优化与修复"
+    ],
+    "source": "https://tools.pdf24.org/zh/ocr-pdf",
+    "status": "planned",
+    "capability": "ocr-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用中英文扫描页验证识别文字和位置。"
+  },
+  {
+    "id": "repair-pdf",
+    "name": "修复 PDF",
+    "categories": [
+      "优化与修复"
+    ],
+    "source": "https://tools.pdf24.org/zh/repair-pdf",
+    "status": "planned",
+    "capability": "repair-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "比较输入和输出的页数、可读文字和渲染质量。"
+  },
+  {
+    "id": "rasterize-pdf",
+    "name": "栅格化 PDF",
+    "categories": [
+      "优化与修复"
+    ],
+    "source": "https://tools.pdf24.org/zh/rasterize-pdf",
+    "status": "planned",
+    "capability": "rasterize-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "比较输入和输出的页数、可读文字和渲染质量。"
+  },
+  {
+    "id": "flatten-pdf",
+    "name": "扁平化PDF文件",
+    "categories": [
+      "优化与修复",
+      "安全与隐私"
+    ],
+    "source": "https://tools.pdf24.org/zh/flatten-pdf",
+    "status": "planned",
+    "capability": "flatten-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "比较输入和输出的页数、可读文字和渲染质量。"
+  },
+  {
+    "id": "pdf-to-pdfa",
+    "name": "PDF转PDF/A",
+    "categories": [
+      "优化与修复",
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-pdfa",
+    "status": "planned",
+    "capability": "pdf-to-pdfa",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "比较输入和输出的页数、可读文字和渲染质量。"
+  },
+  {
+    "id": "lock-pdf",
+    "name": "用密码保护PDF",
+    "categories": [
+      "安全与隐私"
+    ],
+    "source": "https://tools.pdf24.org/zh/lock-pdf",
+    "status": "planned",
+    "capability": "lock-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "分别以允许和受限的输入核对处理结果。"
+  },
+  {
+    "id": "unlock-pdf",
+    "name": "移除PDF密码保护",
+    "categories": [
+      "安全与隐私"
+    ],
+    "source": "https://tools.pdf24.org/zh/unlock-pdf",
+    "status": "planned",
+    "capability": "unlock-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "分别以允许和受限的输入核对处理结果。"
+  },
+  {
+    "id": "redact-pdf",
+    "name": "PDF涂黑",
+    "categories": [
+      "安全与隐私"
+    ],
+    "source": "https://tools.pdf24.org/zh/redact-pdf",
+    "status": "planned",
+    "capability": "redact-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "涂黑唯一字符串并检查全文提取、检索和渲染结果。"
+  },
+  {
+    "id": "remove-pdf-metadata",
+    "name": "移除PDF元数据",
+    "categories": [
+      "安全与隐私"
+    ],
+    "source": "https://tools.pdf24.org/zh/remove-pdf-metadata",
+    "status": "planned",
+    "capability": "remove-pdf-metadata",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "分别以允许和受限的输入核对处理结果。"
+  },
+  {
+    "id": "generate-password",
+    "name": "生成密码",
+    "categories": [
+      "安全与隐私"
+    ],
+    "source": "https://tools.pdf24.org/zh/generate-password",
+    "status": "planned",
+    "capability": "generate-password",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "检查长度与所选字符集。"
+  },
+  {
+    "id": "view-pdf",
+    "name": "查看PDF和其他文件",
+    "categories": [
+      "查看与检查"
+    ],
+    "source": "https://tools.pdf24.org/zh/view-pdf",
+    "status": "planned",
+    "capability": "view-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用有已知标记的两页文档核对检查结果。"
+  },
+  {
+    "id": "compare-pdf",
+    "name": "比较PDF文件",
+    "categories": [
+      "查看与检查"
+    ],
+    "source": "https://tools.pdf24.org/zh/compare-pdf",
+    "status": "planned",
+    "capability": "compare-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用有已知标记的两页文档核对检查结果。"
+  },
+  {
+    "id": "search-pdf",
+    "name": "在 PDF 中搜索",
+    "categories": [
+      "查看与检查"
+    ],
+    "source": "https://tools.pdf24.org/zh/search-pdf",
+    "status": "planned",
+    "capability": "search-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用有已知标记的两页文档核对检查结果。"
+  },
+  {
+    "id": "validate-pdfa",
+    "name": "检查 PDF/A",
+    "categories": [
+      "查看与检查"
+    ],
+    "source": "https://tools.pdf24.org/zh/validate-pdfa",
+    "status": "planned",
+    "capability": "validate-pdfa",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "分别检查符合和违反目标规范的样本。"
+  },
+  {
+    "id": "verify-pdf-signatures",
+    "name": "验证 PDF 签名",
+    "categories": [
+      "查看与检查"
+    ],
+    "source": "https://tools.pdf24.org/zh/verify-pdf-signatures",
+    "status": "planned",
+    "capability": "verify-pdf-signatures",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "比较有效签名和签名后修改的样本。"
+  },
+  {
+    "id": "set-pdf-viewer-preferences",
+    "name": "设置 PDF 查看器偏好",
+    "categories": [
+      "查看与检查"
+    ],
+    "source": "https://tools.pdf24.org/zh/set-pdf-viewer-preferences",
+    "status": "planned",
+    "capability": "set-pdf-viewer-preferences",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "用有已知标记的两页文档核对检查结果。"
+  },
+  {
+    "id": "convert-to-pdf",
+    "name": "转换为PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/convert-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "word-to-pdf",
+    "name": "Word转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/word-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "powerpoint-to-pdf",
+    "name": "PowerPoint转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/powerpoint-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "excel-to-pdf",
+    "name": "Excel转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/excel-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "publisher-to-pdf",
+    "name": "Publisher转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/publisher-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "jpg-to-pdf",
+    "name": "JPG转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/jpg-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "png-to-pdf",
+    "name": "PNG转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/png-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "webp-to-pdf",
+    "name": "WEBP转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/webp-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "heic-to-pdf",
+    "name": "HEIC转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/heic-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "svg-to-pdf",
+    "name": "SVG转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/svg-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "tiff-to-pdf",
+    "name": "TIFF转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/tiff-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "docx-to-pdf",
+    "name": "DOCX转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/docx-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "pptx-to-pdf",
+    "name": "PPTX转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/pptx-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "xlsx-to-pdf",
+    "name": "XLSX转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/xlsx-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "doc-to-pdf",
+    "name": "DOC转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/doc-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "ppt-to-pdf",
+    "name": "PPT转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/ppt-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "xls-to-pdf",
+    "name": "XLS转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/xls-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "odt-to-pdf",
+    "name": "ODT转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/odt-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "odg-to-pdf",
+    "name": "ODG转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/odg-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "ods-to-pdf",
+    "name": "ODS转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/ods-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "odp-to-pdf",
+    "name": "ODP转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/odp-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "txt-to-pdf",
+    "name": "文本转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/txt-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "rtf-to-pdf",
+    "name": "RTF转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/rtf-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "epub-to-pdf",
+    "name": "EPUB转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/epub-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "ps-to-pdf",
+    "name": "PS转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/ps-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "markdown-to-pdf",
+    "name": "Markdown转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/markdown-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "pub-to-pdf",
+    "name": "PUB转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/pub-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "udf-to-pdf",
+    "name": "UDF转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/udf-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "ofd-to-pdf",
+    "name": "OFD转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/ofd-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "eml-to-pdf",
+    "name": "EML转PDF",
+    "categories": [
+      "转换为PDF"
+    ],
+    "source": "https://tools.pdf24.org/zh/eml-to-pdf",
+    "status": "planned",
+    "capability": "import-to-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
+  },
+  {
+    "id": "convert-from-pdf",
+    "name": "将PDF转换成…",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/convert-from-pdf",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-word",
+    "name": "PDF转Word",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-word",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-powerpoint",
+    "name": "PDF转PowerPoint",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-powerpoint",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-excel",
+    "name": "PDF转Excel",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-excel",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-jpg",
+    "name": "PDF转JPG",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-jpg",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-png",
+    "name": "PDF转PNG",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-png",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-svg",
+    "name": "PDF转SVG",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-svg",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-tiff",
+    "name": "PDF转TIFF",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-tiff",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-docx",
+    "name": "PDF转DOCX",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-docx",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-pptx",
+    "name": "PDF转PPTX",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-pptx",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-xlsx",
+    "name": "PDF转XLSX",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-xlsx",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-odt",
+    "name": "PDF转ODT",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-odt",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-ods",
+    "name": "PDF转ODS",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-ods",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-odp",
+    "name": "PDF转ODP",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-odp",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-txt",
+    "name": "PDF转文本",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-txt",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-rtf",
+    "name": "PDF转RTF",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-rtf",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-epub",
+    "name": "PDF转EPUB",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-epub",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-html",
+    "name": "PDF转HTML",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-html",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "pdf-to-markdown",
+    "name": "PDF转Markdown",
+    "categories": [
+      "从PDF转换"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-to-markdown",
+    "status": "planned",
+    "capability": "export-from-pdf",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+  },
+  {
+    "id": "compress-images",
+    "name": "图片压缩",
+    "categories": [
+      "转换图像"
+    ],
+    "source": "https://tools.pdf24.org/zh/compress-images",
+    "status": "planned",
+    "capability": "convert-image",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "解码输出图片，核对尺寸、方向和颜色。"
+  },
+  {
+    "id": "heic-to-jpg",
+    "name": "HEIC 转换为 JPG",
+    "categories": [
+      "转换图像"
+    ],
+    "source": "https://tools.pdf24.org/zh/heic-to-jpg",
+    "status": "planned",
+    "capability": "convert-image",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "解码输出图片，核对尺寸、方向和颜色。"
+  },
+  {
+    "id": "heic-to-png",
+    "name": "HEIC 转换为 PNG",
+    "categories": [
+      "转换图像"
+    ],
+    "source": "https://tools.pdf24.org/zh/heic-to-png",
+    "status": "planned",
+    "capability": "convert-image",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "解码输出图片，核对尺寸、方向和颜色。"
+  },
+  {
+    "id": "webp-to-jpg",
+    "name": "WEBP 转换为 JPG",
+    "categories": [
+      "转换图像"
+    ],
+    "source": "https://tools.pdf24.org/zh/webp-to-jpg",
+    "status": "planned",
+    "capability": "convert-image",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "解码输出图片，核对尺寸、方向和颜色。"
+  },
+  {
+    "id": "webp-to-png",
+    "name": "WEBP 转换为 PNG",
+    "categories": [
+      "转换图像"
+    ],
+    "source": "https://tools.pdf24.org/zh/webp-to-png",
+    "status": "planned",
+    "capability": "convert-image",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "解码输出图片，核对尺寸、方向和颜色。"
+  },
+  {
+    "id": "svg-to-jpg",
+    "name": "SVG 转换为 JPG",
+    "categories": [
+      "转换图像"
+    ],
+    "source": "https://tools.pdf24.org/zh/svg-to-jpg",
+    "status": "planned",
+    "capability": "convert-image",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "解码输出图片，核对尺寸、方向和颜色。"
+  },
+  {
+    "id": "svg-to-png",
+    "name": "SVG 转换为 PNG",
+    "categories": [
+      "转换图像"
+    ],
+    "source": "https://tools.pdf24.org/zh/svg-to-png",
+    "status": "planned",
+    "capability": "convert-image",
+    "platformRequirement": "文件输入输出",
+    "acceptance": "解码输出图片，核对尺寸、方向和颜色。"
+  },
+  {
+    "id": "creator",
+    "name": "PDF24 Creator",
+    "categories": [
+      "桌面"
+    ],
+    "source": "https://tools.pdf24.org/zh/creator",
+    "status": "planned",
+    "capability": "creator",
+    "platformRequirement": "桌面系统",
+    "acceptance": "在支持的桌面系统中打开或打印样本文档，核对页数。"
+  },
+  {
+    "id": "pdf-printer",
+    "name": "PDF 打印机",
+    "categories": [
+      "桌面"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-printer",
+    "status": "planned",
+    "capability": "pdf-printer",
+    "platformRequirement": "系统打印驱动",
+    "acceptance": "在支持的桌面系统中打开或打印样本文档，核对页数。"
+  },
+  {
+    "id": "pdf-reader",
+    "name": "PDF阅读器",
+    "categories": [
+      "桌面"
+    ],
+    "source": "https://tools.pdf24.org/zh/pdf-reader",
+    "status": "planned",
+    "capability": "pdf-reader",
+    "platformRequirement": "桌面系统",
+    "acceptance": "在支持的桌面系统中打开或打印样本文档，核对页数。"
+  }
+]

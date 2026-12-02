@@ -1,0 +1,7 @@
+.git
+tmp
+dist
+client/dist
+cmd/pdfworkbench/web/*
+!cmd/pdfworkbench/web/BUILD.txt
+/client/.nsgo/

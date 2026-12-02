@@ -1,0 +1,9 @@
+name: PDF工作台
+id: org.pdfworkbench.app
+version: 0.1.0
+build:
+  output: dist
+  installers: false
+  targets: [web, linux_x64, windows_x64, macos_arm64, android_arm64, ios]
+licenses:
+  allow: [pdfworkbench]

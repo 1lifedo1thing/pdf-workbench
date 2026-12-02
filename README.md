@@ -31,7 +31,7 @@
 
 `make native` 构建 Linux x64 软件包，输出位于 `dist/native/`。Linux 图形运行需要支持 GtkFileDialog 的 GTK 4.10 或以上版本。原生端直接打开所选文件，在后台生成缩略图，将结果暂存在应用缓存，并通过系统对话框导出。
 
-其他平台在 `app` 目录运行以下命令，目标可换为 `macos_arm64`、`android_arm64` 或 `ios_simulator`。Apple 目标需要 macOS 和 Xcode。
+应用界面使用跨平台框架 [NSGo](https://nsgo.dev/) 构建。其他平台在 `app` 目录运行以下命令，目标可换为 `macos_arm64`、`android_arm64` 或 `ios_simulator`。Apple 目标需要 macOS 和 Xcode。
 
 ```sh
 go run github.com/nsgo-dev/nsgo/cmd/nsgo@v0.4.0 build -target windows_x64

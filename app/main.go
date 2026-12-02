@@ -39,7 +39,7 @@ var toolCopyByID = map[request.Tool]toolCopy{
 	request.ReorderPDF: {locales.ReorderTitle, locales.ReorderDescription},
 }
 
-//go:embed assets/Icon.png
+//go:embed assets/BrandMark.png
 var brandPNG []byte
 
 var brandMark = func() core.ImageSource {

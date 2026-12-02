@@ -78,10 +78,10 @@ def assemble(nsgo, staging, output):
 
     index = app / "index.html"
     html = index.read_text().replace("<html>", '<html lang="zh-CN">', 1)
-    favicon = write_hashed(app, "brand-mark.svg", (site / "brand-mark.svg").read_bytes())
+    favicon = write_hashed(app, "brand-mark.png", (site / "brand-mark.png").read_bytes())
     html = html.replace(
         "</head>",
-        f'<link rel="icon" type="image/svg+xml" sizes="any" href="./{favicon}">\n</head>',
+        f'<link rel="icon" type="image/png" sizes="16x16" href="./{favicon}">\n</head>',
         1,
     )
     marker = '<script type="module"'

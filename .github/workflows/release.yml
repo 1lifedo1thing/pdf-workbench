@@ -24,9 +24,6 @@ jobs:
       - uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
-          cache-dependency-path: |
-            go.sum
-            client/go.sum
       - run: make test
       - name: Resolve release channel
         id: version
@@ -36,14 +33,53 @@ jobs:
               echo "channel=dev" >> "$GITHUB_OUTPUT"
               ;;
             refs/tags/*)
-              version=$(sed -n 's/^version: //p' client/nsgo.yaml)
+              version=$(sed -n 's/^version: //p' app/nsgo.yaml)
               if [[ ! $GITHUB_REF_NAME =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ || $GITHUB_REF_NAME != "v$version" ]]; then
-                echo "::error::Release tag must match the version in client/nsgo.yaml"
+                echo "::error::Release tag must match the version in app/nsgo.yaml"
                 exit 1
               fi
               echo "channel=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
               ;;
           esac
+
+  web:
+    needs: test
+    runs-on: ubuntu-24.04
+    env:
+      CHANNEL: ${{ needs.test.outputs.channel }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
+      - run: sudo apt-get update && sudo apt-get install -y brotli
+      - run: make web
+      - if: env.CHANNEL != ''
+        run: mv dist/pdf-workbench-web.zip "dist/pdf-workbench-$CHANNEL-web.zip"
+      - uses: actions/upload-artifact@v7.0.2
+        if: env.CHANNEL != ''
+        with:
+          name: packages-web
+          path: dist/pdf-workbench-${{ env.CHANNEL }}-web.zip
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: dist/web
+
+  pages:
+    needs: web
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
 
   package:
     needs: test
@@ -54,8 +90,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - target: server-linux-x64
-            runner: ubuntu-24.04
           - target: linux_x64
             runner: ubuntu-24.04
           - target: windows_x64
@@ -71,9 +105,6 @@ jobs:
       - uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
-          cache-dependency-path: |
-            go.sum
-            client/go.sum
       - name: Build and archive
         shell: bash
         env:
@@ -84,13 +115,7 @@ jobs:
           output="$RUNNER_TEMP/packages"
           mkdir -p "$output"
           asset="$output/pdf-workbench-$CHANNEL-${TARGET//_/-}"
-          if [[ $TARGET == server-linux-x64 ]]; then
-            make build
-            tar -czf "$asset.tar.gz" -C dist pdfworkbench -C .. LICENSE README.md
-            exit 0
-          fi
-
-          (cd client && go run github.com/nsgo-dev/nsgo/cmd/nsgo@v0.4.0 build -target "$TARGET" -output "$RUNNER_TEMP/nsgo")
+          (cd app && go run github.com/nsgo-dev/nsgo/cmd/nsgo@v0.4.0 build -target "$TARGET" -output "$RUNNER_TEMP/nsgo")
           packages=("$RUNNER_TEMP"/nsgo/*-"$TARGET")
           [[ ${#packages[@]} -eq 1 && -d ${packages[0]} ]]
           package=${packages[0]}
@@ -104,12 +129,12 @@ jobs:
           fi
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: ${{ matrix.target }}
+          name: packages-${{ matrix.target }}
           path: ${{ runner.temp }}/packages/*
           if-no-files-found: error
 
   publish:
-    needs: [test, package]
+    needs: [test, web, package]
     if: needs.test.outputs.channel != ''
     runs-on: ubuntu-24.04
     permissions:
@@ -125,6 +150,7 @@ jobs:
       - uses: actions/download-artifact@v8.0.2
         with:
           path: ${{ runner.temp }}/packages
+          pattern: packages-*
           merge-multiple: true
       - name: Publish packages
         shell: bash
@@ -149,6 +175,10 @@ jobs:
               gh release create dev --verify-tag --draft --prerelease --latest=false --title "Development build" --notes "$notes"
             fi
             gh release upload dev "${assets[@]}" LICENSE SHA256SUMS.txt --clobber
+            obsolete=pdf-workbench-dev-server-linux-x64.tar.gz
+            if [[ $(gh release view dev --json assets --jq ".assets[] | select(.name == \"$obsolete\") | .name") == "$obsolete" ]]; then
+              gh release delete-asset dev "$obsolete" --yes
+            fi
             gh release edit dev --draft=false --prerelease --latest=false --notes "$notes"
           else
             if draft=$(gh release view "$CHANNEL" --json isDraft --jq .isDraft 2>/dev/null); then

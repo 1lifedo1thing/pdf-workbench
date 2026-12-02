@@ -26,7 +26,7 @@ cd "$(git rev-parse --show-toplevel)"
 [[ $(git branch --show-current) == main ]] || fail '请在 main 分支发布。'
 [[ -z $(git status --porcelain) ]] || fail '请先提交或移开工作区改动。'
 
-manifest=client/nsgo.yaml
+manifest=app/nsgo.yaml
 current=$(sed -n 's/^version: //p' "$manifest")
 [[ $current =~ $version_pattern ]] || fail '客户端版本号无效。'
 tag=v$version

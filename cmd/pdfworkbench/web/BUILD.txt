@@ -1,1 +1,0 @@
-运行 make web 在此生成 nsgo Web 资源。

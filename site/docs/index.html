@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PDF工作台使用指南，包含文件合并、断网使用、自托管、原生客户端和常见问题。">
+  <title>使用文档 · PDF工作台</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="header wrap">
+    <a class="brand" href="../"><span class="brand-mark" aria-hidden="true"></span>PDF工作台</a>
+    <nav aria-label="网站导航">
+      <a href="./" aria-current="page">文档</a>
+      <a href="https://github.com/hanxi/pdf-workbench/releases">下载</a>
+      <a class="nav-try" href="../app/">在线体验</a>
+    </nav>
+  </header>
+
+  <main class="docs-layout wrap">
+    <aside>
+      <nav aria-label="文档目录">
+        <a href="#merge">合并 PDF</a>
+        <a href="#offline">离线使用</a>
+        <a href="#native">原生客户端</a>
+        <a href="#deploy">静态部署</a>
+        <a href="#troubleshoot">常见问题</a>
+      </nav>
+    </aside>
+
+    <article class="guide">
+      <h1>使用文档</h1>
+
+      <section id="merge">
+        <h2>合并 PDF</h2>
+        <ol>
+          <li>打开应用，点击「添加 PDF」，选取 2 至 32 个文件。文件合计最多 64 MiB。</li>
+          <li>使用「上移」调整文件顺序，或点击「移除」。合并时保留每份 PDF 内部的页序。</li>
+          <li>点击「合并 PDF」，完成后点击「保存 PDF」，导出 <code>merged.pdf</code>。</li>
+        </ol>
+        <div class="callout">
+          <p>下载 <a href="../samples/A.pdf" download>A.pdf</a> 和 <a href="../samples/B.pdf" download>B.pdf</a> 试用。把 B 移到 A 上方，导出的文档会先显示 Page B，再显示 Page A。</p>
+        </div>
+      </section>
+
+      <section id="offline">
+        <h2>离线使用</h2>
+        <p>使用 HTTPS 或 localhost 打开应用。首次加载时，页面先显示操作界面，随后异步下载并缓存 PDF 引擎。合并时，浏览器才启动独立的 Worker。</p>
+        <p>看到「离线资源已就绪」后，收藏当前应用地址，断网时可直接重新打开。浏览器仅缓存应用资源，页面关闭后需要重新选择 PDF。清除站点数据后，需联网重新下载离线资源。</p>
+      </section>
+
+      <section id="native">
+        <h2>原生客户端</h2>
+        <p>从发布页下载对应平台的软件包。各客户端内置同一个 PDF 引擎，可直接离线运行。</p>
+        <ul>
+          <li>Linux x64 使用支持 GtkFileDialog 的 GTK 4.10 或以上版本。</li>
+          <li>Windows x64 和 macOS arm64 提供独立应用包。</li>
+          <li>Android arm64 提供调试签名 APK。iOS 提供模拟器包，真机需要开发者签名和配置文件。</li>
+        </ul>
+        <p><a href="https://github.com/hanxi/pdf-workbench/releases">浏览客户端与 SHA-256 校验文件</a></p>
+      </section>
+
+      <section id="deploy">
+        <h2>静态部署</h2>
+        <p>解压 Web ZIP，或从源码执行 <code>make web</code>，将 <code>dist/web/</code> 的内容上传到静态服务器。可以放在站点根目录，也可以放在 <code>/pdf-workbench/</code>。请以 <code>application/wasm</code> 提供 WASM 文件。</p>
+        <p>从仓库运行以下命令启动 Compose，访问 <a href="http://127.0.0.1:8080/">127.0.0.1:8080</a>。Caddy 可使用构建时生成的 Brotli 和 gzip 文件。</p>
+        <pre><code>docker compose up --build -d</code></pre>
+        <p>GitHub Pages 部署源选择 GitHub Actions。<code>main</code> 分支的工作流复用 Web ZIP 的静态文件部署网站。</p>
+      </section>
+
+      <section id="troubleshoot">
+        <h2>常见问题</h2>
+        <dl>
+          <dt>文档损坏或有密码保护</dt>
+          <dd>将损坏文件替换为可打开的副本，或使用原密码移除保护后重新添加。</dd>
+          <dt>超出数量或大小限制</dt>
+          <dd>减少所选文件，或分批处理，单次输入合计仍需在 64 MiB 以内。</dd>
+          <dt>首次准备离线资源时断网</dt>
+          <dd>保持应用页打开，恢复网络后会重试。也可以联网刷新页面，再等待就绪提示。</dd>
+        </dl>
+      </section>
+    </article>
+  </main>
+
+  <footer class="footer wrap">
+    <a href="./tools.json">功能覆盖清单</a>
+    <a href="./engine-notices.txt">PDF 引擎第三方声明</a>
+    <a href="https://github.com/hanxi/pdf-workbench/blob/main/docs/platforms.md">平台验证</a>
+    <a href="https://github.com/hanxi/pdf-workbench">GitHub</a>
+  </footer>
+</body>
+</html>

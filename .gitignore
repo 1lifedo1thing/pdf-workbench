@@ -4,3 +4,4 @@
 /cmd/pdfworkbench/web/*
 !/cmd/pdfworkbench/web/BUILD.txt
 /client/.nsgo/
+/app/.nsgo/

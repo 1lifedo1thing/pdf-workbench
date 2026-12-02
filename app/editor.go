@@ -205,13 +205,6 @@ func (e *editor) pick() {
 	}
 	kind, imageImport := e.tool.ImageImportKind()
 	multiple := e.tool == request.MergePDF || imageImport
-	limit := 1
-	switch {
-	case e.tool == request.MergePDF:
-		limit = limits.MaxFiles + 1
-	case imageImport:
-		limit = 0
-	}
 	e.fileStatus.Set(nil)
 	e.active.Set(picking)
 	types := []string{"application/pdf", ".pdf"}
@@ -221,7 +214,7 @@ func (e *editor) pick() {
 	if _, conversion := e.tool.Conversion(); conversion {
 		types = nil // Identify by content, including files with missing extensions.
 	}
-	e.cx.PickFiles(core.PickFilesOptions{Multiple: multiple, Limit: limit, Types: types}, func(picked []core.File, err error) {
+	e.cx.PickFiles(core.PickFilesOptions{Multiple: multiple, Types: types}, func(picked []core.File, err error) {
 		if e.lifetime.Err() != nil {
 			release(picked)
 			return
@@ -240,15 +233,15 @@ func (e *editor) pick() {
 		if multiple {
 			next = append(slices.Clone(previous), picked...)
 		}
-		if e.tool == request.MergePDF && len(next) > limits.MaxFiles {
-			release(picked)
-			e.fileStatus.Set(failureMessage(limits.ErrTooMany))
-			return
-		}
 		e.clearResult()
 		e.files.Set(next)
-		if imageImport && len(picked) == core.MaxPicked {
-			e.fileStatus.Set(locales.ImagePickerBatch)
+		if len(picked) == core.MaxPicked {
+			switch {
+			case imageImport:
+				e.fileStatus.Set(locales.ImagePickerBatch)
+			case e.tool == request.MergePDF:
+				e.fileStatus.Set(locales.PdfPickerBatch)
+			}
 		}
 		if !multiple {
 			e.current.Set(1)

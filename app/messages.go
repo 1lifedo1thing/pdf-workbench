@@ -7,7 +7,6 @@ import (
 
 	"pdfworkbench/app/locales"
 	"pdfworkbench/internal/document/failure"
-	"pdfworkbench/internal/document/limits"
 )
 
 type message func(*core.Scope) string
@@ -32,8 +31,6 @@ func failureMessage(err error) message {
 	switch failure.Classify(err) {
 	case failure.TooFew:
 		return locales.ChooseFiles
-	case failure.TooMany:
-		return func(cx *core.Scope) string { return locales.TooMany(cx, limits.MaxFiles) }
 	case failure.KeepOnePage:
 		return locales.KeepOnePage
 	case failure.InvalidOptions:

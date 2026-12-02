@@ -3,6 +3,7 @@ mergeTitle: Merge PDFs
 chooseFiles: Select at least two PDF files.
 orderFiles: Files merge in list order. Use Move up to reorder them.
 addPDF: Add PDFs
+pdfPickerBatch: This batch is full. Use Add PDFs to add more.
 moveUp: Move up
 remove: Remove
 mergePDF: Merge PDFs
@@ -13,7 +14,6 @@ mergeCancelled: Merge cancelled.
 mergeComplete: Merge complete. You can save the PDF.
 savePDF: Save PDF
 exportComplete: File exported.
-tooMany: Select no more than {count, number} files.
 invalidPDF: Could not open the PDF. Check that it is intact and unlocked.
 openFailed: Could not open {name}.
 readFailed: Could not read {name}.

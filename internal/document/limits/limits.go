@@ -2,23 +2,13 @@ package limits
 
 import "pdfworkbench/internal/document/failure"
 
-const (
-	MinFiles = 2
-	MaxFiles = 32
-)
+const MinFiles = 2
 
-const (
-	ErrTooFew  = failure.TooFew
-	ErrTooMany = failure.TooMany
-)
+const ErrTooFew = failure.TooFew
 
 func CheckCount(n int) error {
-	switch {
-	case n < MinFiles:
+	if n < MinFiles {
 		return ErrTooFew
-	case n > MaxFiles:
-		return ErrTooMany
-	default:
-		return nil
 	}
+	return nil
 }

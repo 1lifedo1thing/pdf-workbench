@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -47,6 +48,44 @@ func TestLocalMergeUI(t *testing.T) {
 	dims, err := api.PageDimsFile(context.Background(), out)
 	if err != nil || len(dims) != 2 || dims[0].Width != 400 || dims[1].Width != 300 {
 		t.Fatalf("page order %v: %v", dims, err)
+	}
+}
+
+func TestMergeMultipleBatches(t *testing.T) {
+	app := nsgotest.Start(t, Root, nsgotest.Size(1280, 800), nsgotest.Storage(map[string]string{languageKey: english}))
+	app.PickFiles = func(nsgotest.FilePick) []core.File {
+		return slices.Repeat([]core.File{{Name: "A.pdf", Path: "../testdata/A.pdf"}}, core.MaxPicked)
+	}
+	out := filepath.Join(t.TempDir(), "merged.pdf")
+	app.SaveFile = func(nsgotest.FileSave) string { return out }
+	app.Press("id:merge-pdf")
+	app.Press("id:pick-pdf")
+	app.WaitFor("text:This batch is full. Use Add PDFs to add more.", time.Second)
+
+	app.PickFiles = func(nsgotest.FilePick) []core.File {
+		return []core.File{{Name: "B.pdf", Path: "../testdata/B.pdf"}}
+	}
+	app.Press("id:file-queue-header >> id:pick-pdf")
+	app.Press("id:generate-result")
+	app.WaitFor("id:save-result", 10*time.Second)
+	app.Press("id:save-result")
+	app.WaitFor("text:File exported.", 5*time.Second)
+
+	dims, err := api.PageDimsFile(t.Context(), out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := len(dims), core.MaxPicked+1; got != want {
+		t.Fatalf("merged page count = %d, want %d", got, want)
+	}
+	for i, dim := range dims {
+		want := 300.0
+		if i == core.MaxPicked {
+			want = 400
+		}
+		if dim.Width != want {
+			t.Fatalf("page %d width = %v, want %v", i+1, dim.Width, want)
+		}
 	}
 }
 

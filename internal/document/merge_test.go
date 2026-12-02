@@ -48,10 +48,6 @@ func TestLimitsAndCancellation(t *testing.T) {
 	if err := Merge(ctx, nil, io.Discard); !errors.Is(err, limits.ErrTooFew) {
 		t.Fatalf("too few files: %v", err)
 	}
-	if err := Merge(ctx, make([]io.ReadSeeker, limits.MaxFiles+1), io.Discard); !errors.Is(err, limits.ErrTooMany) {
-		t.Fatalf("too many files: %v", err)
-	}
-
 	canceled, cancel := context.WithCancel(ctx)
 	cancel()
 	inputs := []io.ReadSeeker{bytes.NewReader(sample(t, "A")), bytes.NewReader(sample(t, "B"))}

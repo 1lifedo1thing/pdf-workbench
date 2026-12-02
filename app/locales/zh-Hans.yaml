@@ -3,6 +3,7 @@ mergeTitle: PDF合并
 chooseFiles: 请选择至少两个 PDF 文件。
 orderFiles: 按列表顺序合并，可上移文件调整顺序。
 addPDF: 添加 PDF
+pdfPickerBatch: 本批已达到文件选择器上限，点击「添加 PDF」可继续。
 moveUp: 上移
 remove: 移除
 mergePDF: 合并 PDF
@@ -13,7 +14,6 @@ mergeCancelled: 合并已取消。
 mergeComplete: 合并完成，可以保存文件。
 savePDF: 保存 PDF
 exportComplete: 文件已导出。
-tooMany: 最多选择 {count, number} 个文件
 invalidPDF: 无法打开 PDF，请确认文件完整且已解除密码保护。
 openFailed: 无法打开 {name}。
 readFailed: 无法读取 {name}。

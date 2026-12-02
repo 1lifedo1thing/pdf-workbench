@@ -44,7 +44,6 @@ func For(cx *core.Scope) Messages {
 // its method, for the TSX declarations of the messages
 // (tsx.RegisterMessages).
 var Parameters = map[string][]string{
-	"TooMany":             {"count"},
 	"OpenFailed":          {"name"},
 	"ReadFailed":          {"name"},
 	"Page":                {"page"},
@@ -77,7 +76,6 @@ var Parameters = map[string][]string{
 // catalog.
 type Translation struct {
 	Texts               map[string]string
-	TooMany             func(count int) string
 	OpenFailed          func(name string) string
 	ReadFailed          func(name string) string
 	Page                func(page int) string
@@ -113,6 +111,7 @@ const (
 	textChooseFiles
 	textOrderFiles
 	textAddPDF
+	textPdfPickerBatch
 	textMoveUp
 	textRemove
 	textMergePDF
@@ -417,6 +416,7 @@ var keyOfText = [numTexts]string{
 	"chooseFiles",
 	"orderFiles",
 	"addPDF",
+	"pdfPickerBatch",
 	"moveUp",
 	"remove",
 	"mergePDF",
@@ -719,6 +719,7 @@ var textsZhHans = i18n.NewTexts(""+
 	"请选择至少两个 PDF 文件。"+
 	"按列表顺序合并，可上移文件调整顺序。"+
 	"添加 PDF"+
+	"本批已达到文件选择器上限，点击「添加 PDF」可继续。"+
 	"上移"+
 	"移除"+
 	"合并 PDF"+
@@ -1018,6 +1019,7 @@ var textsZhHans = i18n.NewTexts(""+
 		35,
 		54,
 		10,
+		73,
 		6,
 		6,
 		10,
@@ -1320,6 +1322,7 @@ var textsEn = i18n.NewTexts(""+
 	"Select at least two PDF files."+
 	"Files merge in list order. Use Move up to reorder them."+
 	"Add PDFs"+
+	"This batch is full. Use Add PDFs to add more."+
 	"Move up"+
 	"Remove"+
 	"Merge PDFs"+
@@ -1619,6 +1622,7 @@ var textsEn = i18n.NewTexts(""+
 		30,
 		55,
 		8,
+		45,
 		7,
 		6,
 		10,
@@ -1968,9 +1972,6 @@ func Supply(lang string, t Translation) {
 		}
 	}
 	s := supplied[lang]
-	if t.TooMany != nil {
-		s.TooMany = t.TooMany
-	}
 	if t.OpenFailed != nil {
 		s.OpenFailed = t.OpenFailed
 	}
@@ -2091,6 +2092,13 @@ func AddPDF(cx *core.Scope) string { return For(cx).AddPDF() }
 // AddPDF is the package's AddPDF in the language of msgs.
 func (msgs Messages) AddPDF() string { return msgs.text(textAddPDF) }
 
+// PdfPickerBatch says "本批已达到文件选择器上限，点击「添加 PDF」可继续。"
+// in the language the app shows under cx.
+func PdfPickerBatch(cx *core.Scope) string { return For(cx).PdfPickerBatch() }
+
+// PdfPickerBatch is the package's PdfPickerBatch in the language of msgs.
+func (msgs Messages) PdfPickerBatch() string { return msgs.text(textPdfPickerBatch) }
+
 // MoveUp says "上移"
 // in the language the app shows under cx.
 func MoveUp(cx *core.Scope) string { return For(cx).MoveUp() }
@@ -2160,28 +2168,6 @@ func ExportComplete(cx *core.Scope) string { return For(cx).ExportComplete() }
 
 // ExportComplete is the package's ExportComplete in the language of msgs.
 func (msgs Messages) ExportComplete() string { return msgs.text(textExportComplete) }
-
-// TooMany says "最多选择 {count, number} 个文件"
-// in the language the app shows under cx.
-func TooMany(cx *core.Scope, count int) string { return For(cx).TooMany(count) }
-
-// TooMany is the package's TooMany in the language of msgs.
-func (msgs Messages) TooMany(count int) string {
-	if i18n.IsPseudo(msgs.lang) {
-		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.TooMany(count))
-	}
-	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
-		if f := supplied[lang].TooMany; f != nil {
-			return f(count)
-		}
-		switch lang {
-		case "", "zh-Hans":
-			return "最多选择 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(count))) + " 个文件"
-		case "en":
-			return "Select no more than " + i18n.FormatNumber("en", float64(count)) + " files."
-		}
-	}
-}
 
 // InvalidPDF says "无法打开 PDF，请确认文件完整且已解除密码保护。"
 // in the language the app shows under cx.

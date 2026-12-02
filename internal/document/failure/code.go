@@ -7,7 +7,6 @@ type Code string
 
 const (
 	TooFew            Code = "tooFew"
-	TooMany           Code = "tooMany"
 	InvalidPDF        Code = "invalidPDF"
 	InvalidImage      Code = "invalidImage"
 	InvalidDocument   Code = "invalidDocument"

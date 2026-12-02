@@ -45,7 +45,6 @@ func For(cx *core.Scope) Messages {
 // (tsx.RegisterMessages).
 var Parameters = map[string][]string{
 	"TooMany":         {"count"},
-	"TooLarge":        {"size"},
 	"OpenFailed":      {"name"},
 	"ReadFailed":      {"name"},
 	"Page":            {"page"},
@@ -70,7 +69,6 @@ var Parameters = map[string][]string{
 type Translation struct {
 	Texts           map[string]string
 	TooMany         func(count int) string
-	TooLarge        func(size int) string
 	OpenFailed      func(name string) string
 	ReadFailed      func(name string) string
 	Page            func(page int) string
@@ -295,7 +293,7 @@ var textsZhHans = i18n.NewTexts(""+
 	"生成并保存"+
 	"选择 PDF"+
 	"更换 PDF"+
-	"请选择一份不超过 64 MiB 的 PDF。"+
+	"请选择一份 PDF。"+
 	"下移"+
 	"选择要提取的页面。"+
 	"选择要删除的页面，至少保留一页。"+
@@ -368,7 +366,7 @@ var textsZhHans = i18n.NewTexts(""+
 		15,
 		10,
 		10,
-		42,
+		22,
 		6,
 		27,
 		48,
@@ -444,7 +442,7 @@ var textsEn = i18n.NewTexts(""+
 	"Generate and save"+
 	"Choose PDF"+
 	"Replace PDF"+
-	"Choose one PDF up to 64 MiB."+
+	"Choose one PDF."+
 	"Move down"+
 	"Select the pages to include."+
 	"Select the pages to delete. Keep at least one page."+
@@ -517,7 +515,7 @@ var textsEn = i18n.NewTexts(""+
 		17,
 		10,
 		11,
-		28,
+		15,
 		9,
 		28,
 		51,
@@ -598,9 +596,6 @@ func Supply(lang string, t Translation) {
 	s := supplied[lang]
 	if t.TooMany != nil {
 		s.TooMany = t.TooMany
-	}
-	if t.TooLarge != nil {
-		s.TooLarge = t.TooLarge
 	}
 	if t.OpenFailed != nil {
 		s.OpenFailed = t.OpenFailed
@@ -783,28 +778,6 @@ func (msgs Messages) TooMany(count int) string {
 			return "最多选择 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(count))) + " 个文件"
 		case "en":
 			return "Select no more than " + i18n.FormatNumber("en", float64(count)) + " files."
-		}
-	}
-}
-
-// TooLarge says "PDF 总大小超过 {size, number} MiB"
-// in the language the app shows under cx.
-func TooLarge(cx *core.Scope, size int) string { return For(cx).TooLarge(size) }
-
-// TooLarge is the package's TooLarge in the language of msgs.
-func (msgs Messages) TooLarge(size int) string {
-	if i18n.IsPseudo(msgs.lang) {
-		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.TooLarge(size))
-	}
-	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
-		if f := supplied[lang].TooLarge; f != nil {
-			return f(size)
-		}
-		switch lang {
-		case "", "zh-Hans":
-			return "PDF 总大小超过 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(size))) + " MiB"
-		case "en":
-			return "The selected PDFs exceed " + i18n.FormatNumber("en", float64(size)) + " MiB in total."
 		}
 	}
 }
@@ -1091,7 +1064,7 @@ func ReplacePDF(cx *core.Scope) string { return For(cx).ReplacePDF() }
 // ReplacePDF is the package's ReplacePDF in the language of msgs.
 func (msgs Messages) ReplacePDF() string { return msgs.text(textReplacePDF) }
 
-// OneFile says "请选择一份不超过 64 MiB 的 PDF。"
+// OneFile says "请选择一份 PDF。"
 // in the language the app shows under cx.
 func OneFile(cx *core.Scope) string { return For(cx).OneFile() }
 

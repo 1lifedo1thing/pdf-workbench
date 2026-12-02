@@ -14,7 +14,6 @@ mergeComplete: Merge complete. You can save the PDF.
 savePDF: Save PDF
 exportComplete: File exported.
 tooMany: Select no more than {count, number} files.
-tooLarge: The selected PDFs exceed {size, number} MiB in total.
 invalidPDF: Could not open the PDF. Check that it is intact and unlocked.
 openFailed: Could not open {name}.
 readFailed: Could not read {name}.
@@ -51,7 +50,7 @@ orderHeading: Adjust file order
 resultHeading: Generate and save
 pickPDF: Choose PDF
 replacePDF: Replace PDF
-oneFile: Choose one PDF up to 64 MiB.
+oneFile: Choose one PDF.
 moveDown: Move down
 page: Page {page, number}
 pageCount: "{count, plural, one {# page} other {# pages}}"

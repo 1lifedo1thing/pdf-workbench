@@ -1,6 +1,6 @@
 # PDF工作台 · PDF Workbench
 
-在浏览器或原生客户端中合并、拆分、提取、删除、旋转和重排 PDF 页面。合并每次可选择 2 至 32 份 PDF，其余工具每次选择一份 PDF。单次输入合计最多 64 MiB。文件、缩略图和处理结果都在当前设备上处理。
+在浏览器或原生客户端中合并、拆分、提取、删除、旋转和重排 PDF 页面。合并每次可选择 2 至 32 份 PDF，其余工具每次选择一份 PDF。文件、缩略图和处理结果都在当前设备上处理。
 
 [在线体验](https://hanxi.cc/pdf-workbench/app/?lang=zh-Hans) · [项目首页](https://hanxi.cc/pdf-workbench/) · [使用文档](https://hanxi.cc/pdf-workbench/docs/) · [English docs](https://hanxi.cc/pdf-workbench/en/docs/) · [下载客户端](https://github.com/hanxi/pdf-workbench/releases)
 

@@ -29,7 +29,7 @@ func Run(ctx context.Context, task request.Task, dst io.Writer) (err error) {
 	if task.Tool == request.MergePDF {
 		return Merge(ctx, task.Inputs, dst)
 	}
-	if err := checkInputSizes(ctx, task.Inputs); err != nil {
+	if err := rewindInputs(ctx, task.Inputs); err != nil {
 		return err
 	}
 

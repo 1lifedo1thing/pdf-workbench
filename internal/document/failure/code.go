@@ -8,7 +8,6 @@ type Code string
 const (
 	TooFew         Code = "tooFew"
 	TooMany        Code = "tooMany"
-	TooLarge       Code = "tooLarge"
 	InvalidPDF     Code = "invalidPDF"
 	ReadInput      Code = "readInput"
 	InvalidOptions Code = "invalidOptions"

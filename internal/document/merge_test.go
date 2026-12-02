@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"testing"
@@ -12,6 +13,7 @@ import (
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
 
 	"pdfworkbench/internal/document/limits"
+	"pdfworkbench/internal/document/request"
 )
 
 func TestMerge(t *testing.T) {
@@ -50,24 +52,53 @@ func TestLimitsAndCancellation(t *testing.T) {
 		t.Fatalf("too many files: %v", err)
 	}
 
+	canceled, cancel := context.WithCancel(ctx)
+	cancel()
+	inputs := []io.ReadSeeker{bytes.NewReader(sample(t, "A")), bytes.NewReader(sample(t, "B"))}
+	if err := Merge(canceled, inputs, io.Discard); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancellation: %v", err)
+	}
+}
+
+func TestLargePDF(t *testing.T) {
+	// Move the cross-reference table past the former input limit. The sparse
+	// gap leaves object offsets unchanged and keeps the fixture cheap to read.
+	body, footer, ok := bytes.Cut(sample(t, "A"), []byte("xref\n"))
+	table, _, hasStartxref := bytes.Cut(footer, []byte("startxref\n"))
+	if !ok || !hasStartxref {
+		t.Fatal("fixture has no cross-reference table")
+	}
 	large, err := os.CreateTemp(t.TempDir(), "*.pdf")
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { large.Close() })
-	if err := large.Truncate(limits.MaxBytes); err != nil {
+	defer large.Close()
+	if _, err := large.Write(body); err != nil {
 		t.Fatal(err)
 	}
-	inputs := []io.ReadSeeker{large, bytes.NewReader([]byte{0})}
-	if err := Merge(ctx, inputs, io.Discard); !errors.Is(err, limits.ErrSize) {
-		t.Fatalf("total size: %v", err)
+	const xrefOffset = 65 << 20
+	if _, err := large.Seek(xrefOffset-1, io.SeekStart); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fmt.Fprintf(large, "\nxref\n%sstartxref\n%d\n%%%%EOF\n", table, xrefOffset); err != nil {
+		t.Fatal(err)
 	}
 
-	canceled, cancel := context.WithCancel(ctx)
-	cancel()
-	if err := Merge(canceled, inputs, io.Discard); !errors.Is(err, context.Canceled) {
-		t.Fatalf("cancellation: %v", err)
+	var merged bytes.Buffer
+	inputs := []io.ReadSeeker{large, bytes.NewReader(sample(t, "B"))}
+	if err := Merge(t.Context(), inputs, &merged); err != nil {
+		t.Fatal(err)
 	}
+	a := markedPage{"Page A", 300, 500, 0}
+	b := markedPage{"Page B", 400, 500, 0}
+	assertPages(t, merged.Bytes(), a, b)
+
+	var split bytes.Buffer
+	task := request.Task{Tool: request.SplitPDF, Inputs: []io.ReadSeeker{large}}
+	if err := Run(t.Context(), task, &split); err != nil {
+		t.Fatal(err)
+	}
+	checkParts(t, split.Bytes(), []string{"part-001.pdf"}, [][]markedPage{{a}})
 }
 
 func sample(t *testing.T, name string) []byte {

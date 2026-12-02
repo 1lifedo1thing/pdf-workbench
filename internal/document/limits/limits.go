@@ -5,13 +5,11 @@ import "pdfworkbench/internal/document/failure"
 const (
 	MinFiles = 2
 	MaxFiles = 32
-	MaxBytes = 64 << 20
 )
 
 const (
 	ErrTooFew  = failure.TooFew
 	ErrTooMany = failure.TooMany
-	ErrSize    = failure.TooLarge
 )
 
 func CheckCount(n int) error {

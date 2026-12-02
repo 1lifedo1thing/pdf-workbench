@@ -11,7 +11,6 @@ import (
 
 	"pdfworkbench/internal/document"
 	"pdfworkbench/internal/document/failure"
-	"pdfworkbench/internal/document/limits"
 	"pdfworkbench/internal/document/request"
 )
 
@@ -41,16 +40,11 @@ func generate(options string, buffers js.Value) ([]byte, error) {
 	}
 
 	inputs := make([]io.ReadSeeker, 0, count)
-	remaining := limits.MaxBytes
 	for i := range count {
 		buf := buffers.Index(i)
-		size := buf.Get("byteLength").Int()
-		if size > remaining {
-			return nil, limits.ErrSize
-		}
-		remaining -= size
-		data := make([]byte, size)
-		js.CopyBytesToGo(data, js.Global().Get("Uint8Array").New(buf))
+		view := js.Global().Get("Uint8Array").New(buf)
+		data := make([]byte, view.Length())
+		js.CopyBytesToGo(data, view)
 		inputs = append(inputs, bytes.NewReader(data))
 		buffers.SetIndex(i, js.Null())
 	}

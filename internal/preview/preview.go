@@ -17,7 +17,6 @@ import (
 	"github.com/tetratelabs/wazero/experimental"
 
 	"pdfworkbench/internal/document/failure"
-	"pdfworkbench/internal/document/limits"
 )
 
 type Document struct {
@@ -28,12 +27,9 @@ type Document struct {
 }
 
 // Open creates a renderer for one source. Calls to the returned document
-// must be serialized, and Close releases its PDFium memory.
-func Open(ctx context.Context, data []byte) (*Document, error) {
-	if len(data) > limits.MaxBytes {
-		return nil, limits.ErrSize
-	}
-	if len(data) == 0 {
+// must be serialized. The caller must keep the reader open until Document.Close.
+func Open(ctx context.Context, src io.ReadSeeker, size int64) (*Document, error) {
+	if size <= 0 {
 		return nil, failure.InvalidPDF
 	}
 	// Thumbnails use the interpreter on every target, including platforms
@@ -60,7 +56,7 @@ func Open(ctx context.Context, data []byte) (*Document, error) {
 	if err != nil {
 		return nil, err
 	}
-	opened, err := d.pdf.OpenDocument(&requests.OpenDocument{File: &data})
+	opened, err := d.pdf.OpenDocument(&requests.OpenDocument{FileReader: src, FileReaderSize: size})
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", failure.InvalidPDF, err)
 	}

@@ -6,7 +6,6 @@ import (
 	"context"
 	"errors"
 	"io"
-	"os"
 	"reflect"
 	"testing"
 
@@ -14,7 +13,6 @@ import (
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
 
 	"pdfworkbench/internal/document/failure"
-	"pdfworkbench/internal/document/limits"
 	"pdfworkbench/internal/document/request"
 )
 
@@ -134,15 +132,6 @@ func TestPageTaskErrors(t *testing.T) {
 	if err := api.Encrypt(ctx, bytes.NewReader(a), &encrypted, model.NewAESConfiguration("", "fixture-owner", 128)); err != nil {
 		t.Fatal(err)
 	}
-	large, err := os.CreateTemp(t.TempDir(), "*.pdf")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer large.Close()
-	if err := large.Truncate(limits.MaxBytes + 1); err != nil {
-		t.Fatal(err)
-	}
-
 	for _, tc := range []struct {
 		name  string
 		task  request.Task
@@ -156,7 +145,6 @@ func TestPageTaskErrors(t *testing.T) {
 		{"invalid angle", request.Task{Tool: request.RotatePDF, Pages: []int{1}, Rotation: -90}, bytes.NewReader(a), failure.InvalidOptions},
 		{"invalid document", request.Task{Tool: request.SplitPDF}, bytes.NewReader([]byte("bad PDF")), failure.InvalidPDF},
 		{"encrypted document", request.Task{Tool: request.SplitPDF}, bytes.NewReader(encrypted.Bytes()), failure.InvalidPDF},
-		{"large document", request.Task{Tool: request.SplitPDF}, large, limits.ErrSize},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			tc.task.Inputs = []io.ReadSeeker{tc.input}

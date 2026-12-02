@@ -117,9 +117,9 @@ func (e *editor) pick() {
 		if multiple {
 			next = append(slices.Clone(previous), picked...)
 		}
-		if err := checkSelection(next); err != nil {
+		if len(next) > limits.MaxFiles {
 			release(picked)
-			e.fileStatus.Set(failureMessage(err))
+			e.fileStatus.Set(failureMessage(limits.ErrTooMany))
 			return
 		}
 		e.clearResult()
@@ -432,18 +432,4 @@ func (e *editor) resultControls() core.Node {
 			core.Show{When: func() bool { return e.result.Get() != nil }, Then: func(_ *core.Scope) core.Node { return save }},
 			statusText(cx, e.status),
 		}}
-}
-
-func checkSelection(files []core.File) error {
-	if len(files) > limits.MaxFiles {
-		return limits.ErrTooMany
-	}
-	var remaining int64 = limits.MaxBytes
-	for _, file := range files {
-		if file.Size > remaining {
-			return limits.ErrSize
-		}
-		remaining -= max(file.Size, 0)
-	}
-	return nil
 }

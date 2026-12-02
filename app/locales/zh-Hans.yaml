@@ -14,7 +14,6 @@ mergeComplete: 合并完成，可以保存文件。
 savePDF: 保存 PDF
 exportComplete: 文件已导出。
 tooMany: 最多选择 {count, number} 个文件
-tooLarge: PDF 总大小超过 {size, number} MiB
 invalidPDF: 无法打开 PDF，请确认文件完整且已解除密码保护。
 openFailed: 无法打开 {name}。
 readFailed: 无法读取 {name}。
@@ -51,7 +50,7 @@ orderHeading: 调整文件顺序
 resultHeading: 生成并保存
 pickPDF: 选择 PDF
 replacePDF: 更换 PDF
-oneFile: 请选择一份不超过 64 MiB 的 PDF。
+oneFile: 请选择一份 PDF。
 moveDown: 下移
 page: 第 {page, number} 页
 pageCount: 共 {count, number} 页

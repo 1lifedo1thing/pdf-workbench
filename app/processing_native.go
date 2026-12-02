@@ -12,7 +12,6 @@ import (
 
 	"pdfworkbench/app/locales"
 	"pdfworkbench/internal/document"
-	"pdfworkbench/internal/document/limits"
 	"pdfworkbench/internal/document/request"
 	"pdfworkbench/internal/preview"
 )
@@ -76,22 +75,34 @@ func generate(ctx, lifetime context.Context, cache string, files []core.File, ta
 	return out, nil
 }
 
+type nativePreview struct {
+	*preview.Document
+	file *os.File
+}
+
+func (p *nativePreview) Close() {
+	p.Document.Close()
+	p.file.Close()
+}
+
 func openPreview(ctx context.Context, file core.File) (previewSource, int, error) {
-	src, err := file.Open()
+	src, err := os.Open(file.Path)
 	if err != nil {
 		return nil, 0, fileError(locales.OpenFailed, file.Name, err)
 	}
-	defer src.Close()
-	data, err := io.ReadAll(io.LimitReader(src, limits.MaxBytes+1))
+	info, err := src.Stat()
 	if err != nil {
+		src.Close()
 		return nil, 0, fileError(locales.ReadFailed, file.Name, err)
 	}
 	if err := ctx.Err(); err != nil {
+		src.Close()
 		return nil, 0, err
 	}
-	doc, err := preview.Open(ctx, data)
+	doc, err := preview.Open(ctx, src, info.Size())
 	if err != nil {
+		src.Close()
 		return nil, 0, err
 	}
-	return doc, doc.Pages, nil
+	return &nativePreview{Document: doc, file: src}, doc.Pages, nil
 }

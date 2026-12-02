@@ -34,8 +34,6 @@ func failureMessage(err error) message {
 		return locales.ChooseFiles
 	case failure.TooMany:
 		return func(cx *core.Scope) string { return locales.TooMany(cx, limits.MaxFiles) }
-	case failure.TooLarge:
-		return func(cx *core.Scope) string { return locales.TooLarge(cx, limits.MaxBytes>>20) }
 	case failure.KeepOnePage:
 		return locales.KeepOnePage
 	case failure.InvalidOptions:

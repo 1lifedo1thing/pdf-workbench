@@ -3,11 +3,11 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"syscall/js"
 
 	"pdfworkbench/internal/document/failure"
-	"pdfworkbench/internal/document/limits"
 	"pdfworkbench/internal/preview"
 )
 
@@ -15,14 +15,10 @@ func main() {
 	worker := js.Global()
 	input := worker.Get("pdfPreviewInput")
 	worker.Delete("pdfPreviewInput")
-	if input.Get("byteLength").Int() > limits.MaxBytes {
-		worker.Call("postMessage", map[string]any{"error": string(limits.ErrSize), "fatal": true})
-		return
-	}
 	view := worker.Get("Uint8Array").New(input)
 	data := make([]byte, view.Length())
 	js.CopyBytesToGo(data, view)
-	doc, err := preview.Open(context.Background(), data)
+	doc, err := preview.Open(context.Background(), bytes.NewReader(data), int64(len(data)))
 	if err != nil {
 		worker.Call("postMessage", map[string]any{"error": string(failure.Classify(err)), "fatal": true})
 		return

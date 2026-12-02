@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"syscall/js"
 
@@ -12,7 +13,6 @@ import (
 
 	"pdfworkbench/app/locales"
 	"pdfworkbench/internal/document/failure"
-	"pdfworkbench/internal/document/limits"
 	"pdfworkbench/internal/document/request"
 )
 
@@ -50,13 +50,11 @@ func generate(ctx, _ context.Context, _ string, files []core.File, task request.
 	}
 	scratch := make([]byte, 1<<20)
 	inputs := make([]any, 0, len(files))
-	remaining := int64(limits.MaxBytes)
 	for _, file := range files {
-		buffer, err := readBuffer(ctx, file, scratch, remaining)
+		buffer, err := readBuffer(ctx, file, scratch)
 		if err != nil {
 			return nil, err
 		}
-		remaining -= int64(buffer.Get("byteLength").Int())
 		inputs = append(inputs, buffer)
 	}
 	if err := ctx.Err(); err != nil {
@@ -88,17 +86,30 @@ func generate(ctx, _ context.Context, _ string, files []core.File, task request.
 	}
 }
 
-func readBuffer(ctx context.Context, file core.File, scratch []byte, remaining int64) (js.Value, error) {
+func readBuffer(ctx context.Context, file core.File, scratch []byte) (buffer js.Value, err error) {
+	if file.Size < 0 {
+		return js.Undefined(), fileError(locales.ReadFailed, file.Name, fmt.Errorf("negative file size: %d", file.Size))
+	}
+	if err := ctx.Err(); err != nil {
+		return js.Undefined(), err
+	}
 	src, err := file.Open()
 	if err != nil {
 		return js.Undefined(), fileError(locales.OpenFailed, file.Name, err)
 	}
 	defer src.Close()
 
-	if file.Size < 0 || file.Size > remaining {
-		return js.Undefined(), limits.ErrSize
-	}
-	data := js.Global().Get("Uint8Array").New(int(file.Size))
+	// The browser can reject a buffer allocation for a large local file.
+	defer func() {
+		switch cause := recover().(type) {
+		case nil:
+		case js.Error:
+			buffer, err = js.Undefined(), fileError(locales.ReadFailed, file.Name, cause)
+		default:
+			panic(cause)
+		}
+	}()
+	data := js.Global().Get("Uint8Array").New(file.Size)
 	for offset, size := 0, data.Length(); offset < size; {
 		if err := ctx.Err(); err != nil {
 			return js.Undefined(), err
@@ -134,7 +145,7 @@ func openPreview(ctx context.Context, file core.File) (previewSource, int, error
 	if bridge.IsUndefined() {
 		return nil, 0, failure.Code("engineUnavailable")
 	}
-	buffer, err := readBuffer(ctx, file, make([]byte, 1<<20), limits.MaxBytes)
+	buffer, err := readBuffer(ctx, file, make([]byte, 1<<20))
 	if err != nil {
 		return nil, 0, err
 	}

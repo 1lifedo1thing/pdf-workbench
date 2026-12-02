@@ -4,6 +4,23 @@
   const engines = ["__ENGINE_WASM__", "__PREVIEW_WASM__"].map(resource);
   const workerURL = resource("__PDF_WORKER__");
   const previewURL = resource("__PREVIEW_WORKER__");
+  let compiledPreview;
+
+  function previewModule() {
+    if (!compiledPreview) {
+      compiledPreview = fetch(engines[1]).then(async (response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        if (typeof WebAssembly.compileStreaming === "function" && response.headers.get("Content-Type")?.split(";")[0] === "application/wasm") {
+          return WebAssembly.compileStreaming(response);
+        }
+        return WebAssembly.compile(await response.arrayBuffer());
+      }).catch((error) => {
+        compiledPreview = undefined;
+        throw error;
+      });
+    }
+    return compiledPreview;
+  }
 
   window.pdfWorkbench = {
     prepare(report) {
@@ -15,7 +32,6 @@
         if (stopped || running || ready) return;
         running = true;
         if (!navigator.serviceWorker) {
-          report("unsupported");
           for (const engine of engines) {
             fetch(engine, { priority: "low" }).then((response) => response.arrayBuffer()).catch(() => {});
           }
@@ -100,6 +116,25 @@
       }
       return stop;
     },
+    checkRelease(endpoint, report) {
+      const controller = new AbortController();
+      let stopped = false;
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      fetch(endpoint, {
+        headers: { Accept: "application/vnd.github+json" },
+        signal: controller.signal,
+      }).then(async (response) => {
+        const body = response.ok ? await response.text() : "";
+        if (!stopped) report(response.status, body);
+      }).catch(() => {
+        if (!stopped) report(0, "");
+      }).finally(() => clearTimeout(timeout));
+      return () => {
+        stopped = true;
+        clearTimeout(timeout);
+        controller.abort();
+      };
+    },
     preview(input, report) {
       let worker;
       let closed = false;
@@ -108,10 +143,10 @@
         closed = true;
         worker?.terminate();
       }
-      function fail() {
+      function fail(code = "engineStartFailed") {
         if (closed) return;
         close();
-        report({ error: "engineStartFailed", fatal: true });
+        report({ error: typeof code === "string" ? code : "engineStartFailed", fatal: true });
       }
 
       try {
@@ -125,14 +160,23 @@
         };
         worker.onerror = fail;
         worker.onmessageerror = fail;
-        worker.postMessage(input, [input]);
+        previewModule().then((module) => {
+          if (closed) return;
+          try {
+            worker.postMessage({ input, module }, [input]);
+          } catch (error) {
+            // Older webviews cannot clone compiled modules across workers.
+            if (error.name !== "DataCloneError") throw error;
+            worker.postMessage({ input }, [input]);
+          }
+        }).catch(() => fail("engineLoadFailed"));
       } catch {
         queueMicrotask(fail);
       }
       return {
         close,
-        render(page) {
-          if (!closed) worker.postMessage(page);
+        render(page, side) {
+          if (!closed) worker.postMessage({ page, side });
         },
       };
     },

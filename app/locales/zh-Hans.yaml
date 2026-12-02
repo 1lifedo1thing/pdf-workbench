@@ -26,7 +26,6 @@ engineUnavailable: PDF 引擎未加载，请刷新页面后重试。
 engineStartFailed: PDF 引擎启动失败，请重试。
 engineCrashed: PDF 引擎意外退出，请重试。
 engineLoadFailed: PDF 引擎加载失败，请检查网络后重试。
-offlineUnsupported: 如需离线重开，请使用 HTTPS。
 offlinePreparing: 正在后台下载离线资源…
 offlineReady: 离线资源已就绪。
 offlineFailed: 离线资源尚未就绪，联网后可重试或刷新页面。
@@ -86,3 +85,47 @@ taskComplete: 结果已生成，可以保存。
 invalidOptions: 请检查所选页面后重试。
 keepOnePage: 至少保留一页。
 processingFailed: 无法处理此 PDF，请重试。
+chooseToolPrompt: 请选择一个 PDF 工具。
+confirmSwitchTool: 离开当前工具？
+discardWorkspace: 离开后会清空当前工具里的文件、编辑和导出结果。
+keepEditing: 继续编辑
+inputFilesHeading: 文件
+pagePaneHeading: 页面
+operationsHeading: 操作
+previewPage: 预览第 {page, number} 页
+previousPage: 上一页
+nextPage: 下一页
+previewPosition: "{page, number} / {total, number}"
+backToPages: 返回页面
+splitEveryShort: 逐页
+clearSplitsShort: 清除分割点
+leaveTool: 离开工具
+previewHeading: 预览
+toggleTools: 显示或隐藏工具
+resizeTools: 调整工具侧栏宽度
+toolsTab: 工具
+settingsTitle: 设置
+settingsGeneral: 通用
+settingsLanguage: 语言
+settingsAppearance: 外观
+appearanceSystem: 跟随系统
+appearanceLight: 浅色
+appearanceDark: 深色
+settingsAbout: 关于
+settingsVersion: 版本 {version}
+settingsDevelopment: 开发版
+settingsLocalProcessing: PDF 文件在当前设备上处理。
+settingsWebsite: 项目主页
+settingsSource: 项目源码
+settingsLicense: MIT 许可证
+settingsUpdates: 更新
+checkUpdates: 检查更新
+checkingUpdates: 正在检查 GitHub 发布…
+upToDate: 当前已是最新正式版。
+latestStable: 最新正式版 {tag}
+noStableRelease: 暂无正式版发布。
+updateCheckFailed: 无法检查更新，请重试。
+openUpdate: 查看新版
+releaseHistory: 发布记录
+chooseMergePreview: 在合并列表中选择一个文件进行预览。
+previewMergeFile: 预览 {name}

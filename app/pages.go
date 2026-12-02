@@ -6,47 +6,38 @@ import (
 	"time"
 
 	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/ui"
 
 	"pdfworkbench/app/locales"
 	"pdfworkbench/internal/document/request"
 )
 
-const thumbnailSide = 106
+const thumbnailSide = 78
 
-func (e *editor) pages(cx *core.Scope, p *previewSession) core.Node {
+func (e *editor) pages(cx *core.Scope, p *previewSession, openPreview func()) core.Node {
 	list := &pageList{
-		editor: e, preview: p, ref: &core.Ref{},
+		editor: e, preview: p, ref: &core.Ref{}, openPreview: openPreview,
 		rows: make(map[*core.Ref]func() int), target: core.NewSignal(cx, 0),
 	}
-	hint, controls := e.pageOptions()
 	visible := core.NewSignalFunc[[]int](cx, nil, slices.Equal)
 	cx.Effect(func() { p.setVisible(visible.Get(), e.order.Get()) })
-	return core.View{Style: core.Style{Gap: 8}, Children: []core.Node{
-		core.Text{Class: mutedClass, ContentFunc: func() string { return hint(cx) }},
-		core.View{Style: actionRow, Children: controls},
-		statusText(cx, e.pageStatus),
-		core.List{
-			Ref: list.ref, TestID: "page-list", EstimatedSize: 126, Gap: 8,
-			Count: func() int { return len(e.order.Get()) },
-			Row:   list.row,
-			StyleFunc: func() core.Style {
-				count := len(e.order.Get())
-				available := min(core.Points(640), max(core.Points(274), cx.Env().Window().Height*0.54))
-				height := min(core.Points(count)*136, available)
-				return core.Style{Height: core.Pt(height), Width: core.Pct(100)}
-			},
-			OnViewableItemsChange: func(items core.ViewableItems) {
-				indices := make([]int, 0, len(items.Viewable))
-				for _, item := range items.Viewable {
-					indices = append(indices, item.Index)
-				}
-				visible.Set(indices)
-			},
+	cx.Cleanup(func() { p.setVisible(nil, nil) })
+	return core.List{
+		Ref: list.ref, TestID: "page-list", EstimatedSize: 102, Gap: 5,
+		Count: func() int { return len(e.order.Get()) },
+		Row:   list.row,
+		Style: fill,
+		OnViewableItemsChange: func(items core.ViewableItems) {
+			indices := make([]int, 0, len(items.Viewable))
+			for _, item := range items.Viewable {
+				indices = append(indices, item.Index)
+			}
+			visible.Set(indices)
 		},
-	}}
+	}
 }
 
-func (e *editor) pageOptions() (message, []core.Node) {
+func (e *editor) pageOptions(compact bool) (message, []core.Node) {
 	cx := e.cx
 	var hint message
 	countText := func() string { return locales.PageCount(cx, len(e.order.Get())) }
@@ -67,23 +58,34 @@ func (e *editor) pageOptions() (message, []core.Node) {
 		}
 		clear := button(cx, locales.ClearSplits, true, func() { e.setSelected(map[int]bool{}) })
 		clear.Disabled = func() bool { return e.active.Get() != idle || len(e.selected.Get()) == 0 }
+		if compact {
+			all.TextFunc = func() string { return locales.SplitEveryShort(cx) }
+			all.LabelFunc = func() string { return locales.SplitEveryPage(cx) }
+			all.Style.MinHeight = core.Pt(44)
+			clear.TextFunc = func() string { return locales.ClearSplitsShort(cx) }
+			clear.LabelFunc = func() string { return locales.ClearSplits(cx) }
+			clear.Style.MinHeight = core.Pt(44)
+		}
 		options = append(options, all, clear)
 	case request.RotatePDF:
 		hint = locales.ChooseRotate
-		for _, angle := range []int{90, 180, 270} {
-			options = append(options, choice(
-				func() string { return strconv.Itoa(angle) + "°" },
-				func() string { return locales.RotationLabel(cx, angle) },
-				func() bool { return e.rotation.Get() == angle },
-				func() bool { return e.active.Get() != idle },
-				func() {
-					if e.rotation.GetUntracked() != angle {
-						e.clearResult()
-						e.rotation.Set(angle)
-					}
-				},
-			))
-		}
+		options = append(options, ui.Tabs[int]{
+			LabelFunc: func() string { return locales.ChooseRotate(cx) },
+			OptionsFunc: func() []ui.Option[int] {
+				var angles []ui.Option[int]
+				for _, angle := range []int{90, 180, 270} {
+					angles = append(angles, ui.Option[int]{Value: angle, Label: locales.RotationLabel(cx, angle),
+						Disabled: func() bool { return e.active.Get() != idle }, Content: core.Text{Content: strconv.Itoa(angle) + "°"}})
+				}
+				return angles
+			},
+			Value: e.rotation.Get,
+			OnChange: func(angle int) {
+				e.clearResult()
+				e.rotation.Set(angle)
+			},
+			TabStyle: core.Style{MinHeight: core.Pt(36)},
+		})
 	case request.ExtractPDF:
 		hint = locales.ChoosePages
 	case request.DeletePDF:
@@ -97,31 +99,13 @@ func (e *editor) pageOptions() (message, []core.Node) {
 	return hint, append(options, core.Text{Class: mutedClass, Role: core.RoleStatus, ContentFunc: countText})
 }
 
-func choice(text, label func() string, checked, disabled func() bool, press func()) core.Node {
-	return core.View{
-		Class: "rounded-lg border border-slate-300 hover:bg-slate-100 focus-visible:border-blue-700 dark:border-slate-600 dark:hover:bg-slate-800",
-		ClassFunc: func() string {
-			if checked() {
-				return "bg-blue-100 border-blue-600 dark:bg-slate-700 dark:border-blue-300"
-			}
-			return ""
-		},
-		Style: core.Style{AlignItems: core.AlignCenter, JustifyContent: core.JustifyCenter, MinHeight: core.Pt(44),
-			Padding: core.Edges{Left: 10, Right: 10, Top: 6, Bottom: 6}, Cursor: core.CursorPointer, FlexShrink: 1},
-		Role: core.RoleCheckbox, LabelFunc: label, Checked: checked, Disabled: disabled,
-		OnPress: func(core.PressEvent) { press() },
-		Children: []core.Node{
-			core.Text{ContentFunc: text, Style: core.Style{FontSize: 14, FontWeight: core.FontWeightMedium}, PointerEvents: core.PointerEventsNone},
-		},
-	}
-}
-
 type pageList struct {
-	editor  *editor
-	preview *previewSession
-	ref     *core.Ref
-	rows    map[*core.Ref]func() int
-	target  *core.Signal[int]
+	openPreview func()
+	editor      *editor
+	preview     *previewSession
+	ref         *core.Ref
+	rows        map[*core.Ref]func() int
+	target      *core.Signal[int]
 }
 
 func (l *pageList) row(cx *core.Scope, row core.ListRow) core.Node {
@@ -138,7 +122,7 @@ func (l *pageList) row(cx *core.Scope, row core.ListRow) core.Node {
 		l.rows[ref] = page
 		cx.Cleanup(func() { delete(l.rows, ref) })
 	}
-	thumb := core.NewMemo(cx, func() thumbnail { return p.thumbnail(page()) })
+	thumb := core.NewMemo(cx, func() renderedPage { return p.thumbnail(page()) })
 	pageLabel := func() string { return locales.Page(cx, page()) }
 	retry := button(cx, locales.RetryPreview, true, func() { p.retry(page()) })
 	retry.LabelFunc = func() string { return locales.RetryPage(cx, page()) }
@@ -171,8 +155,7 @@ func (l *pageList) row(cx *core.Scope, row core.ListRow) core.Node {
 		controls = append(controls, core.Show{
 			When: func() bool { return !row.Last() },
 			Then: func(_ *core.Scope) core.Node {
-				return choice(label, label, func() bool { return e.selected.Get()[page()] },
-					func() bool { return e.active.Get() != idle }, func() { e.toggle(page()) })
+				return e.pageCheckbox(label, page)
 			},
 		})
 	default:
@@ -182,31 +165,43 @@ func (l *pageList) row(cx *core.Scope, row core.ListRow) core.Node {
 			}
 			return locales.SelectPage(cx, page())
 		}
-		controls = append(controls, choice(label, label, func() bool { return e.selected.Get()[page()] },
-			func() bool { return e.active.Get() != idle }, func() { e.toggle(page()) }))
+		controls = append(controls, e.pageCheckbox(label, page))
 	}
 
 	return core.View{
 		Ref: ref, TestID: "page-row",
-		Class: "rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800",
+		Class: "border-b " + dividerClass,
 		ClassFunc: func() string {
-			if l.target.Get() != 0 && l.target.Get() == page() {
+			if target := l.target.Get(); target != 0 && target == page() {
 				return "border-blue-600 bg-blue-100 dark:border-blue-300 dark:bg-slate-700"
+			}
+			if e.current.Get() == page() {
+				return "bg-blue-50 dark:bg-blue-950"
 			}
 			return ""
 		},
-		Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 10, Padding: core.All(8)},
+		Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 7, Padding: core.All(6)},
 		Children: []core.Node{
-			core.View{Class: "rounded-lg bg-slate-200 dark:bg-slate-900",
+			core.View{Class: "rounded bg-slate-100 focus-visible:border-blue-600 border border-transparent dark:bg-slate-800 dark:focus-visible:border-blue-300",
+				TestID:    "preview-thumbnail",
+				Role:      core.RoleButton,
+				LabelFunc: func() string { return locales.PreviewPage(cx, page()) },
+				Pressed:   func() bool { return e.current.Get() == page() },
+				OnPress: func(core.PressEvent) {
+					e.current.Set(page())
+					if l.openPreview != nil {
+						l.openPreview()
+					}
+				},
 				Style: core.Style{Width: core.Pt(thumbnailSide), Height: core.Pt(thumbnailSide),
-					AlignItems: core.AlignCenter, JustifyContent: core.JustifyCenter},
+					AlignItems: core.AlignCenter, JustifyContent: core.JustifyCenter, Cursor: core.CursorPointer, FlexShrink: 0},
 				Children: []core.Node{core.Dynamic(func(_ *core.Scope) core.Node {
 					image := thumb.Get()
 					if image.image != nil {
 						return core.Image{
-							TestID: "page-thumbnail", ElementsHidden: true, Source: core.ImageSource{Pixels: image.image}, ResizeMode: core.Contain,
+							TestID: "page-thumbnail", ElementsHidden: true, Source: *image.image, ResizeMode: core.Contain,
 							StyleFunc: func() core.Style {
-								style := core.Style{Width: core.Pt(thumbnailSide - 8), Height: core.Pt(thumbnailSide - 8)}
+								style := core.Style{Width: core.Pt(thumbnailSide - 8), Height: core.Pt(thumbnailSide - 8), PointerEvents: core.PointerEventsNone}
 								if e.tool == request.RotatePDF && e.selected.Get()[page()] {
 									style.Transform = core.Transform{Rotate: float32(e.rotation.Get())}
 								}
@@ -218,11 +213,20 @@ func (l *pageList) row(cx *core.Scope, row core.ListRow) core.Node {
 					if image.failed {
 						text = locales.PreviewUnavailable
 					}
-					return core.Text{Class: mutedClass, ContentFunc: func() string { return text(cx) },
+					return core.Text{Class: mutedClass, ContentFunc: func() string { return text(cx) }, PointerEvents: core.PointerEventsNone,
 						Style: core.Style{FontSize: 12, TextAlign: core.TextAlignCenter, Width: core.Pct(90)}}
 				})}},
 			core.View{Style: core.Style{Gap: 6, FlexGrow: 1, FlexShrink: 1, AlignItems: core.AlignStart}, Children: controls},
 		},
+	}
+}
+
+func (e *editor) pageCheckbox(label func() string, page func() int) ui.Checkbox {
+	return ui.Checkbox{
+		TextFunc: label, Checked: func() bool { return e.selected.Get()[page()] },
+		Disabled: func() bool { return e.active.Get() != idle },
+		OnChange: func(bool) { e.toggle(page()) },
+		Style:    core.Style{MinHeight: core.Pt(44), MaxWidth: core.Pct(100)},
 	}
 }
 

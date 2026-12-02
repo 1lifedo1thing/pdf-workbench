@@ -4,20 +4,24 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"image"
-	"image/draw"
 	"image/jpeg"
 	"slices"
+	"time"
 
 	"github.com/nsgo-dev/nsgo/core"
 
-	"pdfworkbench/app/locales"
+	"pdfworkbench/internal/document/request"
 )
 
-const thumbnailLimit = 48
+const (
+	thumbnailSidePixels = 192
+	thumbnailLimit      = 48
+	detailLimit         = 4
+	detailDelay         = 110 * time.Millisecond
+)
 
 type previewSource interface {
-	Render(page int) ([]byte, error)
+	Render(page, side int) ([]byte, error)
 	Close()
 }
 
@@ -25,32 +29,38 @@ type stoppedPreviewError struct{ error }
 
 func (e stoppedPreviewError) Unwrap() error { return e.error }
 
-type thumbnail struct {
-	image   *image.RGBA
+type previewRequest struct{ page, side int }
+
+type renderedPage struct {
+	image   *core.ImageSource
 	failed  bool
 	stopped bool
 }
 
 type previewSession struct {
-	editor   *editor
-	file     core.File
-	stop     context.CancelFunc
-	requests chan int
-	ready    *core.Signal[bool]
-	failure  *core.Signal[message]
-	revision *core.Signal[int]
-	visible  []int
-	pending  int
-	cache    map[int]thumbnail
-	age      []int
+	editor       *editor
+	file         core.File
+	stop         context.CancelFunc
+	requests     chan previewRequest
+	ready        *core.Signal[bool]
+	failure      *core.Signal[message]
+	revision     *core.Signal[int]
+	visible      []int
+	pending      previewRequest
+	focus        previewRequest
+	detailWanted bool
+	thumbnails   map[int]renderedPage
+	thumbnailAge []int
+	details      map[previewRequest]renderedPage
+	detailAge    []previewRequest
 }
 
 func newPreviewSession(e *editor, file core.File) *previewSession {
 	ctx, stop := context.WithCancel(e.lifetime)
 	p := &previewSession{
-		editor: e, file: file, stop: stop, requests: make(chan int, 1),
+		editor: e, file: file, stop: stop, requests: make(chan previewRequest, 1),
 		ready: core.NewSignal(e.cx, false), failure: core.NewSignalFunc[message](e.cx, nil, nil),
-		revision: core.NewSignal(e.cx, 0), cache: make(map[int]thumbnail),
+		revision: core.NewSignal(e.cx, 0), thumbnails: make(map[int]renderedPage), details: make(map[previewRequest]renderedPage),
 	}
 	go p.run(ctx)
 	return p
@@ -64,14 +74,17 @@ func (p *previewSession) run(ctx context.Context) {
 	}
 	defer source.Close()
 	p.post(ctx, func() {
-		if len(p.editor.order.GetUntracked()) != count {
+		if e := p.editor; len(e.order.GetUntracked()) != count {
 			order := make([]int, count)
 			for i := range order {
 				order[i] = i + 1
 			}
-			p.editor.order.Set(order)
-			p.editor.selected.Set(map[int]bool{})
-			p.editor.clearResult()
+			e.current.Set(1)
+			e.order.Set(order)
+			if e.tool != request.MergePDF {
+				e.selected.Set(map[int]bool{})
+				e.clearResult()
+			}
 		}
 		p.ready.Set(true)
 	})
@@ -80,24 +93,27 @@ func (p *previewSession) run(ctx context.Context) {
 		select {
 		case <-ctx.Done():
 			return
-		case page := <-p.requests:
+		case req := <-p.requests:
 			if ctx.Err() != nil {
 				return
 			}
-			data, err := source.Render(page)
+			data, err := source.Render(req.page, req.side)
 			var stopped stoppedPreviewError
-			result := thumbnail{failed: err != nil, stopped: errors.As(err, &stopped)}
+			result := renderedPage{failed: err != nil, stopped: errors.As(err, &stopped)}
 			if err == nil {
-				img, err := jpeg.Decode(bytes.NewReader(data))
+				config, err := jpeg.DecodeConfig(bytes.NewReader(data))
 				result.failed = err != nil
 				if err == nil {
-					result.image = image.NewRGBA(img.Bounds())
-					draw.Draw(result.image, img.Bounds(), img, img.Bounds().Min, draw.Src)
+					// The platform decodes the JPEG. Passing packed bytes avoids copying
+					// a full decoded frame through Go and the presentation backend.
+					result.image = &core.ImageSource{Data: data, Size: core.Size{
+						Width: core.Points(config.Width), Height: core.Points(config.Height),
+					}}
 				}
 			}
 			p.post(ctx, func() {
-				p.pending = 0
-				p.store(page, result)
+				p.pending = previewRequest{}
+				p.store(req, result)
 				p.next()
 			})
 		}
@@ -115,11 +131,8 @@ func (p *previewSession) post(ctx context.Context, fn func()) {
 }
 
 func (p *previewSession) setVisible(indices, order []int) {
-	if p.editor.preview.GetUntracked() != p {
-		return
-	}
 	p.visible = p.visible[:0]
-	for _, index := range indices {
+	for _, index := range indices[:min(len(indices), thumbnailLimit-1)] {
 		if index >= 0 && index < len(order) {
 			p.visible = append(p.visible, order[index])
 		}
@@ -127,77 +140,113 @@ func (p *previewSession) setVisible(indices, order []int) {
 	p.next()
 }
 
+func (p *previewSession) setFocus(req previewRequest) {
+	p.focus = req
+	p.detailWanted = false
+	p.next()
+}
+
+func (p *previewSession) requestDetail(req previewRequest) {
+	if p.focus == req {
+		p.detailWanted = true
+		p.next()
+	}
+}
+
 func (p *previewSession) next() {
-	if p.pending != 0 {
+	if p.pending.page != 0 || p.editor.preview.GetUntracked() != p {
 		return
 	}
+	if req := p.focus; req.page > 0 {
+		if _, cached := p.thumbnails[req.page]; !cached {
+			p.request(previewRequest{req.page, thumbnailSidePixels})
+			return
+		}
+		if _, cached := p.details[req]; p.detailWanted && !cached {
+			p.request(req)
+			return
+		}
+	}
 	for _, page := range p.visible {
-		if _, cached := p.cache[page]; !cached {
-			p.request(page)
+		if _, cached := p.thumbnails[page]; !cached {
+			p.request(previewRequest{page, thumbnailSidePixels})
 			return
 		}
 	}
 }
 
-func (p *previewSession) request(page int) {
-	p.pending = page
-	p.requests <- page
+func (p *previewSession) request(req previewRequest) {
+	p.pending = req
+	p.requests <- req
 }
 
-func (p *previewSession) retry(page int) {
-	if p.cache[page].stopped {
+func (p *previewSession) retryDetail(req previewRequest) {
+	if p.details[req].stopped || p.thumbnails[req.page].stopped {
 		p.editor.loadPreview(p.file)
 		return
 	}
-	delete(p.cache, page)
-	p.revision.Set(p.revision.GetUntracked() + 1)
-	if p.pending == 0 {
-		p.request(page)
+	delete(p.details, req)
+	if p.thumbnails[req.page].failed {
+		delete(p.thumbnails, req.page)
 	}
+	p.revision.Update(func(rev int) int { return rev + 1 })
+	p.requestDetail(req)
 }
 
-func (p *previewSession) store(page int, result thumbnail) {
-	if len(p.cache) == thumbnailLimit {
-		for _, old := range p.age {
-			if !slices.Contains(p.visible, old) {
-				delete(p.cache, old)
-				break
+func (p *previewSession) retry(page int) {
+	if p.thumbnails[page].stopped {
+		p.editor.loadPreview(p.file)
+		return
+	}
+	delete(p.thumbnails, page)
+	p.revision.Update(func(rev int) int { return rev + 1 })
+	p.next()
+}
+
+func (p *previewSession) store(req previewRequest, result renderedPage) {
+	if req.side == thumbnailSidePixels {
+		p.thumbnailAge = append(without(p.thumbnailAge, req.page), req.page)
+		p.thumbnails[req.page] = result
+		if len(p.thumbnailAge) > thumbnailLimit {
+			for i, old := range p.thumbnailAge {
+				if old != p.focus.page && !slices.Contains(p.visible, old) {
+					delete(p.thumbnails, old)
+					p.thumbnailAge = slices.Delete(p.thumbnailAge, i, i+1)
+					break
+				}
 			}
 		}
-		if len(p.cache) == thumbnailLimit {
-			delete(p.cache, p.age[0])
+	} else {
+		p.detailAge = append(without(p.detailAge, req), req)
+		p.details[req] = result
+		if len(p.detailAge) > detailLimit {
+			delete(p.details, p.detailAge[0])
+			p.detailAge = p.detailAge[1:]
 		}
 	}
-	kept := p.age[:0]
-	for _, old := range p.age {
-		if _, cached := p.cache[old]; cached {
-			kept = append(kept, old)
-		}
-	}
-	p.age = append(kept, page)
-	p.cache[page] = result
-	p.revision.Set(p.revision.GetUntracked() + 1)
+	p.revision.Update(func(rev int) int { return rev + 1 })
 }
 
-func (p *previewSession) thumbnail(page int) thumbnail {
+func without[T comparable](values []T, value T) []T {
+	if i := slices.Index(values, value); i >= 0 {
+		return slices.Delete(values, i, i+1)
+	}
+	return values
+}
+
+func (p *previewSession) thumbnail(page int) renderedPage {
 	p.revision.Get()
-	return p.cache[page]
+	return p.thumbnails[page]
 }
 
-func (e *editor) previewPanel(cx *core.Scope, p *previewSession) core.Node {
-	return core.View{Style: core.Style{Gap: 8}, Children: []core.Node{
-		heading(cx, locales.PagesHeading, 2),
-		core.Dynamic(func(view *core.Scope) core.Node {
-			if err := p.failure.Get(); err != nil {
-				return core.View{Style: core.Style{Gap: 8, AlignItems: core.AlignStart}, Children: []core.Node{
-					core.Text{Class: mutedClass, Role: core.RoleStatus, ContentFunc: func() string { return err(cx) }},
-					e.editButton(locales.RetryPreview, func() { e.loadPreview(p.file) }),
-				}}
-			}
-			if !p.ready.Get() {
-				return core.Text{Class: mutedClass, Role: core.RoleStatus, ContentFunc: func() string { return locales.ReadingPDF(cx) }}
-			}
-			return e.pages(view, p)
-		}),
-	}}
+func (p *previewSession) frame(req previewRequest) renderedPage {
+	p.revision.Get()
+	detail := p.details[req]
+	if detail.image != nil {
+		return detail
+	}
+	if thumb := p.thumbnails[req.page]; thumb.image != nil {
+		return thumb
+	}
+	return detail
 }

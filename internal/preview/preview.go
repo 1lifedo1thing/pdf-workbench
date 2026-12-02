@@ -1,4 +1,4 @@
-// Package preview renders small PDF page images independently of export.
+// Package preview renders PDF page images independently of export.
 package preview
 
 import (
@@ -81,14 +81,15 @@ func (d *Document) Close() {
 	d.pool.Close()
 }
 
-func (d *Document) Render(page int) ([]byte, error) {
+func (d *Document) Render(page, side int) ([]byte, error) {
 	if page < 1 || page > d.Pages {
 		return nil, errors.New("page out of range")
 	}
+	side = min(max(1, side), 1280)
 	rendered, err := d.pdf.RenderToFile(&requests.RenderToFile{
 		RenderPageInPixels: &requests.RenderPageInPixels{
 			Page:  requests.Page{ByIndex: &requests.PageByIndex{Document: d.ref, Index: page - 1}},
-			Width: 240, Height: 240,
+			Width: side, Height: side,
 			RenderFlags: enums.FPDF_RENDER_FLAG_ANNOT,
 			RenderForm:  true,
 		},

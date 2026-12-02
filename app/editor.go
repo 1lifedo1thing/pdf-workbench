@@ -9,6 +9,8 @@ import (
 	"strings"
 
 	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/icons/lucide"
+	"github.com/nsgo-dev/nsgo/ui"
 
 	"pdfworkbench/app/locales"
 	"pdfworkbench/internal/document/limits"
@@ -48,6 +50,8 @@ type editor struct {
 	pageStatus *core.Signal[message]
 	result     *core.Signal[*output]
 	preview    *core.Signal[*previewSession]
+	mergeIndex *core.Signal[int]
+	current    *core.Signal[int]
 	order      *core.Signal[[]int]
 	selected   *core.Signal[map[int]bool]
 	rotation   *core.Signal[int]
@@ -64,6 +68,8 @@ func newEditor(cx *core.Scope, tool request.Tool) *editor {
 		pageStatus: core.NewSignalFunc[message](cx, nil, nil),
 		result:     core.NewSignal[*output](cx, nil),
 		preview:    core.NewSignal[*previewSession](cx, nil),
+		mergeIndex: core.NewSignal(cx, -1),
+		current:    core.NewSignal(cx, 0),
 		order:      core.NewSignalFunc[[]int](cx, nil, nil),
 		selected:   core.NewSignalFunc(cx, map[int]bool{}, nil),
 		rotation:   core.NewSignal(cx, 90),
@@ -125,6 +131,7 @@ func (e *editor) pick() {
 		e.clearResult()
 		e.files.Set(next)
 		if !multiple {
+			e.current.Set(1)
 			e.order.Set(nil)
 			e.pageStatus.Set(nil)
 			e.selected.Set(map[int]bool{})
@@ -145,7 +152,6 @@ func (e *editor) loadPreview(file core.File) {
 	if old != nil {
 		old.stop()
 	}
-	e.status.Set(nil)
 	e.preview.Set(newPreviewSession(e, file))
 }
 
@@ -272,35 +278,10 @@ func (e *editor) save() {
 	})
 }
 
-func (e *editor) view(back func()) core.Node {
-	cx := e.cx
-	labels := toolCopyByID[e.tool]
-	backButton := button(cx, locales.AllTools, true, back)
-	backButton.Disabled = func() bool { return e.active.Get() != idle }
-	return core.View{Style: core.Style{Gap: 16}, Children: []core.Node{
-		core.View{Style: core.Style{AlignItems: core.AlignStart, Gap: 6}, Children: []core.Node{
-			backButton,
-			heading(cx, labels.title, 1),
-			core.Text{Class: mutedClass, ContentFunc: func() string { return labels.description(cx) }},
-		}},
-		core.View{TestID: "tool-workspace", StyleFunc: func() core.Style {
-			if cx.Env().Window().Width >= wideWidth {
-				return core.Style{Display: core.DisplayGrid, GridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)", AlignItems: core.AlignStart, Gap: 16}
-			}
-			return core.Style{Gap: 16}
-		}, Children: []core.Node{
-			core.View{Class: panelClass, Style: core.Style{Padding: core.All(16), Gap: 16}, Children: []core.Node{
-				e.fileControls(),
-				e.pageControls(),
-			}},
-			e.resultControls(),
-		}},
-	}}
-}
+func (e *editor) toolTitle() message { return toolCopyByID[e.tool].title }
 
-func (e *editor) fileControls() core.Node {
-	cx := e.cx
-	pick := button(cx, func(cx *core.Scope) string {
+func (e *editor) pickButton(compact bool) ui.Button {
+	pick := button(e.cx, func(cx *core.Scope) string {
 		switch {
 		case e.tool == request.MergePDF:
 			return locales.AddPDF(cx)
@@ -309,58 +290,51 @@ func (e *editor) fileControls() core.Node {
 		default:
 			return locales.ReplacePDF(cx)
 		}
-	}, true, e.pick)
+	}, false, e.pick)
 	pick.Disabled = func() bool { return e.active.Get() != idle }
-	return core.View{Style: core.Style{Gap: 8, AlignItems: core.AlignStart}, Children: []core.Node{
-		heading(cx, locales.FilesHeading, 2),
-		core.Text{Class: mutedClass, ContentFunc: func() string {
-			if e.tool == request.MergePDF {
-				return locales.ChooseFiles(cx)
-			}
-			return locales.OneFile(cx)
-		}},
-		pick,
-		statusText(cx, e.fileStatus),
-		core.Dynamic(func(_ *core.Scope) core.Node {
-			files := e.files.Get()
-			if e.tool != request.MergePDF && len(files) != 0 {
-				return filename(files[0].Name)
-			}
-			return nil
-		}),
-	}}
+	pick.TestID = "pick-pdf"
+	pick.Icon = lucide.FilePlus
+	if compact {
+		pick.Style.MinHeight = core.Pt(44)
+	}
+	return pick
 }
 
-func (e *editor) pageControls() core.Node {
-	if e.tool == request.MergePDF {
-		return core.Dynamic(func(_ *core.Scope) core.Node {
-			if files := e.files.Get(); len(files) > 0 {
-				return e.mergeFiles(files)
-			}
-			return nil
-		})
+func (e *editor) selectMergeFile(index int) {
+	files := e.files.GetUntracked()
+	if index < 0 || index >= len(files) || e.mergeIndex.GetUntracked() == index {
+		return
 	}
-	return core.Dynamic(func(cx *core.Scope) core.Node {
-		if p := e.preview.Get(); p != nil {
-			return e.previewPanel(cx, p)
-		}
-		return nil
-	})
+	e.mergeIndex.Set(index)
+	e.order.Set(nil)
+	e.current.Set(1)
+	e.loadPreview(files[index])
 }
 
-func (e *editor) mergeFiles(files []core.File) core.Node {
-	cx := e.cx
-	rows := []core.Node{
-		heading(cx, locales.OrderHeading, 2),
-		core.Text{Class: mutedClass, ContentFunc: func() string { return locales.OrderFiles(cx) }},
-	}
+func (e *editor) mergeFiles(files []core.File, openPreview func()) core.Node {
+	var rows []core.Node
 	for index, file := range files {
 		move := func(offset int) {
 			next := slices.Clone(files)
-			next[index], next[index+offset] = next[index+offset], next[index]
+			target := index + offset
+			next[index], next[target] = next[target], next[index]
+			switch e.mergeIndex.GetUntracked() {
+			case index:
+				e.mergeIndex.Set(target)
+			case target:
+				e.mergeIndex.Set(index)
+			}
 			e.changeFiles(next)
 		}
-		var actions []core.Node
+		preview := e.editButton(locales.PreviewHeading, func() {
+			e.selectMergeFile(index)
+			if openPreview != nil {
+				openPreview()
+			}
+		})
+		preview.LabelFunc = func() string { return locales.PreviewMergeFile(e.cx, file.Name) }
+		preview.TestID = "preview-merge-file"
+		actions := []core.Node{preview}
 		if index > 0 {
 			actions = append(actions, e.editButton(locales.MoveUp, func() { move(-1) }))
 		}
@@ -368,10 +342,25 @@ func (e *editor) mergeFiles(files []core.File) core.Node {
 			actions = append(actions, e.editButton(locales.MoveDown, func() { move(1) }))
 		}
 		actions = append(actions, e.editButton(locales.Remove, func() {
+			switch selected := e.mergeIndex.GetUntracked(); {
+			case selected == index:
+				if p := e.preview.GetUntracked(); p != nil {
+					p.stop()
+				}
+				e.preview.Set(nil)
+				e.mergeIndex.Set(-1)
+			case selected > index:
+				e.mergeIndex.Set(selected - 1)
+			}
 			release(files[index : index+1])
 			e.changeFiles(slices.Delete(slices.Clone(files), index, index+1))
 		}))
-		rows = append(rows, core.View{Class: "rounded-xl bg-slate-100 dark:bg-slate-800", Style: core.Style{Gap: 6, Padding: core.All(10)}, Children: []core.Node{
+		rows = append(rows, core.View{Class: "border-b " + dividerClass, ClassFunc: func() string {
+			if e.mergeIndex.Get() == index {
+				return "bg-blue-50 dark:bg-blue-950"
+			}
+			return ""
+		}, Style: core.Style{Gap: 6, Padding: core.All(8)}, Children: []core.Node{
 			filename(fmt.Sprintf("%d. %s", index+1, file.Name)),
 			core.View{Style: actionRow, Children: actions},
 		}})
@@ -381,7 +370,7 @@ func (e *editor) mergeFiles(files []core.File) core.Node {
 
 var actionRow = core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Wrap: core.Wrap, Gap: 6}
 
-func (e *editor) editButton(label message, press func()) core.Node {
+func (e *editor) editButton(label message, press func()) ui.Button {
 	control := button(e.cx, label, true, press)
 	control.Disabled = func() bool { return e.active.Get() != idle }
 	return control
@@ -406,7 +395,7 @@ func filename(name string) core.Text {
 		Style: core.Style{Width: core.Pct(100), FlexShrink: 1, FontWeight: core.FontWeightMedium}}
 }
 
-func (e *editor) resultControls() core.Node {
+func (e *editor) resultControls(compact bool) core.Node {
 	cx := e.cx
 	generateText, saveText, cancelText := message(locales.GeneratePDF), message(locales.SavePDF), message(locales.CancelTask)
 	switch e.tool {
@@ -417,15 +406,41 @@ func (e *editor) resultControls() core.Node {
 	}
 	run := button(cx, generateText, false, e.startJob)
 	run.Disabled = func() bool { return !e.canGenerate() }
+	run.TestID = "generate-result"
 	save := button(cx, saveText, true, e.save)
 	save.Disabled = func() bool { return e.active.Get() != idle }
+	save.TestID = "save-result"
 	cancel := button(cx, cancelText, true, func() {
 		if e.cancelJob != nil {
 			e.cancelJob()
 			e.status.Set(locales.Cancelling)
 		}
 	})
-	return core.View{Class: panelClass, Style: core.Style{Padding: core.All(16), Gap: 10, AlignItems: core.AlignStart},
+	if compact {
+		touchSize := core.Style{MinHeight: core.Pt(44)}
+		run.Style = run.Style.Merge(touchSize)
+		cancel.Style = cancel.Style.Merge(touchSize)
+		save.Style = save.Style.Merge(touchSize)
+		save.Variant = ui.ButtonPrimary
+		save.Icon = lucide.Download
+		return core.View{TestID: "export-bar", Class: surfaceClass + " border-t " + dividerClass,
+			Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 8, Padding: core.Symmetric(7, 12)},
+			Children: []core.Node{
+				core.View{Style: core.Style{FlexGrow: 1, FlexShrink: 1, FlexBasis: core.Pt(0), MinWidth: core.Pt(0)},
+					Children: []core.Node{statusText(cx, e.status)}},
+				core.Dynamic(func(_ *core.Scope) core.Node {
+					switch {
+					case e.active.Get() == generating:
+						return cancel
+					case e.result.Get() != nil:
+						return save
+					default:
+						return run
+					}
+				}),
+			}}
+	}
+	return core.View{Style: core.Style{Gap: 10, AlignItems: core.AlignStart},
 		Children: []core.Node{
 			heading(cx, locales.ResultHeading, 2),
 			core.Show{When: func() bool { return e.active.Get() == generating }, Then: func(_ *core.Scope) core.Node { return cancel }, Else: func(_ *core.Scope) core.Node { return run }},

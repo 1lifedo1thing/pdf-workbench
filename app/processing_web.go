@@ -19,10 +19,9 @@ import (
 func release(_ []core.File) {}
 
 var offlineMessages = map[string]message{
-	"unsupported": locales.OfflineUnsupported,
-	"preparing":   locales.OfflinePreparing,
-	"ready":       locales.OfflineReady,
-	"failed":      locales.OfflineFailed,
+	"preparing": locales.OfflinePreparing,
+	"ready":     locales.OfflineReady,
+	"failed":    locales.OfflineFailed,
 }
 
 func prepareOffline(cx *core.Scope, setStatus func(message)) {
@@ -180,11 +179,11 @@ func (p *webPreview) read() (js.Value, error) {
 	}
 }
 
-func (p *webPreview) Render(page int) ([]byte, error) {
+func (p *webPreview) Render(page, side int) ([]byte, error) {
 	if p.failed != nil {
 		return nil, p.failed
 	}
-	p.worker.Call("render", page)
+	p.worker.Call("render", page, side)
 	reply, err := p.read()
 	if err != nil {
 		return nil, err

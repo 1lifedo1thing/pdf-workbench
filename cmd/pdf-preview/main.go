@@ -24,15 +24,19 @@ func main() {
 		return
 	}
 
-	requests := make(chan int, 1)
+	type renderRequest struct {
+		page, side int
+	}
+	requests := make(chan renderRequest, 1)
 	render := js.FuncOf(func(_ js.Value, args []js.Value) any {
-		requests <- args[0].Get("data").Int()
+		data := args[0].Get("data")
+		requests <- renderRequest{page: data.Get("page").Int(), side: data.Get("side").Int()}
 		return nil
 	})
 	worker.Set("onmessage", render)
 	worker.Call("postMessage", map[string]any{"pages": doc.Pages})
-	for page := range requests {
-		result, err := doc.Render(page)
+	for req := range requests {
+		result, err := doc.Render(req.page, req.side)
 		if err != nil {
 			worker.Call("postMessage", map[string]any{"error": "previewFailed"})
 			continue

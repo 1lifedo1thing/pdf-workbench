@@ -44,22 +44,27 @@ func For(cx *core.Scope) Messages {
 // its method, for the TSX declarations of the messages
 // (tsx.RegisterMessages).
 var Parameters = map[string][]string{
-	"TooMany":         {"count"},
-	"OpenFailed":      {"name"},
-	"ReadFailed":      {"name"},
-	"Page":            {"page"},
-	"PageCount":       {"count"},
-	"PageSelected":    {"count"},
-	"SelectPage":      {"page"},
-	"DeselectPage":    {"page"},
-	"SplitAfter":      {"page"},
-	"ClearSplitAfter": {"page"},
-	"SplitParts":      {"count"},
-	"RotationLabel":   {"angle"},
-	"DragPage":        {"page"},
-	"MovePageUp":      {"page"},
-	"MovePageDown":    {"page"},
-	"RetryPage":       {"page"},
+	"TooMany":          {"count"},
+	"OpenFailed":       {"name"},
+	"ReadFailed":       {"name"},
+	"Page":             {"page"},
+	"PageCount":        {"count"},
+	"PageSelected":     {"count"},
+	"SelectPage":       {"page"},
+	"DeselectPage":     {"page"},
+	"SplitAfter":       {"page"},
+	"ClearSplitAfter":  {"page"},
+	"SplitParts":       {"count"},
+	"RotationLabel":    {"angle"},
+	"DragPage":         {"page"},
+	"MovePageUp":       {"page"},
+	"MovePageDown":     {"page"},
+	"RetryPage":        {"page"},
+	"PreviewPage":      {"page"},
+	"PreviewPosition":  {"page", "total"},
+	"SettingsVersion":  {"version"},
+	"LatestStable":     {"tag"},
+	"PreviewMergeFile": {"name"},
 }
 
 // Translation is a language's messages another package supplies:
@@ -67,23 +72,28 @@ var Parameters = map[string][]string{
 // of the others; a key or a field left out leaves the message to the
 // catalog.
 type Translation struct {
-	Texts           map[string]string
-	TooMany         func(count int) string
-	OpenFailed      func(name string) string
-	ReadFailed      func(name string) string
-	Page            func(page int) string
-	PageCount       func(count int) string
-	PageSelected    func(count int) string
-	SelectPage      func(page int) string
-	DeselectPage    func(page int) string
-	SplitAfter      func(page int) string
-	ClearSplitAfter func(page int) string
-	SplitParts      func(count int) string
-	RotationLabel   func(angle int) string
-	DragPage        func(page int) string
-	MovePageUp      func(page int) string
-	MovePageDown    func(page int) string
-	RetryPage       func(page int) string
+	Texts            map[string]string
+	TooMany          func(count int) string
+	OpenFailed       func(name string) string
+	ReadFailed       func(name string) string
+	Page             func(page int) string
+	PageCount        func(count int) string
+	PageSelected     func(count int) string
+	SelectPage       func(page int) string
+	DeselectPage     func(page int) string
+	SplitAfter       func(page int) string
+	ClearSplitAfter  func(page int) string
+	SplitParts       func(count int) string
+	RotationLabel    func(angle int) string
+	DragPage         func(page int) string
+	MovePageUp       func(page int) string
+	MovePageDown     func(page int) string
+	RetryPage        func(page int) string
+	PreviewPage      func(page int) string
+	PreviewPosition  func(page int, total int) string
+	SettingsVersion  func(version string) string
+	LatestStable     func(tag string) string
+	PreviewMergeFile func(name string) string
 }
 
 var supplied = map[string]Translation{}
@@ -115,7 +125,6 @@ const (
 	textEngineStartFailed
 	textEngineCrashed
 	textEngineLoadFailed
-	textOfflineUnsupported
 	textOfflinePreparing
 	textOfflineReady
 	textOfflineFailed
@@ -162,6 +171,45 @@ const (
 	textInvalidOptions
 	textKeepOnePage
 	textProcessingFailed
+	textChooseToolPrompt
+	textConfirmSwitchTool
+	textDiscardWorkspace
+	textKeepEditing
+	textInputFilesHeading
+	textPagePaneHeading
+	textOperationsHeading
+	textPreviousPage
+	textNextPage
+	textBackToPages
+	textSplitEveryShort
+	textClearSplitsShort
+	textLeaveTool
+	textPreviewHeading
+	textToggleTools
+	textResizeTools
+	textToolsTab
+	textSettingsTitle
+	textSettingsGeneral
+	textSettingsLanguage
+	textSettingsAppearance
+	textAppearanceSystem
+	textAppearanceLight
+	textAppearanceDark
+	textSettingsAbout
+	textSettingsDevelopment
+	textSettingsLocalProcessing
+	textSettingsWebsite
+	textSettingsSource
+	textSettingsLicense
+	textSettingsUpdates
+	textCheckUpdates
+	textCheckingUpdates
+	textUpToDate
+	textNoStableRelease
+	textUpdateCheckFailed
+	textOpenUpdate
+	textReleaseHistory
+	textChooseMergePreview
 	numTexts
 )
 
@@ -193,7 +241,6 @@ var keyOfText = [numTexts]string{
 	"engineStartFailed",
 	"engineCrashed",
 	"engineLoadFailed",
-	"offlineUnsupported",
 	"offlinePreparing",
 	"offlineReady",
 	"offlineFailed",
@@ -240,6 +287,45 @@ var keyOfText = [numTexts]string{
 	"invalidOptions",
 	"keepOnePage",
 	"processingFailed",
+	"chooseToolPrompt",
+	"confirmSwitchTool",
+	"discardWorkspace",
+	"keepEditing",
+	"inputFilesHeading",
+	"pagePaneHeading",
+	"operationsHeading",
+	"previousPage",
+	"nextPage",
+	"backToPages",
+	"splitEveryShort",
+	"clearSplitsShort",
+	"leaveTool",
+	"previewHeading",
+	"toggleTools",
+	"resizeTools",
+	"toolsTab",
+	"settingsTitle",
+	"settingsGeneral",
+	"settingsLanguage",
+	"settingsAppearance",
+	"appearanceSystem",
+	"appearanceLight",
+	"appearanceDark",
+	"settingsAbout",
+	"settingsDevelopment",
+	"settingsLocalProcessing",
+	"settingsWebsite",
+	"settingsSource",
+	"settingsLicense",
+	"settingsUpdates",
+	"checkUpdates",
+	"checkingUpdates",
+	"upToDate",
+	"noStableRelease",
+	"updateCheckFailed",
+	"openUpdate",
+	"releaseHistory",
+	"chooseMergePreview",
 }
 
 // textsZhHans are the messages without arguments in zh-Hans.
@@ -269,7 +355,6 @@ var textsZhHans = i18n.NewTexts(""+
 	"PDF 引擎启动失败，请重试。"+
 	"PDF 引擎意外退出，请重试。"+
 	"PDF 引擎加载失败，请检查网络后重试。"+
-	"如需离线重开，请使用 HTTPS。"+
 	"正在后台下载离线资源…"+
 	"离线资源已就绪。"+
 	"离线资源尚未就绪，联网后可重试或刷新页面。"+
@@ -315,7 +400,46 @@ var textsZhHans = i18n.NewTexts(""+
 	"结果已生成，可以保存。"+
 	"请检查所选页面后重试。"+
 	"至少保留一页。"+
-	"无法处理此 PDF，请重试。",
+	"无法处理此 PDF，请重试。"+
+	"请选择一个 PDF 工具。"+
+	"离开当前工具？"+
+	"离开后会清空当前工具里的文件、编辑和导出结果。"+
+	"继续编辑"+
+	"文件"+
+	"页面"+
+	"操作"+
+	"上一页"+
+	"下一页"+
+	"返回页面"+
+	"逐页"+
+	"清除分割点"+
+	"离开工具"+
+	"预览"+
+	"显示或隐藏工具"+
+	"调整工具侧栏宽度"+
+	"工具"+
+	"设置"+
+	"通用"+
+	"语言"+
+	"外观"+
+	"跟随系统"+
+	"浅色"+
+	"深色"+
+	"关于"+
+	"开发版"+
+	"PDF 文件在当前设备上处理。"+
+	"项目主页"+
+	"项目源码"+
+	"MIT 许可证"+
+	"更新"+
+	"检查更新"+
+	"正在检查 GitHub 发布…"+
+	"当前已是最新正式版。"+
+	"暂无正式版发布。"+
+	"无法检查更新，请重试。"+
+	"查看新版"+
+	"发布记录"+
+	"在合并列表中选择一个文件进行预览。",
 	[]uint16{
 		12,
 		9,
@@ -342,7 +466,6 @@ var textsZhHans = i18n.NewTexts(""+
 		37,
 		37,
 		52,
-		39,
 		33,
 		24,
 		63,
@@ -389,6 +512,45 @@ var textsZhHans = i18n.NewTexts(""+
 		33,
 		21,
 		34,
+		29,
+		21,
+		69,
+		12,
+		6,
+		6,
+		6,
+		9,
+		9,
+		12,
+		6,
+		15,
+		12,
+		6,
+		21,
+		24,
+		6,
+		6,
+		6,
+		6,
+		6,
+		12,
+		6,
+		6,
+		6,
+		9,
+		37,
+		12,
+		12,
+		13,
+		6,
+		12,
+		29,
+		30,
+		24,
+		33,
+		12,
+		12,
+		51,
 	})
 
 // textsEn are the messages without arguments in en.
@@ -418,7 +580,6 @@ var textsEn = i18n.NewTexts(""+
 	"The PDF engine could not start. Try again."+
 	"The PDF engine stopped unexpectedly. Try again."+
 	"The PDF engine could not load. Check your connection and try again."+
-	"Use HTTPS to reopen the app offline."+
 	"Downloading offline files in the background…"+
 	"Ready to use offline."+
 	"Offline files are unavailable. Reconnect and try again or reload the page."+
@@ -464,7 +625,46 @@ var textsEn = i18n.NewTexts(""+
 	"Result ready to save."+
 	"Check the selected pages and try again."+
 	"Keep at least one page."+
-	"Could not process this PDF. Try again.",
+	"Could not process this PDF. Try again."+
+	"Choose a PDF tool to begin."+
+	"Leave this tool?"+
+	"Leaving this tool clears its files, edits, and export result."+
+	"Keep editing"+
+	"Files"+
+	"Pages"+
+	"Operations"+
+	"Previous"+
+	"Next"+
+	"Back to pages"+
+	"Every page"+
+	"Clear splits"+
+	"Leave tool"+
+	"Preview"+
+	"Show or hide tools"+
+	"Resize tool sidebar"+
+	"Tools"+
+	"Settings"+
+	"General"+
+	"Language"+
+	"Appearance"+
+	"System"+
+	"Light"+
+	"Dark"+
+	"About"+
+	"Development build"+
+	"PDF files are processed on this device."+
+	"Project website"+
+	"Source code"+
+	"MIT License"+
+	"Updates"+
+	"Check for updates"+
+	"Checking GitHub releases…"+
+	"You have the latest stable version."+
+	"No stable release has been published yet."+
+	"Could not check for updates. Try again."+
+	"View release"+
+	"Release history"+
+	"Select a file in the merge list to preview it.",
 	[]uint16{
 		13,
 		10,
@@ -491,7 +691,6 @@ var textsEn = i18n.NewTexts(""+
 		42,
 		47,
 		67,
-		36,
 		46,
 		21,
 		74,
@@ -538,6 +737,45 @@ var textsEn = i18n.NewTexts(""+
 		39,
 		23,
 		38,
+		27,
+		16,
+		61,
+		12,
+		5,
+		5,
+		10,
+		8,
+		4,
+		13,
+		10,
+		12,
+		10,
+		7,
+		18,
+		19,
+		5,
+		8,
+		7,
+		8,
+		10,
+		6,
+		5,
+		4,
+		5,
+		17,
+		39,
+		15,
+		11,
+		11,
+		7,
+		17,
+		27,
+		35,
+		41,
+		39,
+		12,
+		15,
+		46,
 	})
 
 // texts returns the messages without arguments in lang, nil for a
@@ -641,6 +879,21 @@ func Supply(lang string, t Translation) {
 	}
 	if t.RetryPage != nil {
 		s.RetryPage = t.RetryPage
+	}
+	if t.PreviewPage != nil {
+		s.PreviewPage = t.PreviewPage
+	}
+	if t.PreviewPosition != nil {
+		s.PreviewPosition = t.PreviewPosition
+	}
+	if t.SettingsVersion != nil {
+		s.SettingsVersion = t.SettingsVersion
+	}
+	if t.LatestStable != nil {
+		s.LatestStable = t.LatestStable
+	}
+	if t.PreviewMergeFile != nil {
+		s.PreviewMergeFile = t.PreviewMergeFile
 	}
 	supplied[lang] = s
 	Catalog.Add(lang)
@@ -895,13 +1148,6 @@ func EngineLoadFailed(cx *core.Scope) string { return For(cx).EngineLoadFailed()
 
 // EngineLoadFailed is the package's EngineLoadFailed in the language of msgs.
 func (msgs Messages) EngineLoadFailed() string { return msgs.text(textEngineLoadFailed) }
-
-// OfflineUnsupported says "如需离线重开，请使用 HTTPS。"
-// in the language the app shows under cx.
-func OfflineUnsupported(cx *core.Scope) string { return For(cx).OfflineUnsupported() }
-
-// OfflineUnsupported is the package's OfflineUnsupported in the language of msgs.
-func (msgs Messages) OfflineUnsupported() string { return msgs.text(textOfflineUnsupported) }
 
 // OfflinePreparing says "正在后台下载离线资源…"
 // in the language the app shows under cx.
@@ -1537,3 +1783,388 @@ func ProcessingFailed(cx *core.Scope) string { return For(cx).ProcessingFailed()
 
 // ProcessingFailed is the package's ProcessingFailed in the language of msgs.
 func (msgs Messages) ProcessingFailed() string { return msgs.text(textProcessingFailed) }
+
+// ChooseToolPrompt says "请选择一个 PDF 工具。"
+// in the language the app shows under cx.
+func ChooseToolPrompt(cx *core.Scope) string { return For(cx).ChooseToolPrompt() }
+
+// ChooseToolPrompt is the package's ChooseToolPrompt in the language of msgs.
+func (msgs Messages) ChooseToolPrompt() string { return msgs.text(textChooseToolPrompt) }
+
+// ConfirmSwitchTool says "离开当前工具？"
+// in the language the app shows under cx.
+func ConfirmSwitchTool(cx *core.Scope) string { return For(cx).ConfirmSwitchTool() }
+
+// ConfirmSwitchTool is the package's ConfirmSwitchTool in the language of msgs.
+func (msgs Messages) ConfirmSwitchTool() string { return msgs.text(textConfirmSwitchTool) }
+
+// DiscardWorkspace says "离开后会清空当前工具里的文件、编辑和导出结果。"
+// in the language the app shows under cx.
+func DiscardWorkspace(cx *core.Scope) string { return For(cx).DiscardWorkspace() }
+
+// DiscardWorkspace is the package's DiscardWorkspace in the language of msgs.
+func (msgs Messages) DiscardWorkspace() string { return msgs.text(textDiscardWorkspace) }
+
+// KeepEditing says "继续编辑"
+// in the language the app shows under cx.
+func KeepEditing(cx *core.Scope) string { return For(cx).KeepEditing() }
+
+// KeepEditing is the package's KeepEditing in the language of msgs.
+func (msgs Messages) KeepEditing() string { return msgs.text(textKeepEditing) }
+
+// InputFilesHeading says "文件"
+// in the language the app shows under cx.
+func InputFilesHeading(cx *core.Scope) string { return For(cx).InputFilesHeading() }
+
+// InputFilesHeading is the package's InputFilesHeading in the language of msgs.
+func (msgs Messages) InputFilesHeading() string { return msgs.text(textInputFilesHeading) }
+
+// PagePaneHeading says "页面"
+// in the language the app shows under cx.
+func PagePaneHeading(cx *core.Scope) string { return For(cx).PagePaneHeading() }
+
+// PagePaneHeading is the package's PagePaneHeading in the language of msgs.
+func (msgs Messages) PagePaneHeading() string { return msgs.text(textPagePaneHeading) }
+
+// OperationsHeading says "操作"
+// in the language the app shows under cx.
+func OperationsHeading(cx *core.Scope) string { return For(cx).OperationsHeading() }
+
+// OperationsHeading is the package's OperationsHeading in the language of msgs.
+func (msgs Messages) OperationsHeading() string { return msgs.text(textOperationsHeading) }
+
+// PreviewPage says "预览第 {page, number} 页"
+// in the language the app shows under cx.
+func PreviewPage(cx *core.Scope, page int) string { return For(cx).PreviewPage(page) }
+
+// PreviewPage is the package's PreviewPage in the language of msgs.
+func (msgs Messages) PreviewPage(page int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.PreviewPage(page))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].PreviewPage; f != nil {
+			return f(page)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "预览第 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(page))) + " 页"
+		case "en":
+			return "Preview page " + i18n.FormatNumber("en", float64(page))
+		}
+	}
+}
+
+// PreviousPage says "上一页"
+// in the language the app shows under cx.
+func PreviousPage(cx *core.Scope) string { return For(cx).PreviousPage() }
+
+// PreviousPage is the package's PreviousPage in the language of msgs.
+func (msgs Messages) PreviousPage() string { return msgs.text(textPreviousPage) }
+
+// NextPage says "下一页"
+// in the language the app shows under cx.
+func NextPage(cx *core.Scope) string { return For(cx).NextPage() }
+
+// NextPage is the package's NextPage in the language of msgs.
+func (msgs Messages) NextPage() string { return msgs.text(textNextPage) }
+
+// PreviewPosition says "{page, number} / {total, number}"
+// in the language the app shows under cx.
+func PreviewPosition(cx *core.Scope, page int, total int) string {
+	return For(cx).PreviewPosition(page, total)
+}
+
+// PreviewPosition is the package's PreviewPosition in the language of msgs.
+func (msgs Messages) PreviewPosition(page int, total int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.PreviewPosition(page, total))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].PreviewPosition; f != nil {
+			return f(page, total)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return msgs.arg(i18n.FormatNumber("zh-Hans", float64(page))) + " / " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(total)))
+		case "en":
+			return i18n.FormatNumber("en", float64(page)) + " / " + i18n.FormatNumber("en", float64(total))
+		}
+	}
+}
+
+// BackToPages says "返回页面"
+// in the language the app shows under cx.
+func BackToPages(cx *core.Scope) string { return For(cx).BackToPages() }
+
+// BackToPages is the package's BackToPages in the language of msgs.
+func (msgs Messages) BackToPages() string { return msgs.text(textBackToPages) }
+
+// SplitEveryShort says "逐页"
+// in the language the app shows under cx.
+func SplitEveryShort(cx *core.Scope) string { return For(cx).SplitEveryShort() }
+
+// SplitEveryShort is the package's SplitEveryShort in the language of msgs.
+func (msgs Messages) SplitEveryShort() string { return msgs.text(textSplitEveryShort) }
+
+// ClearSplitsShort says "清除分割点"
+// in the language the app shows under cx.
+func ClearSplitsShort(cx *core.Scope) string { return For(cx).ClearSplitsShort() }
+
+// ClearSplitsShort is the package's ClearSplitsShort in the language of msgs.
+func (msgs Messages) ClearSplitsShort() string { return msgs.text(textClearSplitsShort) }
+
+// LeaveTool says "离开工具"
+// in the language the app shows under cx.
+func LeaveTool(cx *core.Scope) string { return For(cx).LeaveTool() }
+
+// LeaveTool is the package's LeaveTool in the language of msgs.
+func (msgs Messages) LeaveTool() string { return msgs.text(textLeaveTool) }
+
+// PreviewHeading says "预览"
+// in the language the app shows under cx.
+func PreviewHeading(cx *core.Scope) string { return For(cx).PreviewHeading() }
+
+// PreviewHeading is the package's PreviewHeading in the language of msgs.
+func (msgs Messages) PreviewHeading() string { return msgs.text(textPreviewHeading) }
+
+// ToggleTools says "显示或隐藏工具"
+// in the language the app shows under cx.
+func ToggleTools(cx *core.Scope) string { return For(cx).ToggleTools() }
+
+// ToggleTools is the package's ToggleTools in the language of msgs.
+func (msgs Messages) ToggleTools() string { return msgs.text(textToggleTools) }
+
+// ResizeTools says "调整工具侧栏宽度"
+// in the language the app shows under cx.
+func ResizeTools(cx *core.Scope) string { return For(cx).ResizeTools() }
+
+// ResizeTools is the package's ResizeTools in the language of msgs.
+func (msgs Messages) ResizeTools() string { return msgs.text(textResizeTools) }
+
+// ToolsTab says "工具"
+// in the language the app shows under cx.
+func ToolsTab(cx *core.Scope) string { return For(cx).ToolsTab() }
+
+// ToolsTab is the package's ToolsTab in the language of msgs.
+func (msgs Messages) ToolsTab() string { return msgs.text(textToolsTab) }
+
+// SettingsTitle says "设置"
+// in the language the app shows under cx.
+func SettingsTitle(cx *core.Scope) string { return For(cx).SettingsTitle() }
+
+// SettingsTitle is the package's SettingsTitle in the language of msgs.
+func (msgs Messages) SettingsTitle() string { return msgs.text(textSettingsTitle) }
+
+// SettingsGeneral says "通用"
+// in the language the app shows under cx.
+func SettingsGeneral(cx *core.Scope) string { return For(cx).SettingsGeneral() }
+
+// SettingsGeneral is the package's SettingsGeneral in the language of msgs.
+func (msgs Messages) SettingsGeneral() string { return msgs.text(textSettingsGeneral) }
+
+// SettingsLanguage says "语言"
+// in the language the app shows under cx.
+func SettingsLanguage(cx *core.Scope) string { return For(cx).SettingsLanguage() }
+
+// SettingsLanguage is the package's SettingsLanguage in the language of msgs.
+func (msgs Messages) SettingsLanguage() string { return msgs.text(textSettingsLanguage) }
+
+// SettingsAppearance says "外观"
+// in the language the app shows under cx.
+func SettingsAppearance(cx *core.Scope) string { return For(cx).SettingsAppearance() }
+
+// SettingsAppearance is the package's SettingsAppearance in the language of msgs.
+func (msgs Messages) SettingsAppearance() string { return msgs.text(textSettingsAppearance) }
+
+// AppearanceSystem says "跟随系统"
+// in the language the app shows under cx.
+func AppearanceSystem(cx *core.Scope) string { return For(cx).AppearanceSystem() }
+
+// AppearanceSystem is the package's AppearanceSystem in the language of msgs.
+func (msgs Messages) AppearanceSystem() string { return msgs.text(textAppearanceSystem) }
+
+// AppearanceLight says "浅色"
+// in the language the app shows under cx.
+func AppearanceLight(cx *core.Scope) string { return For(cx).AppearanceLight() }
+
+// AppearanceLight is the package's AppearanceLight in the language of msgs.
+func (msgs Messages) AppearanceLight() string { return msgs.text(textAppearanceLight) }
+
+// AppearanceDark says "深色"
+// in the language the app shows under cx.
+func AppearanceDark(cx *core.Scope) string { return For(cx).AppearanceDark() }
+
+// AppearanceDark is the package's AppearanceDark in the language of msgs.
+func (msgs Messages) AppearanceDark() string { return msgs.text(textAppearanceDark) }
+
+// SettingsAbout says "关于"
+// in the language the app shows under cx.
+func SettingsAbout(cx *core.Scope) string { return For(cx).SettingsAbout() }
+
+// SettingsAbout is the package's SettingsAbout in the language of msgs.
+func (msgs Messages) SettingsAbout() string { return msgs.text(textSettingsAbout) }
+
+// SettingsVersion says "版本 {version}"
+// in the language the app shows under cx.
+func SettingsVersion(cx *core.Scope, version string) string { return For(cx).SettingsVersion(version) }
+
+// SettingsVersion is the package's SettingsVersion in the language of msgs.
+func (msgs Messages) SettingsVersion(version string) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.SettingsVersion(version))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].SettingsVersion; f != nil {
+			return f(version)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "版本 " + msgs.arg(version)
+		case "en":
+			return "Version " + version
+		}
+	}
+}
+
+// SettingsDevelopment says "开发版"
+// in the language the app shows under cx.
+func SettingsDevelopment(cx *core.Scope) string { return For(cx).SettingsDevelopment() }
+
+// SettingsDevelopment is the package's SettingsDevelopment in the language of msgs.
+func (msgs Messages) SettingsDevelopment() string { return msgs.text(textSettingsDevelopment) }
+
+// SettingsLocalProcessing says "PDF 文件在当前设备上处理。"
+// in the language the app shows under cx.
+func SettingsLocalProcessing(cx *core.Scope) string { return For(cx).SettingsLocalProcessing() }
+
+// SettingsLocalProcessing is the package's SettingsLocalProcessing in the language of msgs.
+func (msgs Messages) SettingsLocalProcessing() string { return msgs.text(textSettingsLocalProcessing) }
+
+// SettingsWebsite says "项目主页"
+// in the language the app shows under cx.
+func SettingsWebsite(cx *core.Scope) string { return For(cx).SettingsWebsite() }
+
+// SettingsWebsite is the package's SettingsWebsite in the language of msgs.
+func (msgs Messages) SettingsWebsite() string { return msgs.text(textSettingsWebsite) }
+
+// SettingsSource says "项目源码"
+// in the language the app shows under cx.
+func SettingsSource(cx *core.Scope) string { return For(cx).SettingsSource() }
+
+// SettingsSource is the package's SettingsSource in the language of msgs.
+func (msgs Messages) SettingsSource() string { return msgs.text(textSettingsSource) }
+
+// SettingsLicense says "MIT 许可证"
+// in the language the app shows under cx.
+func SettingsLicense(cx *core.Scope) string { return For(cx).SettingsLicense() }
+
+// SettingsLicense is the package's SettingsLicense in the language of msgs.
+func (msgs Messages) SettingsLicense() string { return msgs.text(textSettingsLicense) }
+
+// SettingsUpdates says "更新"
+// in the language the app shows under cx.
+func SettingsUpdates(cx *core.Scope) string { return For(cx).SettingsUpdates() }
+
+// SettingsUpdates is the package's SettingsUpdates in the language of msgs.
+func (msgs Messages) SettingsUpdates() string { return msgs.text(textSettingsUpdates) }
+
+// CheckUpdates says "检查更新"
+// in the language the app shows under cx.
+func CheckUpdates(cx *core.Scope) string { return For(cx).CheckUpdates() }
+
+// CheckUpdates is the package's CheckUpdates in the language of msgs.
+func (msgs Messages) CheckUpdates() string { return msgs.text(textCheckUpdates) }
+
+// CheckingUpdates says "正在检查 GitHub 发布…"
+// in the language the app shows under cx.
+func CheckingUpdates(cx *core.Scope) string { return For(cx).CheckingUpdates() }
+
+// CheckingUpdates is the package's CheckingUpdates in the language of msgs.
+func (msgs Messages) CheckingUpdates() string { return msgs.text(textCheckingUpdates) }
+
+// UpToDate says "当前已是最新正式版。"
+// in the language the app shows under cx.
+func UpToDate(cx *core.Scope) string { return For(cx).UpToDate() }
+
+// UpToDate is the package's UpToDate in the language of msgs.
+func (msgs Messages) UpToDate() string { return msgs.text(textUpToDate) }
+
+// LatestStable says "最新正式版 {tag}"
+// in the language the app shows under cx.
+func LatestStable(cx *core.Scope, tag string) string { return For(cx).LatestStable(tag) }
+
+// LatestStable is the package's LatestStable in the language of msgs.
+func (msgs Messages) LatestStable(tag string) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.LatestStable(tag))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].LatestStable; f != nil {
+			return f(tag)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "最新正式版 " + msgs.arg(tag)
+		case "en":
+			return "Latest stable release " + tag
+		}
+	}
+}
+
+// NoStableRelease says "暂无正式版发布。"
+// in the language the app shows under cx.
+func NoStableRelease(cx *core.Scope) string { return For(cx).NoStableRelease() }
+
+// NoStableRelease is the package's NoStableRelease in the language of msgs.
+func (msgs Messages) NoStableRelease() string { return msgs.text(textNoStableRelease) }
+
+// UpdateCheckFailed says "无法检查更新，请重试。"
+// in the language the app shows under cx.
+func UpdateCheckFailed(cx *core.Scope) string { return For(cx).UpdateCheckFailed() }
+
+// UpdateCheckFailed is the package's UpdateCheckFailed in the language of msgs.
+func (msgs Messages) UpdateCheckFailed() string { return msgs.text(textUpdateCheckFailed) }
+
+// OpenUpdate says "查看新版"
+// in the language the app shows under cx.
+func OpenUpdate(cx *core.Scope) string { return For(cx).OpenUpdate() }
+
+// OpenUpdate is the package's OpenUpdate in the language of msgs.
+func (msgs Messages) OpenUpdate() string { return msgs.text(textOpenUpdate) }
+
+// ReleaseHistory says "发布记录"
+// in the language the app shows under cx.
+func ReleaseHistory(cx *core.Scope) string { return For(cx).ReleaseHistory() }
+
+// ReleaseHistory is the package's ReleaseHistory in the language of msgs.
+func (msgs Messages) ReleaseHistory() string { return msgs.text(textReleaseHistory) }
+
+// ChooseMergePreview says "在合并列表中选择一个文件进行预览。"
+// in the language the app shows under cx.
+func ChooseMergePreview(cx *core.Scope) string { return For(cx).ChooseMergePreview() }
+
+// ChooseMergePreview is the package's ChooseMergePreview in the language of msgs.
+func (msgs Messages) ChooseMergePreview() string { return msgs.text(textChooseMergePreview) }
+
+// PreviewMergeFile says "预览 {name}"
+// in the language the app shows under cx.
+func PreviewMergeFile(cx *core.Scope, name string) string { return For(cx).PreviewMergeFile(name) }
+
+// PreviewMergeFile is the package's PreviewMergeFile in the language of msgs.
+func (msgs Messages) PreviewMergeFile(name string) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.PreviewMergeFile(name))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].PreviewMergeFile; f != nil {
+			return f(name)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "预览 " + msgs.arg(name)
+		case "en":
+			return "Preview " + name
+		}
+	}
+}

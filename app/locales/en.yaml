@@ -26,7 +26,6 @@ engineUnavailable: The PDF engine is unavailable. Reload the page and try again.
 engineStartFailed: The PDF engine could not start. Try again.
 engineCrashed: The PDF engine stopped unexpectedly. Try again.
 engineLoadFailed: The PDF engine could not load. Check your connection and try again.
-offlineUnsupported: Use HTTPS to reopen the app offline.
 offlinePreparing: Downloading offline files in the background…
 offlineReady: Ready to use offline.
 offlineFailed: Offline files are unavailable. Reconnect and try again or reload the page.
@@ -86,3 +85,47 @@ taskComplete: Result ready to save.
 invalidOptions: Check the selected pages and try again.
 keepOnePage: Keep at least one page.
 processingFailed: Could not process this PDF. Try again.
+chooseToolPrompt: Choose a PDF tool to begin.
+confirmSwitchTool: Leave this tool?
+discardWorkspace: Leaving this tool clears its files, edits, and export result.
+keepEditing: Keep editing
+inputFilesHeading: Files
+pagePaneHeading: Pages
+operationsHeading: Operations
+previewPage: Preview page {page, number}
+previousPage: Previous
+nextPage: Next
+previewPosition: "{page, number} / {total, number}"
+backToPages: Back to pages
+splitEveryShort: Every page
+clearSplitsShort: Clear splits
+leaveTool: Leave tool
+previewHeading: Preview
+toggleTools: Show or hide tools
+resizeTools: Resize tool sidebar
+toolsTab: Tools
+settingsTitle: Settings
+settingsGeneral: General
+settingsLanguage: Language
+settingsAppearance: Appearance
+appearanceSystem: System
+appearanceLight: Light
+appearanceDark: Dark
+settingsAbout: About
+settingsVersion: Version {version}
+settingsDevelopment: Development build
+settingsLocalProcessing: PDF files are processed on this device.
+settingsWebsite: Project website
+settingsSource: Source code
+settingsLicense: MIT License
+settingsUpdates: Updates
+checkUpdates: Check for updates
+checkingUpdates: Checking GitHub releases…
+upToDate: You have the latest stable version.
+latestStable: Latest stable release {tag}
+noStableRelease: No stable release has been published yet.
+updateCheckFailed: Could not check for updates. Try again.
+openUpdate: View release
+releaseHistory: Release history
+chooseMergePreview: Select a file in the merge list to preview it.
+previewMergeFile: Preview {name}

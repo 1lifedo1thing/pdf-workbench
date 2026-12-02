@@ -144,16 +144,18 @@ func openPreview(ctx context.Context, file core.File) (previewSource, int, error
 	if bridge.IsUndefined() {
 		return nil, 0, failure.Code("engineUnavailable")
 	}
-	buffer, err := readBuffer(ctx, file, make([]byte, 1<<20))
-	if err != nil {
-		return nil, 0, err
-	}
 	p := &webPreview{ctx: ctx, messages: make(chan js.Value, 2)}
 	p.callback = js.FuncOf(func(_ js.Value, args []js.Value) any {
 		p.messages <- args[0]
 		return nil
 	})
-	p.worker = bridge.Call("preview", buffer, p.callback)
+	p.worker = bridge.Call("preview", p.callback)
+	buffer, err := readBuffer(ctx, file, make([]byte, 1<<20))
+	if err != nil {
+		p.Close()
+		return nil, 0, err
+	}
+	p.worker.Call("open", buffer)
 	reply, err := p.read()
 	if err != nil {
 		p.Close()

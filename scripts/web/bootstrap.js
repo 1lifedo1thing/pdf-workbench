@@ -1,25 +1,27 @@
 (() => {
   const base = new URL("./", document.currentScript.src);
   const resource = (name) => new URL(name, base);
-  const engines = ["__ENGINE_WASM__", "__PREVIEW_WASM__"].map(resource);
+  const pdfium = resource("__PDFIUM_WASM__");
+  const engines = [resource("__ENGINE_WASM__"), resource("__PREVIEW_WASM__"), pdfium];
   const workerURL = resource("__PDF_WORKER__");
   const previewURL = resource("__PREVIEW_WORKER__");
-  let compiledPreview;
+  let compiledPDFium;
 
   function previewModule() {
-    if (!compiledPreview) {
-      compiledPreview = fetch(engines[1]).then(async (response) => {
+    if (!compiledPDFium) {
+      compiledPDFium = fetch(pdfium).then(async (response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         if (typeof WebAssembly.compileStreaming === "function" && response.headers.get("Content-Type")?.split(";")[0] === "application/wasm") {
           return WebAssembly.compileStreaming(response);
         }
         return WebAssembly.compile(await response.arrayBuffer());
       }).catch((error) => {
-        compiledPreview = undefined;
+        if (error instanceof WebAssembly.CompileError) return null;
+        compiledPDFium = undefined;
         throw error;
       });
     }
-    return compiledPreview;
+    return compiledPDFium;
   }
 
   window.pdfWorkbench = {
@@ -135,7 +137,7 @@
         controller.abort();
       };
     },
-    preview(input, report) {
+    preview(report) {
       let worker;
       let closed = false;
       function close() {
@@ -163,11 +165,11 @@
         previewModule().then((module) => {
           if (closed) return;
           try {
-            worker.postMessage({ input, module }, [input]);
+            worker.postMessage({ module });
           } catch (error) {
             // Older webviews cannot clone compiled modules across workers.
             if (error.name !== "DataCloneError") throw error;
-            worker.postMessage({ input }, [input]);
+            worker.postMessage({ module: undefined });
           }
         }).catch(() => fail("engineLoadFailed"));
       } catch {
@@ -175,6 +177,14 @@
       }
       return {
         close,
+        open(input) {
+          if (closed) return;
+          try {
+            worker.postMessage({ input }, [input]);
+          } catch {
+            queueMicrotask(fail);
+          }
+        },
         render(page, side) {
           if (!closed) worker.postMessage({ page, side });
         },

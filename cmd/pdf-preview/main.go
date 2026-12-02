@@ -13,12 +13,11 @@ import (
 
 func main() {
 	worker := js.Global()
-	input := worker.Get("pdfPreviewInput")
+	data := copyBuffer(worker.Get("pdfPreviewInput"))
 	worker.Delete("pdfPreviewInput")
-	view := worker.Get("Uint8Array").New(input)
-	data := make([]byte, view.Length())
-	js.CopyBytesToGo(data, view)
-	doc, err := preview.Open(context.Background(), bytes.NewReader(data), int64(len(data)))
+	module := copyBuffer(worker.Get("pdfPreviewModule"))
+	worker.Delete("pdfPreviewModule")
+	doc, err := preview.OpenWithModule(context.Background(), bytes.NewReader(data), int64(len(data)), module)
 	if err != nil {
 		worker.Call("postMessage", map[string]any{"error": string(failure.Classify(err)), "fatal": true})
 		return
@@ -46,4 +45,11 @@ func main() {
 		buffer := view.Get("buffer")
 		worker.Call("postMessage", map[string]any{"image": buffer}, []any{buffer})
 	}
+}
+
+func copyBuffer(buffer js.Value) []byte {
+	view := js.Global().Get("Uint8Array").New(buffer)
+	data := make([]byte, view.Length())
+	js.CopyBytesToGo(data, view)
+	return data
 }

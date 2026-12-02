@@ -21,6 +21,49 @@ def write_hashed(directory, name, data):
     return name
 
 
+def read_wasm_u32(data, offset):
+    value = 0
+    for shift in range(0, 32, 7):
+        byte = data[offset]
+        offset += 1
+        value |= (byte & 0x7F) << shift
+        if byte < 0x80:
+            return value, offset
+    raise ValueError("Invalid WASM section encoding")
+
+
+def wasm_u32(value):
+    data = bytearray()
+    while value >= 0x80:
+        data.append((value & 0x7F) | 0x80)
+        value >>= 7
+    data.append(value)
+    return bytes(data)
+
+
+def limit_pdfium_memory(data):
+    # The browser enforces the module's declared maximum. Match the 256 MiB
+    # limit applied by wazero in internal/preview.
+    offset = 8
+    while offset < len(data):
+        section_id = data[offset]
+        length, start = read_wasm_u32(data, offset + 1)
+        end = start + length
+        if section_id == 5:
+            count, cursor = read_wasm_u32(data, start)
+            if count != 1 or data[cursor] != 1:
+                raise ValueError("Expected PDFium to define one bounded 32-bit WASM memory")
+            initial, cursor = read_wasm_u32(data, cursor + 1)
+            maximum, cursor = read_wasm_u32(data, cursor)
+            maximum = min(maximum, 4096)
+            if cursor != end or initial > maximum:
+                raise ValueError("Invalid PDFium WASM memory limits")
+            memory = b"\x01\x01" + wasm_u32(initial) + wasm_u32(maximum)
+            return data[:offset + 1] + wasm_u32(len(memory)) + memory + data[end:]
+        offset = end
+    raise ValueError("PDFium WASM memory section is missing")
+
+
 def worker_notices(modules):
     notices = [
         "PDF engine and preview third-party notices\n",
@@ -55,16 +98,20 @@ def assemble(nsgo, staging, output):
     templates = Path("scripts/web")
     (site / "docs/engine-notices.txt").write_text(worker_notices(staging / "engine-modules"))
 
-    def package_wasm(filename, target):
-        data = (staging / filename).read_bytes()
+    def package_wasm(target, data):
         name = write_hashed(app, target, data)
         subprocess.run(["brotli", "-q", "6", "-o", str(app / (name + ".br")), str(app / name)], check=True)
         (app / (name + ".gz")).write_bytes(gzip.compress(data, compresslevel=6, mtime=0))
         return name
 
-    engine = package_wasm("engine.wasm", "pdf-engine.wasm")
-    preview = package_wasm("preview.wasm", "pdf-preview.wasm")
-    resources = {"__WASM_EXEC__": config["exec"], "__ENGINE_WASM__": engine, "__PREVIEW_WASM__": preview}
+    engine = package_wasm("pdf-engine.wasm", (staging / "engine.wasm").read_bytes())
+    preview = package_wasm("pdf-preview.wasm", (staging / "preview.wasm").read_bytes())
+    pdfium = package_wasm("pdfium.wasm", limit_pdfium_memory((staging / "pdfium.wasm").read_bytes()))
+    engines = (engine, preview, pdfium)
+    resources = {
+        "__WASM_EXEC__": config["exec"], "__ENGINE_WASM__": engine,
+        "__PREVIEW_WASM__": preview, "__PDFIUM_WASM__": pdfium,
+    }
 
     def render_script(name):
         data = (templates / name).read_text()
@@ -73,6 +120,7 @@ def assemble(nsgo, staging, output):
         return write_hashed(app, name, data.encode())
 
     resources["__PDF_WORKER__"] = render_script("pdf-worker.js")
+    resources["__PDFIUM_HOST__"] = render_script("preview-pdfium.js")
     resources["__PREVIEW_WORKER__"] = render_script("preview-worker.js")
     boot = render_script("bootstrap.js")
 
@@ -91,13 +139,13 @@ def assemble(nsgo, staging, output):
 
     shell = sorted(
         p.relative_to(app).as_posix() for p in app.rglob("*")
-        if p.is_file() and p.name not in (engine, preview) and p.suffix not in (".br", ".gz")
+        if p.is_file() and p.name not in engines and p.suffix not in (".br", ".gz")
     )
     offline = (templates / "offline.js").read_text().replace("__APP_SHELL__", json.dumps(shell))
     revision = hashlib.sha256(offline.encode())
     for name in shell:
         revision.update(hashlib.sha256((app / name).read_bytes()).digest())
-    offline = offline.replace("__WORKER_WASM__", json.dumps([engine, preview]))
+    offline = offline.replace("__WORKER_WASM__", json.dumps(engines))
     offline = offline.replace("__REVISION__", revision.hexdigest()[:12])
     (app / "offline.js").write_text(offline)
 
@@ -105,7 +153,7 @@ def assemble(nsgo, staging, output):
     # Measured baseline from the previous UI build.
     if ui_brotli > 4_656_233:
         raise ValueError(f"UI Brotli exceeds the previous 4.5 MiB build: {ui_brotli} bytes")
-    for name in (config["wasm"], engine, preview):
+    for name in (config["wasm"], *engines):
         sizes = [(app / (name + suffix)).stat().st_size for suffix in ("", ".br", ".gz")]
         print(f"{name}: {sizes[0]:,} B raw, {sizes[1]:,} B Brotli, {sizes[2]:,} B gzip")
 

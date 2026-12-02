@@ -16,7 +16,9 @@ Web、桌面和移动端共用根目录 Go 模块。nsgo 提供共享界面、�
 
 ## Web
 
-落地页、文档和应用分别位于 `/`、`/docs/` 和 `/app/`，资源和导航地址均为相对路径。界面渲染后，Service Worker 缓存应用资源，并异步下载带内容哈希的导出和缩略图 WASM。导出时，应用创建任务 Worker，通过可转移的 ArrayBuffer 发送有序输入并接收输出。任务完成、失败或取消后，应用回收任务 Worker。预览 Worker 在编辑中保持一份源文档，PDFium 按需读取数据并逐张渲染可见页。更换文件或退出工具时，应用结束预览 Worker。文件选择和导出由 nsgo 提供，PDF 数据只在应用与其 Worker 间流转。
+落地页、文档和应用分别位于 `/`、`/docs/` 和 `/app/`，资源和导航地址均为相对路径。界面渲染后，Service Worker 缓存应用资源，并异步下载带内容哈希的导出和预览引擎。导出时，应用创建任务 Worker，通过可转移的 ArrayBuffer 发送有序输入并接收输出。任务完成、失败或取消后，应用回收任务 Worker。
+
+应用在读取文件时并行启动预览 Worker。支持所需 WASM 和 Worker Canvas 特性的浏览器直接运行 go-pdfium 提供的 PDFium WASM，从转移来的文件缓冲区按需读取，并用 Canvas 编码 JPEG。兼容路径使用 wazero 解释执行同一份 PDFium 模块，再由 Go 编码 JPEG。更换文件或退出工具时，应用结束预览 Worker。文件选择和保存由 nsgo 提供，PDF 数据只在应用与其 Worker 间流转。
 
 在 HTTPS 或 localhost 上，Service Worker 可从缓存提供 `/app/` 和引擎资源。更新后的 Service Worker 会等待旧页面关闭，然后启用新缓存。私有部署的 Caddy 和发布 ZIP 都使用同一套静态产物。
 

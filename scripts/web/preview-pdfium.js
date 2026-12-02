@@ -1,0 +1,163 @@
+// Host for the PDFium WASI module shipped by go-pdfium. Serve random-access
+// reads from the transferred file buffer without exposing a filesystem.
+async function browserPDFium(module) {
+  const canvas = new OffscreenCanvas(1, 1);
+  const context = canvas.getContext("2d");
+  if (!context || typeof canvas.convertToBlob !== "function") throw new Error("Missing Worker canvas");
+  if ((await canvas.convertToBlob({ type: "image/jpeg" })).type !== "image/jpeg") {
+    throw new Error("Missing Worker JPEG encoder");
+  }
+
+  let pdf;
+  let source;
+  let document;
+  let needsForm;
+  let form;
+  let pages;
+
+  const memory = () => new DataView(pdf.memory.buffer);
+  const noFile = () => 8; // WASI EBADF
+  const inactive = () => 0;
+  const wasi = {
+    fd_close: noFile,
+    fd_fdstat_get: noFile,
+    fd_fdstat_set_flags: noFile,
+    fd_filestat_get: noFile,
+    fd_filestat_set_size: noFile,
+    fd_prestat_dir_name: noFile,
+    fd_prestat_get: noFile,
+    fd_read: noFile,
+    fd_readdir: noFile,
+    fd_seek: noFile,
+    fd_sync: noFile,
+    fd_write: noFile,
+    path_filestat_get: noFile,
+    path_open: noFile,
+    path_remove_directory: noFile,
+    path_unlink_file: noFile,
+    environ_get: inactive,
+    environ_sizes_get(count, size) {
+      const view = memory();
+      view.setUint32(count, 0, true);
+      view.setUint32(size, 0, true);
+      return 0;
+    },
+    clock_time_get(clock, _precision, result) {
+      if (clock !== 0 && clock !== 1) return 28; // WASI EINVAL
+      const milliseconds = clock === 0 ? Date.now() : performance.now();
+      memory().setBigUint64(result, BigInt(Math.trunc(milliseconds * 1000)) * 1000n, true);
+      return 0;
+    },
+    proc_exit(code) { throw new Error(`PDFium exited (${code})`); },
+  };
+  const env = {
+    emscripten_notify_memory_growth: inactive,
+    FPDF_FILEACCESS_CB(_param, position, destination, size) {
+      position >>>= 0;
+      destination >>>= 0;
+      size >>>= 0;
+      if (position + size > source.byteLength || destination + size > pdf.memory.buffer.byteLength) return 0;
+      new Uint8Array(pdf.memory.buffer, destination, size).set(source.subarray(position, position + size));
+      return 1;
+    },
+    // Static preview needs neither interactive form events nor file writes.
+    FPDF_FILEWRITE_CB: inactive,
+    FPDF_FORMFILLINFO_Release_CB: inactive,
+    FPDF_FORMFILLINFO_FFI_Invalidate_CB: inactive,
+    FPDF_FORMFILLINFO_FFI_OutputSelectedRect_CB: inactive,
+    FPDF_FORMFILLINFO_FFI_SetCursor_CB: inactive,
+    FPDF_FORMFILLINFO_FFI_SetTimer_CB: inactive,
+    FPDF_FORMFILLINFO_FFI_KillTimer_CB: inactive,
+    FPDF_FORMFILLINFO_FFI_GetLocalTime_CB: inactive,
+    FPDF_FORMFILLINFO_FFI_OnChange_CB: inactive,
+    FPDF_FORMFILLINFO_FFI_GetPage_CB: inactive,
+    FPDF_FORMFILLINFO_FFI_GetCurrentPage_CB: inactive,
+    FPDF_FORMFILLINFO_FFI_GetRotation_CB: inactive,
+    FPDF_FORMFILLINFO_FFI_ExecuteNamedAction_CB: inactive,
+    FPDF_FORMFILLINFO_FFI_SetTextFieldFocus_CB: inactive,
+    FPDF_FORMFILLINFO_FFI_DoURIAction_CB: inactive,
+    FPDF_FORMFILLINFO_FFI_DoGoToAction_CB: inactive,
+    FSDK_SetTimeFunction_CB: () => BigInt(Math.floor(Date.now() / 1000)),
+    FSDK_SetLocaltimeFunction_CB: inactive,
+    IFSDK_PAUSE_NeedToPauseNow_CB: inactive,
+    UNSUPPORT_INFO_HANDLER_CB: inactive,
+    FX_DOWNLOADHINTS_ADD_SEGMENT_CB: inactive,
+    FX_FILEAVAIL_IS_DATA_AVAILABLE_CB: inactive,
+  };
+
+  pdf = (await WebAssembly.instantiate(module, { wasi_snapshot_preview1: wasi, env })).exports;
+  pdf._initialize();
+  pdf.FPDF_InitLibrary();
+
+  return {
+    open(input) {
+      if (input.byteLength === 0 || input.byteLength > 0xffffffff) return 0;
+      source = new Uint8Array(input);
+      const access = pdf.FPDF_FILEACCESS_Create(source.byteLength, 0);
+      if (!access) throw new Error("Could not allocate PDF file access");
+      document = pdf.FPDF_LoadCustomDocument(access, 0);
+      if (!document || pdf.FPDF_GetSecurityHandlerRevision(document) !== -1) return 0;
+      pages = pdf.FPDF_GetPageCount(document);
+      needsForm = pages > 0 && pdf.FPDF_GetFormType(document) !== 0;
+      return pages;
+    },
+
+    async render(number, side) {
+      if (!Number.isInteger(number) || number < 1 || number > pages) throw new Error("Page out of range");
+      const page = pdf.FPDF_LoadPage(document, number - 1);
+      if (!page) throw new Error("Could not open PDF page");
+      let bitmap;
+      try {
+        const pageWidth = pdf.FPDF_GetPageWidth(page);
+        const pageHeight = pdf.FPDF_GetPageHeight(page);
+        if (!(pageWidth > 0 && pageHeight > 0 && Number.isFinite(pageWidth + pageHeight))) {
+          throw new Error("Invalid PDF page dimensions");
+        }
+        side = Math.min(Math.max(1, side), 1280);
+        const longest = Math.max(pageWidth, pageHeight);
+        const width = Math.max(1, Math.ceil(side * (pageWidth / longest)));
+        const height = Math.max(1, Math.ceil(side * (pageHeight / longest)));
+        if (needsForm && !form) {
+          const info = pdf.FPDF_FORMFILLINFO_Create();
+          if (!info) throw new Error("Could not allocate PDF form info");
+          form = pdf.FPDFDOC_InitFormFillEnvironment(document, info);
+          if (!form) {
+            pdf.free(info);
+            throw new Error("Could not open PDF form");
+          }
+        }
+        const transparent = pdf.FPDFPage_HasTransparency(page);
+        bitmap = pdf.FPDFBitmap_Create(width, height, 1);
+        if (!bitmap) throw new Error("Could not allocate PDF bitmap");
+        const flags = 0x01 | 0x10; // Annotations and RGBA byte order.
+        pdf.FPDFBitmap_FillRect(bitmap, 0, 0, width, height, transparent ? 0 : 0xffffffff);
+        pdf.FPDF_RenderPageBitmap(bitmap, page, 0, 0, width, height, 0, flags);
+        if (form) {
+          pdf.FORM_OnAfterLoadPage(page, form);
+          try {
+            pdf.FPDF_FFLDraw(form, bitmap, page, 0, 0, width, height, 0, flags);
+          } finally {
+            pdf.FORM_OnBeforeClosePage(page, form);
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const pointer = pdf.FPDFBitmap_GetBuffer(bitmap);
+        const pixels = new Uint8ClampedArray(pdf.memory.buffer, pointer, 4 * width * height);
+        context.putImageData(new ImageData(pixels, width, height), 0, 0);
+        if (transparent) {
+          context.globalCompositeOperation = "destination-over";
+          context.fillStyle = "#fff";
+          context.fillRect(0, 0, width, height);
+        }
+      } finally {
+        if (bitmap) pdf.FPDFBitmap_Destroy(bitmap);
+        pdf.FPDF_ClosePage(page);
+      }
+      const jpeg = await canvas.convertToBlob({ type: "image/jpeg", quality: 0.82 });
+      if (jpeg.type !== "image/jpeg") throw new Error("Worker canvas did not encode JPEG");
+      return jpeg.arrayBuffer();
+    },
+  };
+}

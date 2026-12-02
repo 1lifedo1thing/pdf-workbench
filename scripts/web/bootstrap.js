@@ -1,8 +1,9 @@
 (() => {
   const base = new URL("./", document.currentScript.src);
   const resource = (name) => new URL(name, base);
-  const engine = resource("__ENGINE_WASM__");
+  const engines = ["__ENGINE_WASM__", "__PREVIEW_WASM__"].map(resource);
   const workerURL = resource("__PDF_WORKER__");
+  const previewURL = resource("__PREVIEW_WORKER__");
 
   window.pdfWorkbench = {
     prepare(report) {
@@ -10,12 +11,14 @@
       let running = false;
       let ready = false;
 
-      async function cacheEngine() {
+      async function cacheEngines() {
         if (stopped || running || ready) return;
         running = true;
         if (!navigator.serviceWorker) {
           report("unsupported");
-          fetch(engine, { priority: "low" }).then((response) => response.arrayBuffer()).catch(() => {});
+          for (const engine of engines) {
+            fetch(engine, { priority: "low" }).then((response) => response.arrayBuffer()).catch(() => {});
+          }
           return;
         }
 
@@ -41,11 +44,12 @@
               check();
             });
           }
-          const response = await fetch(engine, { priority: "low" });
-          if (!response.ok || response.headers.get("X-PDF-Workbench-Cache") !== "ready") {
-            throw new Error("Offline resource unavailable");
-          }
-          await response.body?.cancel();
+          await Promise.all(engines.map(async (engine) => {
+            const response = await fetch(engine, { priority: "low" });
+            const cached = response.ok && response.headers.get("X-PDF-Workbench-Cache") === "ready";
+            await response.body?.cancel();
+            if (!cached) throw new Error("Offline resource unavailable");
+          }));
           ready = true;
           if (!stopped) report("ready");
         } catch {
@@ -55,16 +59,16 @@
         }
       }
 
-      window.addEventListener("online", cacheEngine);
+      window.addEventListener("online", cacheEngines);
       // Let the first app frame paint before downloading the engine.
-      requestAnimationFrame(() => requestAnimationFrame(cacheEngine));
+      requestAnimationFrame(() => requestAnimationFrame(cacheEngines));
       return () => {
         stopped = true;
-        window.removeEventListener("online", cacheEngine);
+        window.removeEventListener("online", cacheEngines);
       };
     },
 
-    merge(inputs, report) {
+    generate(inputs, options, report) {
       let worker;
       let stopped = false;
       function stop() {
@@ -89,12 +93,48 @@
         };
         worker.onerror = fail;
         worker.onmessageerror = fail;
-        worker.postMessage(inputs, inputs);
+        worker.postMessage({ inputs, options }, inputs);
       } catch {
         // Return the cleanup function before invoking the Go callback.
         queueMicrotask(fail);
       }
       return stop;
+    },
+    preview(input, report) {
+      let worker;
+      let closed = false;
+      function close() {
+        if (closed) return;
+        closed = true;
+        worker?.terminate();
+      }
+      function fail() {
+        if (closed) return;
+        close();
+        report({ error: "engineStartFailed", fatal: true });
+      }
+
+      try {
+        worker = new Worker(previewURL);
+        worker.onmessage = ({ data }) => {
+          if (closed) return;
+          if (typeof data?.error === "string" || Number.isInteger(data?.pages) || data?.image instanceof ArrayBuffer) {
+            if (data.fatal) close();
+            report(data);
+          } else fail();
+        };
+        worker.onerror = fail;
+        worker.onmessageerror = fail;
+        worker.postMessage(input, [input]);
+      } catch {
+        queueMicrotask(fail);
+      }
+      return {
+        close,
+        render(page) {
+          if (!closed) worker.postMessage(page);
+        },
+      };
     },
   };
 })();

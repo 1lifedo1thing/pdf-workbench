@@ -20,10 +20,10 @@
       "整理"
     ],
     "source": "https://tools.pdf24.org/zh/split-pdf",
-    "status": "planned",
+    "status": "available",
     "capability": "split-pdf",
-    "platformRequirement": "文件输入输出",
-    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+    "platformRequirement": "本地文件输入输出、页面缩略图",
+    "acceptance": "按指定页间分割点导出 ZIP，并核对分段、编号和页序。"
   },
   {
     "id": "compress-pdf",
@@ -435,10 +435,10 @@
       "整理"
     ],
     "source": "https://tools.pdf24.org/zh/rearrange-pdf-pages",
-    "status": "planned",
+    "status": "available",
     "capability": "rearrange-pdf-pages",
-    "platformRequirement": "文件输入输出",
-    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+    "platformRequirement": "本地文件输入输出、页面缩略图",
+    "acceptance": "通过拖拽或按钮调整顺序，核对导出的页序。"
   },
   {
     "id": "remove-pdf-pages",
@@ -447,10 +447,10 @@
       "整理"
     ],
     "source": "https://tools.pdf24.org/zh/remove-pdf-pages",
-    "status": "planned",
+    "status": "available",
     "capability": "remove-pdf-pages",
-    "platformRequirement": "文件输入输出",
-    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+    "platformRequirement": "本地文件输入输出、页面缩略图",
+    "acceptance": "删除所选页面，确保至少保留一页。"
   },
   {
     "id": "extract-pdf-pages",
@@ -459,10 +459,10 @@
       "整理"
     ],
     "source": "https://tools.pdf24.org/zh/extract-pdf-pages",
-    "status": "planned",
+    "status": "available",
     "capability": "extract-pdf-pages",
-    "platformRequirement": "文件输入输出",
-    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+    "platformRequirement": "本地文件输入输出、页面缩略图",
+    "acceptance": "选择不连续的页面，按原页序导出 PDF。"
   },
   {
     "id": "rotate-pdf-pages",
@@ -471,10 +471,10 @@
       "整理"
     ],
     "source": "https://tools.pdf24.org/zh/rotate-pdf-pages",
-    "status": "planned",
+    "status": "available",
     "capability": "rotate-pdf-pages",
-    "platformRequirement": "文件输入输出",
-    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+    "platformRequirement": "本地文件输入输出、页面缩略图",
+    "acceptance": "将所选页面顺时针旋转，核对原有页面方向与导出方向。"
   },
   {
     "id": "pages-per-sheet",

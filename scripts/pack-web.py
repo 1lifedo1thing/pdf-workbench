@@ -22,7 +22,11 @@ def write_hashed(directory, name, data):
 
 
 def worker_notices(modules):
-    notices = ["PDF engine third-party notices\n"]
+    notices = [
+        "PDF engine and preview third-party notices\n",
+        "\nPDFium\n",
+        Path("internal/preview/LICENSE-PDFIUM.txt").read_text(encoding="utf-8"),
+    ]
     for line in modules.read_text().splitlines():
         if not line:
             continue
@@ -51,18 +55,35 @@ def assemble(nsgo, staging, output):
     templates = Path("scripts/web")
     (site / "docs/engine-notices.txt").write_text(worker_notices(staging / "engine-modules"))
 
-    engine_data = (staging / "engine.wasm").read_bytes()
-    engine = write_hashed(app, "pdf-engine.wasm", engine_data)
-    subprocess.run(["brotli", "-q", "6", "-o", str(app / (engine + ".br")), str(app / engine)], check=True)
-    (app / (engine + ".gz")).write_bytes(gzip.compress(engine_data, compresslevel=6, mtime=0))
+    def package_wasm(filename, target):
+        data = (staging / filename).read_bytes()
+        name = write_hashed(app, target, data)
+        subprocess.run(["brotli", "-q", "6", "-o", str(app / (name + ".br")), str(app / name)], check=True)
+        (app / (name + ".gz")).write_bytes(gzip.compress(data, compresslevel=6, mtime=0))
+        return name
 
-    worker_data = (templates / "pdf-worker.js").read_text().replace("__WASM_EXEC__", config["exec"])
-    worker = write_hashed(app, "pdf-worker.js", worker_data.replace("__ENGINE_WASM__", engine).encode())
-    boot_data = (templates / "bootstrap.js").read_text().replace("__PDF_WORKER__", worker)
-    boot = write_hashed(app, "pdf-app.js", boot_data.replace("__ENGINE_WASM__", engine).encode())
+    engine = package_wasm("engine.wasm", "pdf-engine.wasm")
+    preview = package_wasm("preview.wasm", "pdf-preview.wasm")
+    resources = {"__WASM_EXEC__": config["exec"], "__ENGINE_WASM__": engine, "__PREVIEW_WASM__": preview}
+
+    def render_script(name):
+        data = (templates / name).read_text()
+        for marker, value in resources.items():
+            data = data.replace(marker, value)
+        return write_hashed(app, name, data.encode())
+
+    resources["__PDF_WORKER__"] = render_script("pdf-worker.js")
+    resources["__PREVIEW_WORKER__"] = render_script("preview-worker.js")
+    boot = render_script("bootstrap.js")
 
     index = app / "index.html"
     html = index.read_text().replace("<html>", '<html lang="zh-CN">', 1)
+    favicon = write_hashed(app, "brand-mark.svg", (site / "brand-mark.svg").read_bytes())
+    html = html.replace(
+        "</head>",
+        f'<link rel="icon" type="image/svg+xml" sizes="any" href="./{favicon}">\n</head>',
+        1,
+    )
     marker = '<script type="module"'
     if marker not in html:
         raise ValueError("NSGo index has no module launcher")
@@ -70,20 +91,21 @@ def assemble(nsgo, staging, output):
 
     shell = sorted(
         p.relative_to(app).as_posix() for p in app.rglob("*")
-        if p.is_file() and p.name != engine and p.suffix not in (".br", ".gz")
+        if p.is_file() and p.name not in (engine, preview) and p.suffix not in (".br", ".gz")
     )
     offline = (templates / "offline.js").read_text().replace("__APP_SHELL__", json.dumps(shell))
     revision = hashlib.sha256(offline.encode())
     for name in shell:
         revision.update(hashlib.sha256((app / name).read_bytes()).digest())
-    offline = offline.replace("__ENGINE_WASM__", engine).replace("__REVISION__", revision.hexdigest()[:12])
+    offline = offline.replace("__WORKER_WASM__", json.dumps([engine, preview]))
+    offline = offline.replace("__REVISION__", revision.hexdigest()[:12])
     (app / "offline.js").write_text(offline)
 
     ui_brotli = (app / (config["wasm"] + ".br")).stat().st_size
     # Measured baseline from the previous UI build.
     if ui_brotli > 4_656_233:
         raise ValueError(f"UI Brotli exceeds the previous 4.5 MiB build: {ui_brotli} bytes")
-    for name in (config["wasm"], engine):
+    for name in (config["wasm"], engine, preview):
         sizes = [(app / (name + suffix)).stat().st_size for suffix in ("", ".br", ".gz")]
         print(f"{name}: {sizes[0]:,} B raw, {sizes[1]:,} B Brotli, {sizes[2]:,} B gzip")
 

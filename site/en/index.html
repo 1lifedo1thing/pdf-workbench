@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Merge PDFs, reorder documents, and save a new PDF in a browser or native app. Your files stay on your device.">
-  <title>PDF Workbench · Merge PDFs on your device</title>
+  <meta name="description" content="Merge, split, extract, delete, rotate, and reorder PDF pages in a browser or native app. Your files stay on your device.">
+  <title>PDF Workbench · Organize PDFs on your device</title>
   <link rel="alternate" hreflang="zh-Hans" href="../">
   <link rel="icon" type="image/png" href="../brand-mark.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="../brand-mark.svg">
   <script src="../theme.js"></script>
   <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
   <header class="header wrap">
     <a class="brand" href="./">
-      <img class="brand-mark" src="../brand-mark.png" width="32" height="32" alt="">
+      <img class="brand-mark" src="../brand-mark.svg" width="32" height="32" alt="">
       <span>PDF Workbench</span>
     </a>
     <nav aria-label="Site navigation">
@@ -33,43 +34,61 @@
     </details>
   </header>
 
-  <main class="wrap">
-    <section class="hero" aria-labelledby="heading">
+  <main>
+    <section class="hero wrap" aria-labelledby="heading">
       <div class="hero-copy">
-        <h1 id="heading">Merge PDFs.<br><span>Keep files local.</span></h1>
-        <p>Pick PDFs, reorder them, and save a new document. The browser merges the files on your device.</p>
+        <h1 id="heading">PDF tools.<br><span>On your device.</span></h1>
+        <p>Merge PDFs or split, extract, delete, rotate, and reorder pages. Use your browser or a native app. Your files stay on your device.</p>
         <div class="actions">
-          <a class="button primary" href="../app/?lang=en">Start merging</a>
-          <a class="button secondary" href="./docs/">Read the guide</a>
+          <a class="button primary" href="../app/?lang=en">Open Workbench</a>
+          <a class="button secondary" href="./docs/">User guide</a>
         </div>
       </div>
-      <figure class="diagram" aria-label="With B.pdf before A.pdf, merged.pdf contains Page B followed by Page A">
-        <div class="sample-inputs" aria-hidden="true">
-          <div class="sample-file"><span class="file-icon"></span><b>B.pdf</b></div>
-          <div class="sample-file"><span class="file-icon file-icon-a"></span><b>A.pdf</b></div>
+      <figure class="workbench-preview">
+        <div class="preview-window">
+          <div class="window-bar">
+            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>PDF Workbench</span>
+            <span class="window-label">Example</span>
+          </div>
+          <div class="preview-body">
+            <div class="preview-heading">
+              <div>
+                <h2>Merge PDFs</h2>
+                <p>Export pages in list order</p>
+              </div>
+              <span class="file-count">2 files</span>
+            </div>
+            <ol class="preview-files">
+              <li><span class="file-glyph" aria-hidden="true"></span><strong>B.pdf</strong><span>Page B</span></li>
+              <li><span class="file-glyph" aria-hidden="true"></span><strong>A.pdf</strong><span>Page A</span></li>
+            </ol>
+            <div class="preview-output">
+              <span class="output-icon" aria-hidden="true"></span>
+              <div><strong>merged.pdf</strong><p>Page B, Page A</p></div>
+              <a href="./docs/#merge">Try the samples</a>
+            </div>
+          </div>
         </div>
-        <div class="diagram-join" aria-hidden="true"></div>
-        <div class="sample-output" aria-hidden="true">
-          <div class="page page-back"><b>Page A</b><i></i><i></i></div>
-          <div class="page page-front"><small>PDF</small><b>Page B</b><i></i><i></i><i></i></div>
-          <span class="sample-filename">merged.pdf</span>
-        </div>
-        <figcaption>Example · B.pdf before A.pdf</figcaption>
+        <figcaption>Reorder files and keep the page order within each PDF.</figcaption>
       </figure>
     </section>
 
-    <section class="details" aria-label="Ways to use PDF Workbench">
+    <section class="highlights wrap" aria-label="Ways to use PDF Workbench">
       <article>
-        <h2>Merge limits</h2>
-        <p>Choose 2 to 32 PDFs with a combined size of up to 64 MiB. Use Move up to set the output order.</p>
+        <h2>Organize PDF pages</h2>
+        <p>Use page previews to make changes and export a PDF or ZIP. Each task accepts up to 64 MiB.</p>
+        <a href="./docs/#pages">Page tools guide</a>
       </article>
       <article>
-        <h2>Use it offline</h2>
-        <p>The browser prepares offline files when you first open the app. Once you see “Ready to use offline,” you can reopen the app without a connection.</p>
+        <h2>Work offline</h2>
+        <p>The browser prepares offline files after your first visit. Once ready, reopen the app anytime.</p>
+        <a href="./docs/#offline">Offline use</a>
       </article>
       <article>
-        <h2>Native apps</h2>
-        <p>The Windows, macOS, Linux, Android, and iOS apps include the merge engine and use your system’s file picker and save dialog.</p>
+        <h2>Install a native app</h2>
+        <p>The Windows, macOS, Linux, Android, and iOS apps include the PDF engine.</p>
+        <a href="https://github.com/hanxi/pdf-workbench/releases">Browse downloads</a>
       </article>
     </section>
   </main>

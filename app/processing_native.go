@@ -6,11 +6,15 @@ import (
 	"context"
 	"io"
 	"os"
+	"path/filepath"
 
 	"github.com/nsgo-dev/nsgo/core"
 
 	"pdfworkbench/app/locales"
 	"pdfworkbench/internal/document"
+	"pdfworkbench/internal/document/limits"
+	"pdfworkbench/internal/document/request"
+	"pdfworkbench/internal/preview"
 )
 
 func release(files []core.File) {
@@ -23,7 +27,7 @@ func release(files []core.File) {
 
 func prepareOffline(_ *core.Scope, _ func(message)) {}
 
-func merge(ctx, lifetime context.Context, cache string, files []core.File) (*output, error) {
+func generate(ctx, lifetime context.Context, cache string, files []core.File, task request.Task) (*output, error) {
 	inputs := make([]io.ReadSeeker, 0, len(files))
 	for _, file := range files {
 		if err := ctx.Err(); err != nil {
@@ -42,16 +46,18 @@ func merge(ctx, lifetime context.Context, cache string, files []core.File) (*out
 			return nil, localizedError{locales.PrepareOutputFailed, err}
 		}
 	}
-	dst, err := os.CreateTemp(cache, "pdfworkbench-*.pdf")
+	format := task.Tool.Format()
+	dst, err := os.CreateTemp(cache, "pdfworkbench-*"+filepath.Ext(format.Name))
 	if err != nil {
 		return nil, localizedError{locales.PrepareOutputFailed, err}
 	}
 	path := dst.Name()
-	mergeErr := document.Merge(ctx, inputs, dst)
+	task.Inputs = inputs
+	runErr := document.Run(ctx, task, dst)
 	closeErr := dst.Close()
-	if mergeErr != nil {
+	if runErr != nil {
 		os.Remove(path)
-		return nil, mergeErr
+		return nil, runErr
 	}
 	if closeErr != nil {
 		os.Remove(path)
@@ -61,11 +67,31 @@ func merge(ctx, lifetime context.Context, cache string, files []core.File) (*out
 	remove := func() { os.Remove(path) }
 	stop := context.AfterFunc(lifetime, remove)
 	out := &output{
-		save: core.SaveOptions{Name: "merged.pdf", MIME: "application/pdf", Path: path},
+		save: core.SaveOptions{Name: format.Name, MIME: format.MIME, Path: path},
 		cleanup: func() {
 			stop()
 			remove()
 		},
 	}
 	return out, nil
+}
+
+func openPreview(ctx context.Context, file core.File) (previewSource, int, error) {
+	src, err := file.Open()
+	if err != nil {
+		return nil, 0, fileError(locales.OpenFailed, file.Name, err)
+	}
+	defer src.Close()
+	data, err := io.ReadAll(io.LimitReader(src, limits.MaxBytes+1))
+	if err != nil {
+		return nil, 0, fileError(locales.ReadFailed, file.Name, err)
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, 0, err
+	}
+	doc, err := preview.Open(ctx, data)
+	if err != nil {
+		return nil, 0, err
+	}
+	return doc, doc.Pages, nil
 }

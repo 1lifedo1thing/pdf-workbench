@@ -36,6 +36,10 @@ func failureMessage(err error) message {
 		return func(cx *core.Scope) string { return locales.TooMany(cx, limits.MaxFiles) }
 	case failure.TooLarge:
 		return func(cx *core.Scope) string { return locales.TooLarge(cx, limits.MaxBytes>>20) }
+	case failure.KeepOnePage:
+		return locales.KeepOnePage
+	case failure.InvalidOptions:
+		return locales.InvalidOptions
 	case failure.InvalidPDF:
 		return locales.InvalidPDF
 	case failure.ReadInput:
@@ -49,6 +53,6 @@ func failureMessage(err error) message {
 	case "engineLoadFailed":
 		return locales.EngineLoadFailed
 	default:
-		return locales.MergeFailed
+		return locales.ProcessingFailed
 	}
 }

@@ -5,6 +5,7 @@ package locales
 import (
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/i18n"
+	"strings"
 )
 
 // Source is the language the messages are written in.
@@ -43,10 +44,23 @@ func For(cx *core.Scope) Messages {
 // its method, for the TSX declarations of the messages
 // (tsx.RegisterMessages).
 var Parameters = map[string][]string{
-	"TooMany":    {"count"},
-	"TooLarge":   {"size"},
-	"OpenFailed": {"name"},
-	"ReadFailed": {"name"},
+	"TooMany":         {"count"},
+	"TooLarge":        {"size"},
+	"OpenFailed":      {"name"},
+	"ReadFailed":      {"name"},
+	"Page":            {"page"},
+	"PageCount":       {"count"},
+	"PageSelected":    {"count"},
+	"SelectPage":      {"page"},
+	"DeselectPage":    {"page"},
+	"SplitAfter":      {"page"},
+	"ClearSplitAfter": {"page"},
+	"SplitParts":      {"count"},
+	"RotationLabel":   {"angle"},
+	"DragPage":        {"page"},
+	"MovePageUp":      {"page"},
+	"MovePageDown":    {"page"},
+	"RetryPage":       {"page"},
 }
 
 // Translation is a language's messages another package supplies:
@@ -54,11 +68,24 @@ var Parameters = map[string][]string{
 // of the others; a key or a field left out leaves the message to the
 // catalog.
 type Translation struct {
-	Texts      map[string]string
-	TooMany    func(count int) string
-	TooLarge   func(size int) string
-	OpenFailed func(name string) string
-	ReadFailed func(name string) string
+	Texts           map[string]string
+	TooMany         func(count int) string
+	TooLarge        func(size int) string
+	OpenFailed      func(name string) string
+	ReadFailed      func(name string) string
+	Page            func(page int) string
+	PageCount       func(count int) string
+	PageSelected    func(count int) string
+	SelectPage      func(page int) string
+	DeselectPage    func(page int) string
+	SplitAfter      func(page int) string
+	ClearSplitAfter func(page int) string
+	SplitParts      func(count int) string
+	RotationLabel   func(angle int) string
+	DragPage        func(page int) string
+	MovePageUp      func(page int) string
+	MovePageDown    func(page int) string
+	RetryPage       func(page int) string
 }
 
 var supplied = map[string]Translation{}
@@ -94,6 +121,49 @@ const (
 	textOfflinePreparing
 	textOfflineReady
 	textOfflineFailed
+	textToolsHeading
+	textHomeIntro
+	textAllTools
+	textMergeDescription
+	textSplitTitle
+	textSplitDescription
+	textExtractTitle
+	textExtractDescription
+	textDeleteTitle
+	textDeleteDescription
+	textRotateTitle
+	textRotateDescription
+	textReorderTitle
+	textReorderDescription
+	textFilesHeading
+	textPagesHeading
+	textOrderHeading
+	textResultHeading
+	textPickPDF
+	textReplacePDF
+	textOneFile
+	textMoveDown
+	textChoosePages
+	textChooseDelete
+	textChooseRotate
+	textChooseReorder
+	textChooseSplits
+	textSplitEveryPage
+	textClearSplits
+	textReadingPDF
+	textPreviewLoading
+	textPreviewUnavailable
+	textRetryPreview
+	textGeneratePDF
+	textGenerateZIP
+	textSaveZIP
+	textCancelTask
+	textGenerating
+	textTaskCancelled
+	textTaskComplete
+	textInvalidOptions
+	textKeepOnePage
+	textProcessingFailed
 	numTexts
 )
 
@@ -129,6 +199,49 @@ var keyOfText = [numTexts]string{
 	"offlinePreparing",
 	"offlineReady",
 	"offlineFailed",
+	"toolsHeading",
+	"homeIntro",
+	"allTools",
+	"mergeDescription",
+	"splitTitle",
+	"splitDescription",
+	"extractTitle",
+	"extractDescription",
+	"deleteTitle",
+	"deleteDescription",
+	"rotateTitle",
+	"rotateDescription",
+	"reorderTitle",
+	"reorderDescription",
+	"filesHeading",
+	"pagesHeading",
+	"orderHeading",
+	"resultHeading",
+	"pickPDF",
+	"replacePDF",
+	"oneFile",
+	"moveDown",
+	"choosePages",
+	"chooseDelete",
+	"chooseRotate",
+	"chooseReorder",
+	"chooseSplits",
+	"splitEveryPage",
+	"clearSplits",
+	"readingPDF",
+	"previewLoading",
+	"previewUnavailable",
+	"retryPreview",
+	"generatePDF",
+	"generateZIP",
+	"saveZIP",
+	"cancelTask",
+	"generating",
+	"taskCancelled",
+	"taskComplete",
+	"invalidOptions",
+	"keepOnePage",
+	"processingFailed",
 }
 
 // textsZhHans are the messages without arguments in zh-Hans.
@@ -148,20 +261,63 @@ var textsZhHans = i18n.NewTexts(""+
 	"合并完成，可以保存文件。"+
 	"保存 PDF"+
 	"文件已导出。"+
-	"无法合并，请确认 PDF 完整且已解除密码保护"+
+	"无法打开 PDF，请确认文件完整且已解除密码保护。"+
 	"无法读取所选的 PDF。"+
 	"无法选择文件。请重试。"+
-	"无法保存合并文件。请检查目标位置后重试。"+
-	"无法创建合并文件。请检查设备的可用空间。"+
+	"无法保存结果。请检查目标位置后重试。"+
+	"无法创建结果。请检查设备的可用空间。"+
 	"合并失败，请重试。"+
 	"PDF 引擎未加载，请刷新页面后重试。"+
 	"PDF 引擎启动失败，请重试。"+
 	"PDF 引擎意外退出，请重试。"+
 	"PDF 引擎加载失败，请检查网络后重试。"+
-	"可在当前页面合并。如需离线重开，请使用 HTTPS。"+
+	"如需离线重开，请使用 HTTPS。"+
 	"正在后台下载离线资源…"+
 	"离线资源已就绪。"+
-	"离线资源尚未就绪，联网后可重试或刷新页面。",
+	"离线资源尚未就绪，联网后可重试或刷新页面。"+
+	"PDF 工具"+
+	"在当前设备上整理 PDF 文件和页面。"+
+	"全部工具"+
+	"按指定顺序将多个 PDF 合并为一份文件。"+
+	"拆分 PDF"+
+	"在指定页间拆分 PDF，并将各段打包为 ZIP。"+
+	"提取页面"+
+	"按原页序将所选页面另存为一份 PDF。"+
+	"删除页面"+
+	"删除所选页面，保存其余页面。"+
+	"旋转页面"+
+	"顺时针旋转所选页面，即时预览方向。"+
+	"重排页面"+
+	"拖拽页面或使用按钮调整顺序。"+
+	"选择文件"+
+	"调整页面"+
+	"调整文件顺序"+
+	"生成并保存"+
+	"选择 PDF"+
+	"更换 PDF"+
+	"请选择一份不超过 64 MiB 的 PDF。"+
+	"下移"+
+	"选择要提取的页面。"+
+	"选择要删除的页面，至少保留一页。"+
+	"选择页面和顺时针旋转角度。"+
+	"拖动把手或使用上移、下移按钮。触屏上请长按把手再拖动。"+
+	"在每段的最后一页后添加分割点。"+
+	"逐页拆分"+
+	"清除分割点"+
+	"正在读取 PDF…"+
+	"正在加载预览…"+
+	"预览不可用"+
+	"重试预览"+
+	"生成 PDF"+
+	"生成 ZIP"+
+	"保存 ZIP"+
+	"取消"+
+	"正在生成结果…"+
+	"已取消，当前选择可用于重试。"+
+	"结果已生成，可以保存。"+
+	"请检查所选页面后重试。"+
+	"至少保留一页。"+
+	"无法处理此 PDF，请重试。",
 	[]uint16{
 		12,
 		9,
@@ -178,20 +334,63 @@ var textsZhHans = i18n.NewTexts(""+
 		36,
 		10,
 		18,
-		59,
+		67,
 		28,
 		33,
-		60,
-		60,
+		54,
+		54,
 		27,
 		49,
 		37,
 		37,
 		52,
-		66,
+		39,
 		33,
 		24,
 		63,
+		10,
+		47,
+		12,
+		53,
+		10,
+		56,
+		12,
+		49,
+		12,
+		42,
+		12,
+		51,
+		12,
+		42,
+		12,
+		12,
+		18,
+		15,
+		10,
+		10,
+		42,
+		6,
+		27,
+		48,
+		39,
+		81,
+		45,
+		12,
+		15,
+		19,
+		21,
+		15,
+		12,
+		10,
+		10,
+		10,
+		6,
+		21,
+		42,
+		33,
+		33,
+		21,
+		34,
 	})
 
 // textsEn are the messages without arguments in en.
@@ -211,20 +410,63 @@ var textsEn = i18n.NewTexts(""+
 	"Merge complete. You can save the PDF."+
 	"Save PDF"+
 	"File exported."+
-	"Could not merge the PDFs. Check that each file is intact and unlocked."+
+	"Could not open the PDF. Check that it is intact and unlocked."+
 	"Could not read the selected PDFs."+
 	"Could not select files. Try again."+
-	"Could not save the merged PDF. Check the destination and try again."+
-	"Could not create the merged PDF. Check the available storage on your device."+
+	"Could not save the result. Check the destination and try again."+
+	"Could not create the result. Check the available storage on your device."+
 	"Could not merge the PDFs. Try again."+
 	"The PDF engine is unavailable. Reload the page and try again."+
 	"The PDF engine could not start. Try again."+
 	"The PDF engine stopped unexpectedly. Try again."+
 	"The PDF engine could not load. Check your connection and try again."+
-	"Merging works on this page. Use HTTPS to reopen the app offline."+
+	"Use HTTPS to reopen the app offline."+
 	"Downloading offline files in the background…"+
 	"Ready to use offline."+
-	"Offline files are unavailable. Reconnect and try again or reload the page.",
+	"Offline files are unavailable. Reconnect and try again or reload the page."+
+	"PDF tools"+
+	"Organize PDF files and pages on this device."+
+	"All tools"+
+	"Combine several PDFs in the order you choose."+
+	"Split PDF"+
+	"Divide a PDF at page breaks and save the parts in a ZIP."+
+	"Extract pages"+
+	"Save selected pages as a new PDF in their original order."+
+	"Delete pages"+
+	"Remove selected pages and save the rest."+
+	"Rotate pages"+
+	"Turn selected pages clockwise and preview the change."+
+	"Reorder pages"+
+	"Drag pages or use buttons to change their order."+
+	"Choose files"+
+	"Adjust pages"+
+	"Adjust file order"+
+	"Generate and save"+
+	"Choose PDF"+
+	"Replace PDF"+
+	"Choose one PDF up to 64 MiB."+
+	"Move down"+
+	"Select the pages to include."+
+	"Select the pages to delete. Keep at least one page."+
+	"Select pages and choose the clockwise rotation."+
+	"Drag the handle or use Move up and Move down. On a touch screen, hold the handle before dragging."+
+	"Add a split after each page that should end a part."+
+	"Split into single pages"+
+	"Clear split points"+
+	"Reading PDF…"+
+	"Loading preview…"+
+	"Preview unavailable"+
+	"Retry preview"+
+	"Generate PDF"+
+	"Generate ZIP"+
+	"Save ZIP"+
+	"Cancel"+
+	"Generating result…"+
+	"Cancelled. Your selections are ready to retry."+
+	"Result ready to save."+
+	"Check the selected pages and try again."+
+	"Keep at least one page."+
+	"Could not process this PDF. Try again.",
 	[]uint16{
 		13,
 		10,
@@ -241,20 +483,63 @@ var textsEn = i18n.NewTexts(""+
 		37,
 		8,
 		14,
-		70,
+		61,
 		33,
 		34,
-		67,
-		76,
+		63,
+		72,
 		36,
 		61,
 		42,
 		47,
 		67,
-		64,
+		36,
 		46,
 		21,
 		74,
+		9,
+		44,
+		9,
+		45,
+		9,
+		56,
+		13,
+		57,
+		12,
+		40,
+		12,
+		53,
+		13,
+		48,
+		12,
+		12,
+		17,
+		17,
+		10,
+		11,
+		28,
+		9,
+		28,
+		51,
+		47,
+		97,
+		51,
+		23,
+		18,
+		14,
+		18,
+		19,
+		13,
+		12,
+		12,
+		8,
+		6,
+		20,
+		46,
+		21,
+		39,
+		23,
+		38,
 	})
 
 // texts returns the messages without arguments in lang, nil for a
@@ -322,6 +607,45 @@ func Supply(lang string, t Translation) {
 	}
 	if t.ReadFailed != nil {
 		s.ReadFailed = t.ReadFailed
+	}
+	if t.Page != nil {
+		s.Page = t.Page
+	}
+	if t.PageCount != nil {
+		s.PageCount = t.PageCount
+	}
+	if t.PageSelected != nil {
+		s.PageSelected = t.PageSelected
+	}
+	if t.SelectPage != nil {
+		s.SelectPage = t.SelectPage
+	}
+	if t.DeselectPage != nil {
+		s.DeselectPage = t.DeselectPage
+	}
+	if t.SplitAfter != nil {
+		s.SplitAfter = t.SplitAfter
+	}
+	if t.ClearSplitAfter != nil {
+		s.ClearSplitAfter = t.ClearSplitAfter
+	}
+	if t.SplitParts != nil {
+		s.SplitParts = t.SplitParts
+	}
+	if t.RotationLabel != nil {
+		s.RotationLabel = t.RotationLabel
+	}
+	if t.DragPage != nil {
+		s.DragPage = t.DragPage
+	}
+	if t.MovePageUp != nil {
+		s.MovePageUp = t.MovePageUp
+	}
+	if t.MovePageDown != nil {
+		s.MovePageDown = t.MovePageDown
+	}
+	if t.RetryPage != nil {
+		s.RetryPage = t.RetryPage
 	}
 	supplied[lang] = s
 	Catalog.Add(lang)
@@ -485,7 +809,7 @@ func (msgs Messages) TooLarge(size int) string {
 	}
 }
 
-// InvalidPDF says "无法合并，请确认 PDF 完整且已解除密码保护"
+// InvalidPDF says "无法打开 PDF，请确认文件完整且已解除密码保护。"
 // in the language the app shows under cx.
 func InvalidPDF(cx *core.Scope) string { return For(cx).InvalidPDF() }
 
@@ -550,14 +874,14 @@ func PickFailed(cx *core.Scope) string { return For(cx).PickFailed() }
 // PickFailed is the package's PickFailed in the language of msgs.
 func (msgs Messages) PickFailed() string { return msgs.text(textPickFailed) }
 
-// SaveFailed says "无法保存合并文件。请检查目标位置后重试。"
+// SaveFailed says "无法保存结果。请检查目标位置后重试。"
 // in the language the app shows under cx.
 func SaveFailed(cx *core.Scope) string { return For(cx).SaveFailed() }
 
 // SaveFailed is the package's SaveFailed in the language of msgs.
 func (msgs Messages) SaveFailed() string { return msgs.text(textSaveFailed) }
 
-// PrepareOutputFailed says "无法创建合并文件。请检查设备的可用空间。"
+// PrepareOutputFailed says "无法创建结果。请检查设备的可用空间。"
 // in the language the app shows under cx.
 func PrepareOutputFailed(cx *core.Scope) string { return For(cx).PrepareOutputFailed() }
 
@@ -599,7 +923,7 @@ func EngineLoadFailed(cx *core.Scope) string { return For(cx).EngineLoadFailed()
 // EngineLoadFailed is the package's EngineLoadFailed in the language of msgs.
 func (msgs Messages) EngineLoadFailed() string { return msgs.text(textEngineLoadFailed) }
 
-// OfflineUnsupported says "可在当前页面合并。如需离线重开，请使用 HTTPS。"
+// OfflineUnsupported says "如需离线重开，请使用 HTTPS。"
 // in the language the app shows under cx.
 func OfflineUnsupported(cx *core.Scope) string { return For(cx).OfflineUnsupported() }
 
@@ -626,3 +950,617 @@ func OfflineFailed(cx *core.Scope) string { return For(cx).OfflineFailed() }
 
 // OfflineFailed is the package's OfflineFailed in the language of msgs.
 func (msgs Messages) OfflineFailed() string { return msgs.text(textOfflineFailed) }
+
+// ToolsHeading says "PDF 工具"
+// in the language the app shows under cx.
+func ToolsHeading(cx *core.Scope) string { return For(cx).ToolsHeading() }
+
+// ToolsHeading is the package's ToolsHeading in the language of msgs.
+func (msgs Messages) ToolsHeading() string { return msgs.text(textToolsHeading) }
+
+// HomeIntro says "在当前设备上整理 PDF 文件和页面。"
+// in the language the app shows under cx.
+func HomeIntro(cx *core.Scope) string { return For(cx).HomeIntro() }
+
+// HomeIntro is the package's HomeIntro in the language of msgs.
+func (msgs Messages) HomeIntro() string { return msgs.text(textHomeIntro) }
+
+// AllTools says "全部工具"
+// in the language the app shows under cx.
+func AllTools(cx *core.Scope) string { return For(cx).AllTools() }
+
+// AllTools is the package's AllTools in the language of msgs.
+func (msgs Messages) AllTools() string { return msgs.text(textAllTools) }
+
+// MergeDescription says "按指定顺序将多个 PDF 合并为一份文件。"
+// in the language the app shows under cx.
+func MergeDescription(cx *core.Scope) string { return For(cx).MergeDescription() }
+
+// MergeDescription is the package's MergeDescription in the language of msgs.
+func (msgs Messages) MergeDescription() string { return msgs.text(textMergeDescription) }
+
+// SplitTitle says "拆分 PDF"
+// in the language the app shows under cx.
+func SplitTitle(cx *core.Scope) string { return For(cx).SplitTitle() }
+
+// SplitTitle is the package's SplitTitle in the language of msgs.
+func (msgs Messages) SplitTitle() string { return msgs.text(textSplitTitle) }
+
+// SplitDescription says "在指定页间拆分 PDF，并将各段打包为 ZIP。"
+// in the language the app shows under cx.
+func SplitDescription(cx *core.Scope) string { return For(cx).SplitDescription() }
+
+// SplitDescription is the package's SplitDescription in the language of msgs.
+func (msgs Messages) SplitDescription() string { return msgs.text(textSplitDescription) }
+
+// ExtractTitle says "提取页面"
+// in the language the app shows under cx.
+func ExtractTitle(cx *core.Scope) string { return For(cx).ExtractTitle() }
+
+// ExtractTitle is the package's ExtractTitle in the language of msgs.
+func (msgs Messages) ExtractTitle() string { return msgs.text(textExtractTitle) }
+
+// ExtractDescription says "按原页序将所选页面另存为一份 PDF。"
+// in the language the app shows under cx.
+func ExtractDescription(cx *core.Scope) string { return For(cx).ExtractDescription() }
+
+// ExtractDescription is the package's ExtractDescription in the language of msgs.
+func (msgs Messages) ExtractDescription() string { return msgs.text(textExtractDescription) }
+
+// DeleteTitle says "删除页面"
+// in the language the app shows under cx.
+func DeleteTitle(cx *core.Scope) string { return For(cx).DeleteTitle() }
+
+// DeleteTitle is the package's DeleteTitle in the language of msgs.
+func (msgs Messages) DeleteTitle() string { return msgs.text(textDeleteTitle) }
+
+// DeleteDescription says "删除所选页面，保存其余页面。"
+// in the language the app shows under cx.
+func DeleteDescription(cx *core.Scope) string { return For(cx).DeleteDescription() }
+
+// DeleteDescription is the package's DeleteDescription in the language of msgs.
+func (msgs Messages) DeleteDescription() string { return msgs.text(textDeleteDescription) }
+
+// RotateTitle says "旋转页面"
+// in the language the app shows under cx.
+func RotateTitle(cx *core.Scope) string { return For(cx).RotateTitle() }
+
+// RotateTitle is the package's RotateTitle in the language of msgs.
+func (msgs Messages) RotateTitle() string { return msgs.text(textRotateTitle) }
+
+// RotateDescription says "顺时针旋转所选页面，即时预览方向。"
+// in the language the app shows under cx.
+func RotateDescription(cx *core.Scope) string { return For(cx).RotateDescription() }
+
+// RotateDescription is the package's RotateDescription in the language of msgs.
+func (msgs Messages) RotateDescription() string { return msgs.text(textRotateDescription) }
+
+// ReorderTitle says "重排页面"
+// in the language the app shows under cx.
+func ReorderTitle(cx *core.Scope) string { return For(cx).ReorderTitle() }
+
+// ReorderTitle is the package's ReorderTitle in the language of msgs.
+func (msgs Messages) ReorderTitle() string { return msgs.text(textReorderTitle) }
+
+// ReorderDescription says "拖拽页面或使用按钮调整顺序。"
+// in the language the app shows under cx.
+func ReorderDescription(cx *core.Scope) string { return For(cx).ReorderDescription() }
+
+// ReorderDescription is the package's ReorderDescription in the language of msgs.
+func (msgs Messages) ReorderDescription() string { return msgs.text(textReorderDescription) }
+
+// FilesHeading says "选择文件"
+// in the language the app shows under cx.
+func FilesHeading(cx *core.Scope) string { return For(cx).FilesHeading() }
+
+// FilesHeading is the package's FilesHeading in the language of msgs.
+func (msgs Messages) FilesHeading() string { return msgs.text(textFilesHeading) }
+
+// PagesHeading says "调整页面"
+// in the language the app shows under cx.
+func PagesHeading(cx *core.Scope) string { return For(cx).PagesHeading() }
+
+// PagesHeading is the package's PagesHeading in the language of msgs.
+func (msgs Messages) PagesHeading() string { return msgs.text(textPagesHeading) }
+
+// OrderHeading says "调整文件顺序"
+// in the language the app shows under cx.
+func OrderHeading(cx *core.Scope) string { return For(cx).OrderHeading() }
+
+// OrderHeading is the package's OrderHeading in the language of msgs.
+func (msgs Messages) OrderHeading() string { return msgs.text(textOrderHeading) }
+
+// ResultHeading says "生成并保存"
+// in the language the app shows under cx.
+func ResultHeading(cx *core.Scope) string { return For(cx).ResultHeading() }
+
+// ResultHeading is the package's ResultHeading in the language of msgs.
+func (msgs Messages) ResultHeading() string { return msgs.text(textResultHeading) }
+
+// PickPDF says "选择 PDF"
+// in the language the app shows under cx.
+func PickPDF(cx *core.Scope) string { return For(cx).PickPDF() }
+
+// PickPDF is the package's PickPDF in the language of msgs.
+func (msgs Messages) PickPDF() string { return msgs.text(textPickPDF) }
+
+// ReplacePDF says "更换 PDF"
+// in the language the app shows under cx.
+func ReplacePDF(cx *core.Scope) string { return For(cx).ReplacePDF() }
+
+// ReplacePDF is the package's ReplacePDF in the language of msgs.
+func (msgs Messages) ReplacePDF() string { return msgs.text(textReplacePDF) }
+
+// OneFile says "请选择一份不超过 64 MiB 的 PDF。"
+// in the language the app shows under cx.
+func OneFile(cx *core.Scope) string { return For(cx).OneFile() }
+
+// OneFile is the package's OneFile in the language of msgs.
+func (msgs Messages) OneFile() string { return msgs.text(textOneFile) }
+
+// MoveDown says "下移"
+// in the language the app shows under cx.
+func MoveDown(cx *core.Scope) string { return For(cx).MoveDown() }
+
+// MoveDown is the package's MoveDown in the language of msgs.
+func (msgs Messages) MoveDown() string { return msgs.text(textMoveDown) }
+
+// Page says "第 {page, number} 页"
+// in the language the app shows under cx.
+func Page(cx *core.Scope, page int) string { return For(cx).Page(page) }
+
+// Page is the package's Page in the language of msgs.
+func (msgs Messages) Page(page int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.Page(page))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].Page; f != nil {
+			return f(page)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "第 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(page))) + " 页"
+		case "en":
+			return "Page " + i18n.FormatNumber("en", float64(page))
+		}
+	}
+}
+
+// PageCount says "共 {count, number} 页"
+// in the language the app shows under cx.
+func PageCount(cx *core.Scope, count int) string { return For(cx).PageCount(count) }
+
+// PageCount is the package's PageCount in the language of msgs.
+func (msgs Messages) PageCount(count int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.PageCount(count))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].PageCount; f != nil {
+			return f(count)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "共 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(count))) + " 页"
+		case "en":
+			var b strings.Builder
+			switch i18n.Cardinal("en", float64(count)) {
+			case i18n.One:
+				b.WriteString(i18n.FormatNumber("en", float64(count)))
+				b.WriteString(" page")
+			default:
+				b.WriteString(i18n.FormatNumber("en", float64(count)))
+				b.WriteString(" pages")
+			}
+			return b.String()
+		}
+	}
+}
+
+// PageSelected says "已选 {count, number} 页"
+// in the language the app shows under cx.
+func PageSelected(cx *core.Scope, count int) string { return For(cx).PageSelected(count) }
+
+// PageSelected is the package's PageSelected in the language of msgs.
+func (msgs Messages) PageSelected(count int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.PageSelected(count))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].PageSelected; f != nil {
+			return f(count)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "已选 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(count))) + " 页"
+		case "en":
+			var b strings.Builder
+			switch i18n.Cardinal("en", float64(count)) {
+			case i18n.One:
+				b.WriteString(i18n.FormatNumber("en", float64(count)))
+				b.WriteString(" page selected")
+			default:
+				b.WriteString(i18n.FormatNumber("en", float64(count)))
+				b.WriteString(" pages selected")
+			}
+			return b.String()
+		}
+	}
+}
+
+// SelectPage says "选择第 {page, number} 页"
+// in the language the app shows under cx.
+func SelectPage(cx *core.Scope, page int) string { return For(cx).SelectPage(page) }
+
+// SelectPage is the package's SelectPage in the language of msgs.
+func (msgs Messages) SelectPage(page int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.SelectPage(page))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].SelectPage; f != nil {
+			return f(page)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "选择第 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(page))) + " 页"
+		case "en":
+			return "Select page " + i18n.FormatNumber("en", float64(page))
+		}
+	}
+}
+
+// DeselectPage says "取消选择第 {page, number} 页"
+// in the language the app shows under cx.
+func DeselectPage(cx *core.Scope, page int) string { return For(cx).DeselectPage(page) }
+
+// DeselectPage is the package's DeselectPage in the language of msgs.
+func (msgs Messages) DeselectPage(page int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.DeselectPage(page))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].DeselectPage; f != nil {
+			return f(page)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "取消选择第 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(page))) + " 页"
+		case "en":
+			return "Deselect page " + i18n.FormatNumber("en", float64(page))
+		}
+	}
+}
+
+// ChoosePages says "选择要提取的页面。"
+// in the language the app shows under cx.
+func ChoosePages(cx *core.Scope) string { return For(cx).ChoosePages() }
+
+// ChoosePages is the package's ChoosePages in the language of msgs.
+func (msgs Messages) ChoosePages() string { return msgs.text(textChoosePages) }
+
+// ChooseDelete says "选择要删除的页面，至少保留一页。"
+// in the language the app shows under cx.
+func ChooseDelete(cx *core.Scope) string { return For(cx).ChooseDelete() }
+
+// ChooseDelete is the package's ChooseDelete in the language of msgs.
+func (msgs Messages) ChooseDelete() string { return msgs.text(textChooseDelete) }
+
+// ChooseRotate says "选择页面和顺时针旋转角度。"
+// in the language the app shows under cx.
+func ChooseRotate(cx *core.Scope) string { return For(cx).ChooseRotate() }
+
+// ChooseRotate is the package's ChooseRotate in the language of msgs.
+func (msgs Messages) ChooseRotate() string { return msgs.text(textChooseRotate) }
+
+// ChooseReorder says "拖动把手或使用上移、下移按钮。触屏上请长按把手再拖动。"
+// in the language the app shows under cx.
+func ChooseReorder(cx *core.Scope) string { return For(cx).ChooseReorder() }
+
+// ChooseReorder is the package's ChooseReorder in the language of msgs.
+func (msgs Messages) ChooseReorder() string { return msgs.text(textChooseReorder) }
+
+// ChooseSplits says "在每段的最后一页后添加分割点。"
+// in the language the app shows under cx.
+func ChooseSplits(cx *core.Scope) string { return For(cx).ChooseSplits() }
+
+// ChooseSplits is the package's ChooseSplits in the language of msgs.
+func (msgs Messages) ChooseSplits() string { return msgs.text(textChooseSplits) }
+
+// SplitEveryPage says "逐页拆分"
+// in the language the app shows under cx.
+func SplitEveryPage(cx *core.Scope) string { return For(cx).SplitEveryPage() }
+
+// SplitEveryPage is the package's SplitEveryPage in the language of msgs.
+func (msgs Messages) SplitEveryPage() string { return msgs.text(textSplitEveryPage) }
+
+// ClearSplits says "清除分割点"
+// in the language the app shows under cx.
+func ClearSplits(cx *core.Scope) string { return For(cx).ClearSplits() }
+
+// ClearSplits is the package's ClearSplits in the language of msgs.
+func (msgs Messages) ClearSplits() string { return msgs.text(textClearSplits) }
+
+// SplitAfter says "在第 {page, number} 页后拆分"
+// in the language the app shows under cx.
+func SplitAfter(cx *core.Scope, page int) string { return For(cx).SplitAfter(page) }
+
+// SplitAfter is the package's SplitAfter in the language of msgs.
+func (msgs Messages) SplitAfter(page int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.SplitAfter(page))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].SplitAfter; f != nil {
+			return f(page)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "在第 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(page))) + " 页后拆分"
+		case "en":
+			return "Split after page " + i18n.FormatNumber("en", float64(page))
+		}
+	}
+}
+
+// ClearSplitAfter says "移除第 {page, number} 页后的分割点"
+// in the language the app shows under cx.
+func ClearSplitAfter(cx *core.Scope, page int) string { return For(cx).ClearSplitAfter(page) }
+
+// ClearSplitAfter is the package's ClearSplitAfter in the language of msgs.
+func (msgs Messages) ClearSplitAfter(page int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.ClearSplitAfter(page))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].ClearSplitAfter; f != nil {
+			return f(page)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "移除第 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(page))) + " 页后的分割点"
+		case "en":
+			return "Remove split after page " + i18n.FormatNumber("en", float64(page))
+		}
+	}
+}
+
+// SplitParts says "ZIP 内含 {count, number} 份 PDF"
+// in the language the app shows under cx.
+func SplitParts(cx *core.Scope, count int) string { return For(cx).SplitParts(count) }
+
+// SplitParts is the package's SplitParts in the language of msgs.
+func (msgs Messages) SplitParts(count int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.SplitParts(count))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].SplitParts; f != nil {
+			return f(count)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "ZIP 内含 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(count))) + " 份 PDF"
+		case "en":
+			var b strings.Builder
+			switch i18n.Cardinal("en", float64(count)) {
+			case i18n.One:
+				b.WriteString(i18n.FormatNumber("en", float64(count)))
+				b.WriteString(" PDF in ZIP")
+			default:
+				b.WriteString(i18n.FormatNumber("en", float64(count)))
+				b.WriteString(" PDFs in ZIP")
+			}
+			return b.String()
+		}
+	}
+}
+
+// RotationLabel says "顺时针 {angle, number}°"
+// in the language the app shows under cx.
+func RotationLabel(cx *core.Scope, angle int) string { return For(cx).RotationLabel(angle) }
+
+// RotationLabel is the package's RotationLabel in the language of msgs.
+func (msgs Messages) RotationLabel(angle int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.RotationLabel(angle))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].RotationLabel; f != nil {
+			return f(angle)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "顺时针 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(angle))) + "°"
+		case "en":
+			return i18n.FormatNumber("en", float64(angle)) + "° clockwise"
+		}
+	}
+}
+
+// DragPage says "拖动第 {page, number} 页"
+// in the language the app shows under cx.
+func DragPage(cx *core.Scope, page int) string { return For(cx).DragPage(page) }
+
+// DragPage is the package's DragPage in the language of msgs.
+func (msgs Messages) DragPage(page int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.DragPage(page))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].DragPage; f != nil {
+			return f(page)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "拖动第 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(page))) + " 页"
+		case "en":
+			return "Drag page " + i18n.FormatNumber("en", float64(page))
+		}
+	}
+}
+
+// MovePageUp says "上移第 {page, number} 页"
+// in the language the app shows under cx.
+func MovePageUp(cx *core.Scope, page int) string { return For(cx).MovePageUp(page) }
+
+// MovePageUp is the package's MovePageUp in the language of msgs.
+func (msgs Messages) MovePageUp(page int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.MovePageUp(page))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].MovePageUp; f != nil {
+			return f(page)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "上移第 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(page))) + " 页"
+		case "en":
+			return "Move up page " + i18n.FormatNumber("en", float64(page))
+		}
+	}
+}
+
+// MovePageDown says "下移第 {page, number} 页"
+// in the language the app shows under cx.
+func MovePageDown(cx *core.Scope, page int) string { return For(cx).MovePageDown(page) }
+
+// MovePageDown is the package's MovePageDown in the language of msgs.
+func (msgs Messages) MovePageDown(page int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.MovePageDown(page))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].MovePageDown; f != nil {
+			return f(page)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "下移第 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(page))) + " 页"
+		case "en":
+			return "Move down page " + i18n.FormatNumber("en", float64(page))
+		}
+	}
+}
+
+// ReadingPDF says "正在读取 PDF…"
+// in the language the app shows under cx.
+func ReadingPDF(cx *core.Scope) string { return For(cx).ReadingPDF() }
+
+// ReadingPDF is the package's ReadingPDF in the language of msgs.
+func (msgs Messages) ReadingPDF() string { return msgs.text(textReadingPDF) }
+
+// PreviewLoading says "正在加载预览…"
+// in the language the app shows under cx.
+func PreviewLoading(cx *core.Scope) string { return For(cx).PreviewLoading() }
+
+// PreviewLoading is the package's PreviewLoading in the language of msgs.
+func (msgs Messages) PreviewLoading() string { return msgs.text(textPreviewLoading) }
+
+// PreviewUnavailable says "预览不可用"
+// in the language the app shows under cx.
+func PreviewUnavailable(cx *core.Scope) string { return For(cx).PreviewUnavailable() }
+
+// PreviewUnavailable is the package's PreviewUnavailable in the language of msgs.
+func (msgs Messages) PreviewUnavailable() string { return msgs.text(textPreviewUnavailable) }
+
+// RetryPreview says "重试预览"
+// in the language the app shows under cx.
+func RetryPreview(cx *core.Scope) string { return For(cx).RetryPreview() }
+
+// RetryPreview is the package's RetryPreview in the language of msgs.
+func (msgs Messages) RetryPreview() string { return msgs.text(textRetryPreview) }
+
+// RetryPage says "重试第 {page, number} 页的预览"
+// in the language the app shows under cx.
+func RetryPage(cx *core.Scope, page int) string { return For(cx).RetryPage(page) }
+
+// RetryPage is the package's RetryPage in the language of msgs.
+func (msgs Messages) RetryPage(page int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.RetryPage(page))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].RetryPage; f != nil {
+			return f(page)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "重试第 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(page))) + " 页的预览"
+		case "en":
+			return "Retry preview for page " + i18n.FormatNumber("en", float64(page))
+		}
+	}
+}
+
+// GeneratePDF says "生成 PDF"
+// in the language the app shows under cx.
+func GeneratePDF(cx *core.Scope) string { return For(cx).GeneratePDF() }
+
+// GeneratePDF is the package's GeneratePDF in the language of msgs.
+func (msgs Messages) GeneratePDF() string { return msgs.text(textGeneratePDF) }
+
+// GenerateZIP says "生成 ZIP"
+// in the language the app shows under cx.
+func GenerateZIP(cx *core.Scope) string { return For(cx).GenerateZIP() }
+
+// GenerateZIP is the package's GenerateZIP in the language of msgs.
+func (msgs Messages) GenerateZIP() string { return msgs.text(textGenerateZIP) }
+
+// SaveZIP says "保存 ZIP"
+// in the language the app shows under cx.
+func SaveZIP(cx *core.Scope) string { return For(cx).SaveZIP() }
+
+// SaveZIP is the package's SaveZIP in the language of msgs.
+func (msgs Messages) SaveZIP() string { return msgs.text(textSaveZIP) }
+
+// CancelTask says "取消"
+// in the language the app shows under cx.
+func CancelTask(cx *core.Scope) string { return For(cx).CancelTask() }
+
+// CancelTask is the package's CancelTask in the language of msgs.
+func (msgs Messages) CancelTask() string { return msgs.text(textCancelTask) }
+
+// Generating says "正在生成结果…"
+// in the language the app shows under cx.
+func Generating(cx *core.Scope) string { return For(cx).Generating() }
+
+// Generating is the package's Generating in the language of msgs.
+func (msgs Messages) Generating() string { return msgs.text(textGenerating) }
+
+// TaskCancelled says "已取消，当前选择可用于重试。"
+// in the language the app shows under cx.
+func TaskCancelled(cx *core.Scope) string { return For(cx).TaskCancelled() }
+
+// TaskCancelled is the package's TaskCancelled in the language of msgs.
+func (msgs Messages) TaskCancelled() string { return msgs.text(textTaskCancelled) }
+
+// TaskComplete says "结果已生成，可以保存。"
+// in the language the app shows under cx.
+func TaskComplete(cx *core.Scope) string { return For(cx).TaskComplete() }
+
+// TaskComplete is the package's TaskComplete in the language of msgs.
+func (msgs Messages) TaskComplete() string { return msgs.text(textTaskComplete) }
+
+// InvalidOptions says "请检查所选页面后重试。"
+// in the language the app shows under cx.
+func InvalidOptions(cx *core.Scope) string { return For(cx).InvalidOptions() }
+
+// InvalidOptions is the package's InvalidOptions in the language of msgs.
+func (msgs Messages) InvalidOptions() string { return msgs.text(textInvalidOptions) }
+
+// KeepOnePage says "至少保留一页。"
+// in the language the app shows under cx.
+func KeepOnePage(cx *core.Scope) string { return For(cx).KeepOnePage() }
+
+// KeepOnePage is the package's KeepOnePage in the language of msgs.
+func (msgs Messages) KeepOnePage() string { return msgs.text(textKeepOnePage) }
+
+// ProcessingFailed says "无法处理此 PDF，请重试。"
+// in the language the app shows under cx.
+func ProcessingFailed(cx *core.Scope) string { return For(cx).ProcessingFailed() }
+
+// ProcessingFailed is the package's ProcessingFailed in the language of msgs.
+func (msgs Messages) ProcessingFailed() string { return msgs.text(textProcessingFailed) }

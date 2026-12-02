@@ -1,6 +1,6 @@
 # PDF工作台 · PDF Workbench
 
-在浏览器或原生客户端中合并 PDF。每次可选择 2 至 32 个文件，总大小最多 64 MiB。按需要上移或移除文件，合并后保存为一份新 PDF。所选文件在当前设备上处理。
+在浏览器或原生客户端中合并、拆分、提取、删除、旋转和重排 PDF 页面。合并每次可选择 2 至 32 份 PDF，其余工具每次选择一份 PDF。单次输入合计最多 64 MiB。文件、缩略图和处理结果都在当前设备上处理。
 
 [在线体验](https://hanxi.cc/pdf-workbench/app/?lang=zh-Hans) · [项目首页](https://hanxi.cc/pdf-workbench/) · [使用文档](https://hanxi.cc/pdf-workbench/docs/) · [English docs](https://hanxi.cc/pdf-workbench/en/docs/) · [下载客户端](https://github.com/hanxi/pdf-workbench/releases)
 
@@ -8,9 +8,18 @@
 
 ## Web 版
 
-使用「添加 PDF」选择文件，按列表顺序合并，再点击「保存 PDF」。可用 [A.pdf](testdata/A.pdf) 和 [B.pdf](testdata/B.pdf) 试用。将 B 上移后，导出页序为 Page B、Page A。
+从首页选择工具，添加 PDF，调整文件顺序或页面，然后生成并保存结果。
 
-首次加载时，页面先显示界面，随后在后台缓存 PDF 引擎。在 HTTPS 或 localhost 上，看到「离线资源已就绪」后，可以在断网时重新打开应用地址。浏览器保存的是应用资源，重新打开后需重新选择 PDF。
+| 工具 | 操作与结果 |
+|---|---|
+| 合并 | 上移、下移或移除文件，按列表顺序保存一份 PDF。可用 [A.pdf](testdata/A.pdf) 和 [B.pdf](testdata/B.pdf) 试用。将 B 上移后，导出页序为 Page B、Page A。 |
+| 拆分 | 在相邻页面之间添加分割点，或选择「逐页拆分」，保存包含顺序编号 PDF 的 ZIP。 |
+| 提取 | 多选要保留的页面，按原页序保存 PDF。 |
+| 删除 | 多选要删除的页面，保留至少一页后生成 PDF。 |
+| 旋转 | 多选页面，预览并应用顺时针 90°、180° 或 270° 旋转。 |
+| 重排 | 用鼠标拖动把手，在触屏上长按把手后拖动，或使用「上移」「下移」调整页序。 |
+
+首屏显示后，浏览器在后台缓存导出和缩略图引擎。在 HTTPS 或 localhost 上，看到「离线资源已就绪」后，可以在断网时重新打开应用地址。浏览器保存的是应用资源，重新打开后需重新选择 PDF。
 
 ## 私有部署
 
@@ -20,7 +29,7 @@
 
 ## 本地客户端
 
-`make native` 构建 Linux x64 软件包，输出位于 `dist/native/`。Linux 图形运行需要支持 GtkFileDialog 的 GTK 4.10 或以上版本。原生端直接打开所选文件，将结果暂存在应用缓存，并通过系统对话框导出。
+`make native` 构建 Linux x64 软件包，输出位于 `dist/native/`。Linux 图形运行需要支持 GtkFileDialog 的 GTK 4.10 或以上版本。原生端直接打开所选文件，在后台生成缩略图，将结果暂存在应用缓存，并通过系统对话框导出。
 
 其他平台在 `app` 目录运行以下命令，目标可换为 `macos_arm64`、`android_arm64` 或 `ios_simulator`。Apple 目标需要 macOS 和 Xcode。
 

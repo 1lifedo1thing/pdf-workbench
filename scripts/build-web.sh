@@ -15,7 +15,8 @@ packages=("$stage"/nsgo/*-web)
 
 export GOOS=js GOARCH=wasm
 go build -trimpath -buildvcs=false -ldflags='-s -w' -o "$stage/engine.wasm" ./cmd/pdf-worker
-go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}}{{"\t"}}{{.Dir}}{{end}}{{end}}' ./cmd/pdf-worker |
+go build -trimpath -buildvcs=false -ldflags='-s -w' -o "$stage/preview.wasm" ./cmd/pdf-preview
+go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}}{{"\t"}}{{.Dir}}{{end}}{{end}}' ./cmd/pdf-worker ./cmd/pdf-preview |
   sort -u > "$stage/engine-modules"
 
 python3 scripts/pack-web.py "${packages[0]}" "$stage" "$output"

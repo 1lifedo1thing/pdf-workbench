@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="在浏览器或原生客户端中合并 PDF、调整页序并导出。文件始终留在你的设备上。">
-  <title>PDF工作台 · 在设备上合并 PDF</title>
+  <meta name="description" content="在浏览器或原生客户端中合并、拆分、提取、删除、旋转和重排 PDF 页面。文件始终留在你的设备上。">
+  <title>PDF工作台 · 在设备上整理 PDF</title>
   <link rel="alternate" hreflang="en" href="./en/">
   <link rel="icon" type="image/png" href="./brand-mark.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./brand-mark.svg">
   <script src="./theme.js"></script>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <header class="header wrap">
     <a class="brand" href="./">
-      <img class="brand-mark" src="./brand-mark.png" width="32" height="32" alt="">
+      <img class="brand-mark" src="./brand-mark.svg" width="32" height="32" alt="">
       <span>PDF工作台</span>
     </a>
     <nav aria-label="网站导航">
@@ -33,43 +34,61 @@
     </details>
   </header>
 
-  <main class="wrap">
-    <section class="hero" aria-labelledby="heading">
+  <main>
+    <section class="hero wrap" aria-labelledby="heading">
       <div class="hero-copy">
-        <h1 id="heading">合并 PDF，<br><span>文件留在本机。</span></h1>
-        <p>选取 PDF，按需要调整文件顺序，再保存为一份新文档。浏览器直接完成合并，选取的文件不会上传。</p>
+        <h1 id="heading">处理 PDF，<br><span>在你的设备上。</span></h1>
+        <p>合并 PDF，或拆分、提取、删除、旋转和重排页面。使用浏览器或原生应用，文件始终留在你的设备上。</p>
         <div class="actions">
-          <a class="button primary" href="./app/?lang=zh-Hans">开始合并</a>
-          <a class="button secondary" href="./docs/">阅读使用指南</a>
+          <a class="button primary" href="./app/?lang=zh-Hans">打开工作台</a>
+          <a class="button secondary" href="./docs/">使用文档</a>
         </div>
       </div>
-      <figure class="diagram" aria-label="示例中 B.pdf 排在 A.pdf 前面，导出的 merged.pdf 依次包含 Page B 和 Page A">
-        <div class="sample-inputs" aria-hidden="true">
-          <div class="sample-file"><span class="file-icon"></span><b>B.pdf</b></div>
-          <div class="sample-file"><span class="file-icon file-icon-a"></span><b>A.pdf</b></div>
+      <figure class="workbench-preview">
+        <div class="preview-window">
+          <div class="window-bar">
+            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>PDF工作台</span>
+            <span class="window-label">示例</span>
+          </div>
+          <div class="preview-body">
+            <div class="preview-heading">
+              <div>
+                <h2>合并 PDF</h2>
+                <p>按列表顺序导出页面</p>
+              </div>
+              <span class="file-count">2 份文件</span>
+            </div>
+            <ol class="preview-files">
+              <li><span class="file-glyph" aria-hidden="true"></span><strong>B.pdf</strong><span>Page B</span></li>
+              <li><span class="file-glyph" aria-hidden="true"></span><strong>A.pdf</strong><span>Page A</span></li>
+            </ol>
+            <div class="preview-output">
+              <span class="output-icon" aria-hidden="true"></span>
+              <div><strong>merged.pdf</strong><p>Page B, Page A</p></div>
+              <a href="./docs/#merge">试用样本</a>
+            </div>
+          </div>
         </div>
-        <div class="diagram-join" aria-hidden="true"></div>
-        <div class="sample-output" aria-hidden="true">
-          <div class="page page-back"><b>Page A</b><i></i><i></i></div>
-          <div class="page page-front"><small>PDF</small><b>Page B</b><i></i><i></i><i></i></div>
-          <span class="sample-filename">merged.pdf</span>
-        </div>
-        <figcaption>示例 · B.pdf 在前，A.pdf 在后</figcaption>
+        <figcaption>调整文件顺序，导出时保留每份 PDF 的页序。</figcaption>
       </figure>
     </section>
 
-    <section class="details" aria-label="使用方式">
+    <section class="highlights wrap" aria-label="使用方式">
       <article>
-        <h2>合并范围</h2>
-        <p>每次可选 2 至 32 个 PDF，文件合计最多 64 MiB。使用「上移」调整输出顺序。</p>
+        <h2>整理 PDF 页面</h2>
+        <p>用缩略图选择和调整页面，导出 PDF 或 ZIP。单次输入最多 64 MiB。</p>
+        <a href="./docs/#pages">页面工具指南</a>
       </article>
       <article>
-        <h2>断网继续使用</h2>
-        <p>首次打开应用时，浏览器在后台准备离线资源。看到「离线资源已就绪」后，可在断网时重开应用。</p>
+        <h2>断网也能继续处理</h2>
+        <p>首次打开后，浏览器会后台准备离线资源。就绪后可直接重新打开应用。</p>
+        <a href="./docs/#offline">离线使用说明</a>
       </article>
       <article>
-        <h2>原生客户端</h2>
-        <p>Windows、macOS、Linux、Android 和 iOS 客户端内置合并引擎，使用系统文件选择和保存功能。</p>
+        <h2>使用原生客户端</h2>
+        <p>Windows、macOS、Linux、Android 和 iOS 客户端均内置 PDF 引擎。</p>
+        <a href="https://github.com/hanxi/pdf-workbench/releases">查看客户端下载</a>
       </article>
     </section>
   </main>

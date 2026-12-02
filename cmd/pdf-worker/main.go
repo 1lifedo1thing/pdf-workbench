@@ -5,18 +5,20 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"io"
 	"syscall/js"
 
 	"pdfworkbench/internal/document"
 	"pdfworkbench/internal/document/failure"
 	"pdfworkbench/internal/document/limits"
+	"pdfworkbench/internal/document/request"
 )
 
 func main() {
-	inputs := js.Global().Get("pdfInputs")
-	js.Global().Delete("pdfInputs")
-	result, err := merge(inputs)
+	message := js.Global().Get("pdfTask")
+	js.Global().Delete("pdfTask")
+	result, err := generate(message.Get("options").String(), message.Get("inputs"))
 	if err != nil {
 		js.Global().Call("postMessage", map[string]any{"error": string(failure.Classify(err))})
 		return
@@ -28,9 +30,13 @@ func main() {
 	js.Global().Call("postMessage", map[string]any{"result": buffer}, []any{buffer})
 }
 
-func merge(buffers js.Value) ([]byte, error) {
+func generate(options string, buffers js.Value) ([]byte, error) {
+	var task request.Task
+	if err := json.Unmarshal([]byte(options), &task); err != nil {
+		return nil, failure.InvalidOptions
+	}
 	count := buffers.Length()
-	if err := limits.CheckCount(count); err != nil {
+	if err := task.Tool.CheckInputs(count); err != nil {
 		return nil, err
 	}
 
@@ -50,7 +56,8 @@ func merge(buffers js.Value) ([]byte, error) {
 	}
 
 	var out bytes.Buffer
-	if err := document.Merge(context.Background(), inputs, &out); err != nil {
+	task.Inputs = inputs
+	if err := document.Run(context.Background(), task, &out); err != nil {
 		return nil, err
 	}
 	return out.Bytes(), nil

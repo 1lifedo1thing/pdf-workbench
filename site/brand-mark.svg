@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="5 5 90 90">
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#edf5ff"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#397cf3"/>
+      <stop offset="1" stop-color="#1a4ec4"/>
+    </linearGradient>
+  </defs>
+  <path d="M36.5 12h25l22.5 22.5v44a9.5 9.5 0 0 1-9.5 9.5h-38a9.5 9.5 0 0 1-9.5-9.5v-57a9.5 9.5 0 0 1 9.5-9.5Z" fill="url(#paper)" stroke="url(#blue)" stroke-width="5.5" stroke-linejoin="round"/>
+  <path d="M61.5 12l22.5 22.5H69.5a8 8 0 0 1-8-8Z" fill="#cadeff"/>
+  <path d="M61.5 13v14a7.5 7.5 0 0 0 7.5 7.5h14" fill="none" stroke="#3977e6" stroke-width="3.8" stroke-linecap="round"/>
+  <rect x="13.5" y="41" width="64" height="29" rx="7.5" fill="url(#blue)"/>
+  <g fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23.5 63.5v-16h6a4.65 4.65 0 1 1 0 9.3h-6"/>
+    <path d="M40 47.5h4.5a8 8 0 0 1 0 16H40Z"/>
+    <path d="M60 63.5v-16h9m-9 7.5h7.5"/>
+  </g>
+</svg>

@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="PDF工作台使用指南，包含文件合并、断网使用、自托管、原生客户端和常见问题。">
+  <meta name="description" content="PDF工作台使用指南，包含文件合并、页面整理、断网使用、自托管、原生客户端和常见问题。">
   <title>使用文档 · PDF工作台</title>
   <link rel="alternate" hreflang="en" href="../en/docs/">
   <link rel="icon" type="image/png" href="../brand-mark.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="../brand-mark.svg">
   <script src="../theme.js"></script>
   <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
   <header class="header wrap">
     <a class="brand" href="../">
-      <img class="brand-mark" src="../brand-mark.png" width="32" height="32" alt="">
+      <img class="brand-mark" src="../brand-mark.svg" width="32" height="32" alt="">
       <span>PDF工作台</span>
     </a>
     <nav aria-label="网站导航">
@@ -34,9 +35,11 @@
   </header>
 
   <main class="docs-layout wrap">
-    <aside>
+    <aside class="docs-sidebar">
       <nav aria-label="文档目录">
+        <p class="toc-heading">此页内容</p>
         <a href="#merge">合并 PDF</a>
+        <a href="#pages">整理页面</a>
         <a href="#offline">离线使用</a>
         <a href="#native">原生客户端</a>
         <a href="#deploy">静态部署</a>
@@ -46,11 +49,12 @@
 
     <article class="guide">
       <h1>使用文档</h1>
+      <p class="guide-intro">了解如何合并和整理 PDF、离线使用，以及在自己的服务器上部署 PDF工作台。</p>
 
       <section id="merge">
         <h2>合并 PDF</h2>
         <ol>
-          <li>打开应用，点击「添加 PDF」，选取 2 至 32 个文件。文件合计最多 64 MiB。</li>
+          <li>打开应用，选择「PDF合并」，点击「添加 PDF」，选取 2 至 32 个文件。文件合计最多 64 MiB。</li>
           <li>使用「上移」调整文件顺序，或点击「移除」。合并时保留每份 PDF 内部的页序。</li>
           <li>点击「合并 PDF」，完成后点击「保存 PDF」，导出 <code>merged.pdf</code>。</li>
         </ol>
@@ -59,9 +63,21 @@
         </div>
       </section>
 
+      <section id="pages">
+        <h2>整理页面</h2>
+        <p>从应用首页选择工具，打开一份最大 64 MiB 的 PDF，按缩略图上的原始页码操作。</p>
+        <ul>
+          <li>拆分时，在每段的最后一页后添加分割点，或选择「逐页拆分」。各段按原页序编号并打包为 ZIP。</li>
+          <li>提取和删除支持多选。提取按原页序保存所选页面，删除时至少保留一页。</li>
+          <li>旋转时，选择页面和顺时针角度。缩略图即时显示旋转方向。</li>
+          <li>重排时，拖动把手或使用「上移」「下移」。触屏上请长按把手再拖动。</li>
+        </ul>
+        <p>调整完成后生成结果，再保存 PDF 或 ZIP。</p>
+      </section>
+
       <section id="offline">
         <h2>离线使用</h2>
-        <p>使用 HTTPS 或 localhost 打开应用。首次加载时，页面先显示操作界面，随后异步下载并缓存 PDF 引擎。合并时，浏览器才启动独立的 Worker。</p>
+        <p>使用 HTTPS 或 localhost 打开应用。首次加载时，页面先显示操作界面，随后在后台下载并缓存缩略图与导出引擎。浏览器使用独立的 Worker 生成缩略图和导出结果。</p>
         <p>看到「离线资源已就绪」后，收藏当前应用地址，断网时可直接重新打开。浏览器仅缓存应用资源，页面关闭后需要重新选择 PDF。清除站点数据后，需联网重新下载离线资源。</p>
       </section>
 

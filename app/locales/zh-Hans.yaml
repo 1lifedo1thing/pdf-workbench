@@ -15,19 +15,75 @@ savePDF: 保存 PDF
 exportComplete: 文件已导出。
 tooMany: 最多选择 {count, number} 个文件
 tooLarge: PDF 总大小超过 {size, number} MiB
-invalidPDF: 无法合并，请确认 PDF 完整且已解除密码保护
+invalidPDF: 无法打开 PDF，请确认文件完整且已解除密码保护。
 openFailed: 无法打开 {name}。
 readFailed: 无法读取 {name}。
 readInputFailed: 无法读取所选的 PDF。
 pickFailed: 无法选择文件。请重试。
-saveFailed: 无法保存合并文件。请检查目标位置后重试。
-prepareOutputFailed: 无法创建合并文件。请检查设备的可用空间。
+saveFailed: 无法保存结果。请检查目标位置后重试。
+prepareOutputFailed: 无法创建结果。请检查设备的可用空间。
 mergeFailed: 合并失败，请重试。
 engineUnavailable: PDF 引擎未加载，请刷新页面后重试。
 engineStartFailed: PDF 引擎启动失败，请重试。
 engineCrashed: PDF 引擎意外退出，请重试。
 engineLoadFailed: PDF 引擎加载失败，请检查网络后重试。
-offlineUnsupported: 可在当前页面合并。如需离线重开，请使用 HTTPS。
+offlineUnsupported: 如需离线重开，请使用 HTTPS。
 offlinePreparing: 正在后台下载离线资源…
 offlineReady: 离线资源已就绪。
 offlineFailed: 离线资源尚未就绪，联网后可重试或刷新页面。
+toolsHeading: PDF 工具
+homeIntro: 在当前设备上整理 PDF 文件和页面。
+allTools: 全部工具
+mergeDescription: 按指定顺序将多个 PDF 合并为一份文件。
+splitTitle: 拆分 PDF
+splitDescription: 在指定页间拆分 PDF，并将各段打包为 ZIP。
+extractTitle: 提取页面
+extractDescription: 按原页序将所选页面另存为一份 PDF。
+deleteTitle: 删除页面
+deleteDescription: 删除所选页面，保存其余页面。
+rotateTitle: 旋转页面
+rotateDescription: 顺时针旋转所选页面，即时预览方向。
+reorderTitle: 重排页面
+reorderDescription: 拖拽页面或使用按钮调整顺序。
+filesHeading: 选择文件
+pagesHeading: 调整页面
+orderHeading: 调整文件顺序
+resultHeading: 生成并保存
+pickPDF: 选择 PDF
+replacePDF: 更换 PDF
+oneFile: 请选择一份不超过 64 MiB 的 PDF。
+moveDown: 下移
+page: 第 {page, number} 页
+pageCount: 共 {count, number} 页
+pageSelected: 已选 {count, number} 页
+selectPage: 选择第 {page, number} 页
+deselectPage: 取消选择第 {page, number} 页
+choosePages: 选择要提取的页面。
+chooseDelete: 选择要删除的页面，至少保留一页。
+chooseRotate: 选择页面和顺时针旋转角度。
+chooseReorder: 拖动把手或使用上移、下移按钮。触屏上请长按把手再拖动。
+chooseSplits: 在每段的最后一页后添加分割点。
+splitEveryPage: 逐页拆分
+clearSplits: 清除分割点
+splitAfter: 在第 {page, number} 页后拆分
+clearSplitAfter: 移除第 {page, number} 页后的分割点
+splitParts: ZIP 内含 {count, number} 份 PDF
+rotationLabel: 顺时针 {angle, number}°
+dragPage: 拖动第 {page, number} 页
+movePageUp: 上移第 {page, number} 页
+movePageDown: 下移第 {page, number} 页
+readingPDF: 正在读取 PDF…
+previewLoading: 正在加载预览…
+previewUnavailable: 预览不可用
+retryPreview: 重试预览
+retryPage: 重试第 {page, number} 页的预览
+generatePDF: 生成 PDF
+generateZIP: 生成 ZIP
+saveZIP: 保存 ZIP
+cancelTask: 取消
+generating: 正在生成结果…
+taskCancelled: 已取消，当前选择可用于重试。
+taskComplete: 结果已生成，可以保存。
+invalidOptions: 请检查所选页面后重试。
+keepOnePage: 至少保留一页。
+processingFailed: 无法处理此 PDF，请重试。

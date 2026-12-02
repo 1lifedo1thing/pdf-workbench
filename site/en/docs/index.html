@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Learn to merge PDFs, work offline, install a native app, and host PDF Workbench.">
+  <meta name="description" content="Learn to organize PDFs, work offline, install a native app, and host PDF Workbench.">
   <title>Documentation · PDF Workbench</title>
   <link rel="alternate" hreflang="zh-Hans" href="../../docs/">
   <link rel="icon" type="image/png" href="../../brand-mark.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="../../brand-mark.svg">
   <script src="../../theme.js"></script>
   <link rel="stylesheet" href="../../styles.css">
 </head>
 <body>
   <header class="header wrap">
     <a class="brand" href="../">
-      <img class="brand-mark" src="../../brand-mark.png" width="32" height="32" alt="">
+      <img class="brand-mark" src="../../brand-mark.svg" width="32" height="32" alt="">
       <span>PDF Workbench</span>
     </a>
     <nav aria-label="Site navigation">
@@ -34,9 +35,11 @@
   </header>
 
   <main class="docs-layout wrap">
-    <aside>
+    <aside class="docs-sidebar">
       <nav aria-label="On this page">
+        <p class="toc-heading">On this page</p>
         <a href="#merge">Merge PDFs</a>
+        <a href="#pages">Organize pages</a>
         <a href="#offline">Offline use</a>
         <a href="#native">Native apps</a>
         <a href="#deploy">Static hosting</a>
@@ -46,11 +49,12 @@
 
     <article class="guide">
       <h1>Documentation</h1>
+      <p class="guide-intro">Learn to merge PDFs, work offline, and host PDF Workbench on your own server.</p>
 
       <section id="merge">
         <h2>Merge PDFs</h2>
         <ol>
-          <li>Open the app and choose Add PDFs. Select 2 to 32 files, up to 64 MiB in total.</li>
+          <li>Open the app, select Merge PDFs, and choose Add PDFs. Select 2 to 32 files, up to 64 MiB in total.</li>
           <li>Choose Move up to reorder a file, or Remove to take it out of the list. The app keeps the page order within each PDF.</li>
           <li>Choose Merge PDFs. When it finishes, choose Save PDF to export <code>merged.pdf</code>.</li>
         </ol>
@@ -59,9 +63,21 @@
         </div>
       </section>
 
+      <section id="pages">
+        <h2>Organize pages</h2>
+        <p>Choose a tool from the app home screen and open a PDF up to 64 MiB. The thumbnails show the original page numbers.</p>
+        <ul>
+          <li>To split a PDF, add a split point after the last page of each part or choose Split into single pages. The ZIP contains numbered PDFs in page order.</li>
+          <li>For extraction and deletion, select multiple pages. Extraction keeps the original order. Deletion must leave at least one page.</li>
+          <li>To rotate pages, select them and choose a clockwise angle. The thumbnails update immediately.</li>
+          <li>To reorder, drag a page by its handle or use Move up and Move down. On touch screens, hold the handle before dragging.</li>
+        </ul>
+        <p>Generate the result, then save the PDF or ZIP.</p>
+      </section>
+
       <section id="offline">
         <h2>Offline use</h2>
-        <p>Open the app over HTTPS or on localhost. On the first visit, the interface appears while the browser downloads and caches the PDF engine in the background. A dedicated worker starts when you choose to merge.</p>
+        <p>Open the app over HTTPS or on localhost. On the first visit, the interface appears while the browser downloads and caches the preview and export engines in the background. Dedicated workers generate thumbnails and exports.</p>
         <p>When you see “Ready to use offline,” bookmark the app so you can reopen it without a connection. Re-select your PDFs after you close the tab. If you clear the site’s data, open the app online again to download the offline files.</p>
       </section>
 

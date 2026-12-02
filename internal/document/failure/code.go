@@ -6,12 +6,14 @@ import "errors"
 type Code string
 
 const (
-	TooFew     Code = "tooFew"
-	TooMany    Code = "tooMany"
-	TooLarge   Code = "tooLarge"
-	InvalidPDF Code = "invalidPDF"
-	ReadInput  Code = "readInput"
-	Merge      Code = "mergeFailed"
+	TooFew         Code = "tooFew"
+	TooMany        Code = "tooMany"
+	TooLarge       Code = "tooLarge"
+	InvalidPDF     Code = "invalidPDF"
+	ReadInput      Code = "readInput"
+	InvalidOptions Code = "invalidOptions"
+	KeepOnePage    Code = "keepOnePage"
+	Processing     Code = "processingFailed"
 )
 
 func (code Code) Error() string { return string(code) }
@@ -22,5 +24,5 @@ func Classify(err error) Code {
 	if errors.As(err, &code) {
 		return code
 	}
-	return Merge
+	return Processing
 }

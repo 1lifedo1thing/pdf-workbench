@@ -15,19 +15,75 @@ savePDF: Save PDF
 exportComplete: File exported.
 tooMany: Select no more than {count, number} files.
 tooLarge: The selected PDFs exceed {size, number} MiB in total.
-invalidPDF: Could not merge the PDFs. Check that each file is intact and unlocked.
+invalidPDF: Could not open the PDF. Check that it is intact and unlocked.
 openFailed: Could not open {name}.
 readFailed: Could not read {name}.
 readInputFailed: Could not read the selected PDFs.
 pickFailed: Could not select files. Try again.
-saveFailed: Could not save the merged PDF. Check the destination and try again.
-prepareOutputFailed: Could not create the merged PDF. Check the available storage on your device.
+saveFailed: Could not save the result. Check the destination and try again.
+prepareOutputFailed: Could not create the result. Check the available storage on your device.
 mergeFailed: Could not merge the PDFs. Try again.
 engineUnavailable: The PDF engine is unavailable. Reload the page and try again.
 engineStartFailed: The PDF engine could not start. Try again.
 engineCrashed: The PDF engine stopped unexpectedly. Try again.
 engineLoadFailed: The PDF engine could not load. Check your connection and try again.
-offlineUnsupported: Merging works on this page. Use HTTPS to reopen the app offline.
+offlineUnsupported: Use HTTPS to reopen the app offline.
 offlinePreparing: Downloading offline files in the background…
 offlineReady: Ready to use offline.
 offlineFailed: Offline files are unavailable. Reconnect and try again or reload the page.
+toolsHeading: PDF tools
+homeIntro: Organize PDF files and pages on this device.
+allTools: All tools
+mergeDescription: Combine several PDFs in the order you choose.
+splitTitle: Split PDF
+splitDescription: Divide a PDF at page breaks and save the parts in a ZIP.
+extractTitle: Extract pages
+extractDescription: Save selected pages as a new PDF in their original order.
+deleteTitle: Delete pages
+deleteDescription: Remove selected pages and save the rest.
+rotateTitle: Rotate pages
+rotateDescription: Turn selected pages clockwise and preview the change.
+reorderTitle: Reorder pages
+reorderDescription: Drag pages or use buttons to change their order.
+filesHeading: Choose files
+pagesHeading: Adjust pages
+orderHeading: Adjust file order
+resultHeading: Generate and save
+pickPDF: Choose PDF
+replacePDF: Replace PDF
+oneFile: Choose one PDF up to 64 MiB.
+moveDown: Move down
+page: Page {page, number}
+pageCount: "{count, plural, one {# page} other {# pages}}"
+pageSelected: "{count, plural, one {# page selected} other {# pages selected}}"
+selectPage: Select page {page, number}
+deselectPage: Deselect page {page, number}
+choosePages: Select the pages to include.
+chooseDelete: Select the pages to delete. Keep at least one page.
+chooseRotate: Select pages and choose the clockwise rotation.
+chooseReorder: Drag the handle or use Move up and Move down. On a touch screen, hold the handle before dragging.
+chooseSplits: Add a split after each page that should end a part.
+splitEveryPage: Split into single pages
+clearSplits: Clear split points
+splitAfter: Split after page {page, number}
+clearSplitAfter: Remove split after page {page, number}
+splitParts: "{count, plural, one {# PDF in ZIP} other {# PDFs in ZIP}}"
+rotationLabel: "{angle, number}° clockwise"
+dragPage: Drag page {page, number}
+movePageUp: Move up page {page, number}
+movePageDown: Move down page {page, number}
+readingPDF: Reading PDF…
+previewLoading: Loading preview…
+previewUnavailable: Preview unavailable
+retryPreview: Retry preview
+retryPage: Retry preview for page {page, number}
+generatePDF: Generate PDF
+generateZIP: Generate ZIP
+saveZIP: Save ZIP
+cancelTask: Cancel
+generating: Generating result…
+taskCancelled: Cancelled. Your selections are ready to retry.
+taskComplete: Result ready to save.
+invalidOptions: Check the selected pages and try again.
+keepOnePage: Keep at least one page.
+processingFailed: Could not process this PDF. Try again.

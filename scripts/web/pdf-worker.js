@@ -1,4 +1,4 @@
-self.onmessage = async ({ data: inputs }) => {
+self.onmessage = async ({ data: task }) => {
   self.onmessage = null;
   try {
     importScripts("./__WASM_EXEC__");
@@ -12,7 +12,7 @@ self.onmessage = async ({ data: inputs }) => {
     const { instance } = response.headers.get("Content-Type")?.split(";")[0] === "application/wasm"
       ? await WebAssembly.instantiateStreaming(response, go.importObject)
       : await WebAssembly.instantiate(await response.arrayBuffer(), go.importObject);
-    self.pdfInputs = inputs;
+    self.pdfTask = task;
     await go.run(instance);
   } catch (error) {
     console.error(error);

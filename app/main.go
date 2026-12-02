@@ -1,10 +1,12 @@
 package main
 
 import (
-	"context"
-	"errors"
-	"fmt"
-	"slices"
+	"bytes"
+	_ "embed"
+	"image"
+	"image/png"
+
+	"golang.org/x/image/draw"
 
 	"github.com/nsgo-dev/nsgo"
 	"github.com/nsgo-dev/nsgo/core"
@@ -12,200 +14,153 @@ import (
 
 	"pdfworkbench/app/locales"
 	"pdfworkbench/internal/catalog"
-	"pdfworkbench/internal/document/limits"
+	"pdfworkbench/internal/document/request"
 )
-
-type output struct {
-	save    core.SaveOptions
-	cleanup func()
-}
-
-func (out *output) discard() {
-	if out != nil && out.cleanup != nil {
-		out.cleanup()
-	}
-}
-
-type action int
 
 const (
-	idle action = iota
-	picking
-	merging
-	saving
+	tabletWidth = 600
+	wideWidth   = 1024
+	contentMax  = 1160
+	panelClass  = "rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
+	mutedClass  = "text-slate-600 dark:text-slate-300"
+	accentClass = "text-blue-700 dark:text-blue-300"
 )
+
+type toolCopy struct {
+	title, description message
+}
+
+var toolCopyByID = map[request.Tool]toolCopy{
+	request.MergePDF:   {locales.MergeTitle, locales.MergeDescription},
+	request.SplitPDF:   {locales.SplitTitle, locales.SplitDescription},
+	request.ExtractPDF: {locales.ExtractTitle, locales.ExtractDescription},
+	request.DeletePDF:  {locales.DeleteTitle, locales.DeleteDescription},
+	request.RotatePDF:  {locales.RotateTitle, locales.RotateDescription},
+	request.ReorderPDF: {locales.ReorderTitle, locales.ReorderDescription},
+}
+
+//go:embed assets/Icon.png
+var brandPNG []byte
+
+var brandMark = func() core.ImageSource {
+	mark, err := png.Decode(bytes.NewReader(brandPNG))
+	if err != nil {
+		panic(err)
+	}
+	pixels := image.NewRGBA(image.Rect(0, 0, 60, 60))
+	draw.ApproxBiLinear.Scale(pixels, pixels.Bounds(), mark, mark.Bounds(), draw.Over, nil)
+	return core.ImageSource{Pixels: pixels}
+}()
 
 func Root(cx *core.Scope) core.Node {
 	chooseLanguage := prepareLanguage(cx)
-	lifetime := cx.Context()
-	cache := cx.CacheDir()
-	files := core.NewSignalFunc(cx, []core.File(nil), nil)
-	status := core.NewSignalFunc[message](cx, locales.ChooseFiles, nil)
-	active := core.NewSignal(cx, idle)
-	var result *output
-	var cancelJob context.CancelFunc
-
+	tool := core.NewSignal[request.Tool](cx, "")
 	offline := core.NewSignalFunc[message](cx, nil, nil)
 	prepareOffline(cx, offline.Set)
-	cx.Cleanup(func() {
-		if cancelJob != nil {
-			cancelJob()
-		}
-		result.discard()
-		release(files.GetUntracked())
-	})
 
-	updateFiles := func(next []core.File) {
-		result.discard()
-		result = nil
-		files.Set(next)
-		if len(next) < limits.MinFiles {
-			status.Set(locales.ChooseFiles)
-		} else {
-			status.Set(locales.OrderFiles)
-		}
-	}
-
-	tools := catalog.Available()
-	return core.Dynamic(func(_ *core.Scope) core.Node {
-		selected := files.Get()
-		state := active.Get()
-		nodes := []core.Node{
-			core.View{
-				Style: core.Style{Direction: core.Row, Wrap: core.Wrap, AlignItems: core.AlignCenter, Gap: 12},
-				Children: []core.Node{
-					core.Text{Content: locales.AppName(cx), Style: core.Style{FontSize: 28, FontWeight: core.FontWeightBold, FlexGrow: 1}},
-					languageButton(cx, chooseLanguage),
-				},
-			},
-		}
-		for _, tool := range tools {
-			title := tool.Name
-			if tool.ID == "merge-pdf" {
-				title = locales.MergeTitle(cx)
-			}
-			nodes = append(nodes, core.Text{Content: title, Style: core.Style{FontSize: 20}})
-		}
-		if text := offline.Get(); text != nil {
-			nodes = append(nodes, core.Text{Content: text(cx)})
-		}
-		nodes = append(nodes, core.Text{ContentFunc: func() string { return status.Get()(cx) }})
-
-		if state == idle {
-			nodes = append(nodes, ui.Button{Text: locales.AddPDF(cx), OnPress: func() {
-				active.Set(picking)
-				// Request one extra selection so we can report a count error.
-				cx.PickFiles(core.PickFilesOptions{Multiple: true, Limit: limits.MaxFiles + 1, Types: []string{"application/pdf", ".pdf"}}, func(picked []core.File, err error) {
-					if lifetime.Err() != nil {
-						release(picked)
-						return
-					}
-					active.Set(idle)
-					if err != nil {
-						status.Set(locales.PickFailed)
-						return
-					}
-					if len(picked) == 0 {
-						return
-					}
-					next := append(slices.Clone(selected), picked...)
-					if err := checkSelection(next); err != nil {
-						release(picked)
-						status.Set(failureMessage(err))
-						return
-					}
-					updateFiles(next)
-				})
-			}})
-		}
-
-		for i, file := range selected {
-			row := []core.Node{core.Text{Content: fmt.Sprintf("%d. %s", i+1, file.Name), Style: core.Style{FlexGrow: 1, FlexShrink: 1}}}
-			if state == idle {
-				if i > 0 {
-					row = append(row, ui.Button{Text: locales.MoveUp(cx), Variant: ui.ButtonSecondary, OnPress: func() {
-						next := slices.Clone(selected)
-						next[i-1], next[i] = next[i], next[i-1]
-						updateFiles(next)
-					}})
+	return core.Scroll{
+		Class: "flex-1 bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100",
+		Children: []core.Node{core.View{
+			StyleFunc: func() core.Style {
+				padding := core.Points(16)
+				if cx.Env().Window().Width >= tabletWidth {
+					padding = 28
 				}
-				row = append(row, ui.Button{Text: locales.Remove(cx), Variant: ui.ButtonSecondary, OnPress: func() {
-					release(selected[i : i+1])
-					updateFiles(slices.Delete(slices.Clone(selected), i, i+1))
-				}})
-			}
-			nodes = append(nodes, core.View{Style: core.Style{Direction: core.Row, Gap: 8}, Children: row})
-		}
-
-		if state == merging {
-			nodes = append(nodes, ui.Button{Text: locales.CancelMerge(cx), Variant: ui.ButtonSecondary, OnPress: func() {
-				cancelJob()
-				status.Set(locales.Cancelling)
-			}})
-		}
-		if len(selected) >= limits.MinFiles && state == idle {
-			nodes = append(nodes, ui.Button{Text: locales.MergePDF(cx), OnPress: func() {
-				result.discard()
-				result = nil
-				job, cancel := context.WithCancel(lifetime)
-				cancelJob = cancel
-				active.Set(merging)
-				status.Set(locales.Merging)
-				go func() {
-					next, err := merge(job, lifetime, cache, selected)
-					cx.Post(func() {
-						if job.Err() != nil {
-							err = job.Err()
-						}
-						cancel()
-						cancelJob = nil
-						active.Set(idle)
-						switch {
-						case errors.Is(err, context.Canceled):
-							next.discard()
-							status.Set(locales.MergeCancelled)
-						case err != nil:
-							status.Set(failureMessage(err))
-						default:
-							result = next
-							status.Set(locales.MergeComplete)
-						}
-					})
-				}()
-			}})
-		}
-		if result != nil && state == idle {
-			nodes = append(nodes, ui.Button{Text: locales.SavePDF(cx), OnPress: func() {
-				active.Set(saving)
-				cx.SaveFile(result.save, func(saved bool, _ string, err error) {
-					active.Set(idle)
-					switch {
-					case err != nil:
-						status.Set(locales.SaveFailed)
-					case saved:
-						status.Set(locales.ExportComplete)
+				return core.Style{Width: core.Pct(100), MaxWidth: core.Pt(contentMax), AlignSelf: core.AlignCenter,
+					Padding: core.All(padding), PaddingEnv: core.EnvAll(core.EnvSafeArea), Gap: 20}
+			},
+			Children: []core.Node{
+				core.View{Class: "border-b border-slate-200 dark:border-slate-700", Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Wrap: core.Wrap, Gap: 8, Padding: core.Edges{Bottom: 12}},
+					Children: []core.Node{
+						core.View{Style: core.Style{Direction: core.Row, FlexGrow: 1, FlexShrink: 1, AlignItems: core.AlignCenter, Gap: 8}, Children: []core.Node{
+							core.Image{Source: brandMark, ResizeMode: core.Contain, ElementsHidden: true, Style: core.Style{Width: core.Pt(30), Height: core.Pt(30)}},
+							core.Text{ContentFunc: func() string { return locales.AppName(cx) }, Style: core.Style{FontSize: 19, FontWeight: core.FontWeightBold}},
+						}},
+						core.Dynamic(func(_ *core.Scope) core.Node { return languageButton(cx, chooseLanguage) }),
+					}},
+				statusText(cx, offline),
+				core.Dynamic(func(view *core.Scope) core.Node {
+					if id := tool.Get(); id != "" {
+						return newEditor(view, id).view(func() { tool.Set("") })
 					}
-				})
-			}})
-		}
-		return core.Scroll{Children: []core.Node{
-			core.View{Style: core.Style{Padding: core.All(24), Gap: 12, PaddingEnv: core.EnvAll(core.EnvSafeArea)}, Children: nodes},
-		}}
-	})
+					return home(view, tool.Set)
+				}),
+			},
+		}},
+	}
 }
 
-func checkSelection(files []core.File) error {
-	if len(files) > limits.MaxFiles {
-		return limits.ErrTooMany
+func home(cx *core.Scope, choose func(request.Tool)) core.Node {
+	var tiles []core.Node
+	for _, item := range catalog.Available() {
+		id := request.Tool(item.ID)
+		copy := toolCopyByID[id]
+		tiles = append(tiles, core.View{
+			Class: panelClass + " hover:bg-blue-50 focus-visible:border-blue-600 dark:hover:bg-slate-800 dark:focus-visible:border-blue-300",
+			Style: core.Style{Gap: 8, Padding: core.All(18), MinHeight: core.Pt(108), Cursor: core.CursorPointer},
+			Role:  core.RoleButton, TestID: string(id),
+			LabelFunc: func() string { return copy.title(cx) },
+			HintFunc:  func() string { return copy.description(cx) },
+			OnPress:   func(core.PressEvent) { choose(id) },
+			Children: []core.Node{
+				core.Text{Class: accentClass, ContentFunc: func() string { return copy.title(cx) }, Style: core.Style{FontSize: 18, FontWeight: core.FontWeightBold}},
+				core.Text{Class: mutedClass, ContentFunc: func() string { return copy.description(cx) }},
+			},
+		})
 	}
-	var remaining int64 = limits.MaxBytes
-	for _, file := range files {
-		if file.Size > remaining {
-			return limits.ErrSize
-		}
-		remaining -= max(file.Size, 0)
+	return core.View{Style: core.Style{Gap: 18}, Children: []core.Node{
+		core.View{Class: "rounded-2xl border border-blue-200 bg-blue-50 dark:border-slate-700 dark:bg-slate-900", Style: core.Style{Padding: core.All(20), Gap: 6}, Children: []core.Node{
+			heading(cx, locales.ToolsHeading, 1),
+			core.Text{Class: mutedClass, ContentFunc: func() string { return locales.HomeIntro(cx) }},
+		}},
+		core.View{TestID: "tool-grid", StyleFunc: func() core.Style {
+			columns := core.GridTracks("minmax(0, 1fr)")
+			switch w := cx.Env().Window().Width; {
+			case w >= wideWidth:
+				columns = "repeat(3, minmax(0, 1fr))"
+			case w >= tabletWidth:
+				columns = "repeat(2, minmax(0, 1fr))"
+			}
+			return core.Style{Display: core.DisplayGrid, GridTemplateColumns: columns, Gap: 12}
+		}, Children: tiles},
+	}}
+}
+
+func heading(cx *core.Scope, label message, level int) core.Node {
+	size := core.Points(18)
+	if level == 1 {
+		size = 29
 	}
-	return nil
+	return core.Text{ContentFunc: func() string { return label(cx) },
+		Role: core.RoleHeader, AccessibilityLevel: func() int { return level },
+		Style: core.Style{FontWeight: core.FontWeightBold, FontSize: size}}
+}
+
+func button(cx *core.Scope, label message, secondary bool, press func()) ui.Button {
+	variant := ui.ButtonPrimary
+	if secondary {
+		variant = ui.ButtonSecondary
+	}
+	return ui.Button{TextFunc: func() string { return label(cx) }, OnPress: press, Variant: variant,
+		Size: ui.SizeLarge, Style: core.Style{MinHeight: core.Pt(44), MaxWidth: core.Pct(100)}}
+}
+
+func statusText(cx *core.Scope, value *core.Signal[message]) core.Text {
+	return core.Text{
+		Class: mutedClass, Role: core.RoleStatus,
+		ContentFunc: func() string {
+			if status := value.Get(); status != nil {
+				return status(cx)
+			}
+			return ""
+		},
+		StyleFunc: func() core.Style {
+			if value.Get() == nil {
+				return core.Style{Display: core.DisplayNone}
+			}
+			return core.Style{FontSize: 14}
+		},
+	}
 }
 
 func main() { nsgo.Run(Root) }

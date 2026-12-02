@@ -1,0 +1,161 @@
+package document
+
+import (
+	"archive/zip"
+	"context"
+	"fmt"
+	"io"
+	"slices"
+
+	"github.com/pdfcpu/pdfcpu/pkg/api"
+	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu"
+	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/fault"
+	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
+	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/types"
+
+	"pdfworkbench/internal/document/failure"
+	"pdfworkbench/internal/document/request"
+)
+
+// Run writes the requested result. Callers discard output on error.
+func Run(ctx context.Context, task request.Task, dst io.Writer) (err error) {
+	defer fault.Catch(&err)
+	if err := task.Tool.CheckInputs(len(task.Inputs)); err != nil {
+		return err
+	}
+	if dst == nil {
+		return fmt.Errorf("%w: missing output stream", failure.Processing)
+	}
+	if task.Tool == request.MergePDF {
+		return Merge(ctx, task.Inputs, dst)
+	}
+	if err := checkInputSizes(ctx, task.Inputs); err != nil {
+		return err
+	}
+
+	conf := model.NewDefaultConfiguration()
+	conf.Offline = true
+	switch task.Tool {
+	case request.SplitPDF:
+		conf.Cmd = model.SPLIT
+	case request.ExtractPDF:
+		conf.Cmd = model.COLLECT
+	case request.DeletePDF:
+		conf.Cmd = model.REMOVEPAGES
+	case request.RotatePDF:
+		conf.Cmd = model.ROTATE
+	case request.ReorderPDF:
+		conf.Cmd = model.COLLECT
+	}
+	src, err := api.ReadValidateAndOptimize(ctx, task.Inputs[0], conf, nil)
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	if err != nil {
+		return fmt.Errorf("%w: %w", failure.InvalidPDF, err)
+	}
+	if src.Encrypt != nil || src.PageCount == 0 {
+		return failure.InvalidPDF
+	}
+
+	switch task.Tool {
+	case request.SplitPDF:
+		return split(ctx, src, task.SplitPoints, dst)
+	case request.ReorderPDF:
+		if len(task.Order) != src.PageCount || !validPages(task.Order, src.PageCount) {
+			return failure.InvalidOptions
+		}
+		return writePages(ctx, src, task.Order, dst)
+	default:
+		return editPages(ctx, src, task, dst)
+	}
+}
+
+func editPages(ctx context.Context, src *model.Context, task request.Task, dst io.Writer) error {
+	count := src.PageCount
+	if len(task.Pages) == 0 || !validPages(task.Pages, count) {
+		return failure.InvalidOptions
+	}
+	switch task.Tool {
+	case request.ExtractPDF:
+		pages := slices.Clone(task.Pages)
+		slices.Sort(pages)
+		return writePages(ctx, src, pages, dst)
+	case request.DeletePDF:
+		if len(task.Pages) == count {
+			return failure.KeepOnePage
+		}
+		selected := pageSet(task.Pages)
+		pages := make([]int, 0, count-len(selected))
+		for page := 1; page <= count; page++ {
+			if !selected[page] {
+				pages = append(pages, page)
+			}
+		}
+		return writePages(ctx, src, pages, dst)
+	case request.RotatePDF:
+		if task.Rotation != 90 && task.Rotation != 180 && task.Rotation != 270 {
+			return failure.InvalidOptions
+		}
+		if err := pdfcpu.RotatePages(ctx, src, pageSet(task.Pages), task.Rotation); err != nil {
+			return err
+		}
+		return api.Write(ctx, src, dst, src.Conf)
+	}
+	return failure.InvalidOptions
+}
+
+func pageSet(pages []int) types.IntSet {
+	set := make(types.IntSet, len(pages))
+	for _, page := range pages {
+		set[page] = true
+	}
+	return set
+}
+
+func validPages(pages []int, count int) bool {
+	seen := make(map[int]bool, len(pages))
+	for _, page := range pages {
+		if page < 1 || page > count || seen[page] {
+			return false
+		}
+		seen[page] = true
+	}
+	return true
+}
+
+func writePages(ctx context.Context, src *model.Context, pages []int, dst io.Writer) error {
+	result, err := pdfcpu.ExtractPages(ctx, src, pages, false)
+	if err != nil {
+		return err
+	}
+	return api.Write(ctx, result, dst, src.Conf)
+}
+
+func split(ctx context.Context, src *model.Context, points []int, dst io.Writer) error {
+	if !validPages(points, src.PageCount-1) {
+		return failure.InvalidOptions
+	}
+	ends := slices.Clone(points)
+	slices.Sort(ends)
+	ends = append(ends, src.PageCount)
+	bundle := zip.NewWriter(dst)
+	start := 1
+	for i, end := range ends {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		entry, err := bundle.Create(fmt.Sprintf("part-%0*d.pdf", max(3, len(fmt.Sprint(len(ends)))), i+1))
+		if err != nil {
+			return err
+		}
+		if err := writePages(ctx, src, api.PagesForPageRange(start, end), entry); err != nil {
+			return err
+		}
+		start = end + 1
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	return bundle.Close()
+}

@@ -28,7 +28,7 @@ func main() {
 	buffer := data.Get("buffer")
 	js.Global().Call("postMessage", map[string]any{
 		"result": buffer, "name": info.Format.Name, "mime": info.Format.MIME,
-		"originalBytes": float64(info.OriginalBytes), "outputBytes": float64(info.OutputBytes), "originalUsed": info.OriginalUsed,
+		"originalBytes": float64(info.OriginalBytes), "outputBytes": float64(info.OutputBytes), "originalUsed": info.OriginalUsed, "partial": info.Partial,
 	}, []any{buffer})
 }
 
@@ -55,6 +55,9 @@ func generate(options string, buffers, pdfium, font js.Value) ([]byte, document.
 	var out bytes.Buffer
 	task.Inputs = inputs
 	task.WatermarkFont = copyBuffer(font)
+	task.Progress = func(done, total int) {
+		js.Global().Call("postMessage", map[string]any{"done": done, "total": total})
+	}
 	result, err := document.Generate(context.Background(), task, &out, func() error { out.Reset(); return nil }, copyBuffer(pdfium))
 	if err != nil {
 		return nil, document.Result{}, err

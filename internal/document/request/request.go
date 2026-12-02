@@ -11,38 +11,62 @@ import (
 type Tool string
 
 const (
-	MergePDF     Tool = "merge-pdf"
-	SplitPDF     Tool = "split-pdf"
-	ExtractPDF   Tool = "extract-pdf-pages"
-	DeletePDF    Tool = "remove-pdf-pages"
-	RotatePDF    Tool = "rotate-pdf-pages"
-	ReorderPDF   Tool = "rearrange-pdf-pages"
-	CompressPDF  Tool = "compress-pdf"
-	WatermarkPDF Tool = "add-watermark"
-	NumberPDF    Tool = "add-page-numbers"
-	CropPDF      Tool = "crop-pdf"
-	MetadataPDF  Tool = "change-pdf-doc-info"
-	ImagesToPDF  Tool = "images-to-pdf"
-	PDFToImages  Tool = "pdf-to-images"
+	MergePDF       Tool = "merge-pdf"
+	SplitPDF       Tool = "split-pdf"
+	ExtractPDF     Tool = "extract-pdf-pages"
+	DeletePDF      Tool = "remove-pdf-pages"
+	RotatePDF      Tool = "rotate-pdf-pages"
+	ReorderPDF     Tool = "rearrange-pdf-pages"
+	CompressPDF    Tool = "compress-pdf"
+	WatermarkPDF   Tool = "add-watermark"
+	NumberPDF      Tool = "add-page-numbers"
+	CropPDF        Tool = "crop-pdf"
+	MetadataPDF    Tool = "change-pdf-doc-info"
+	ImagesToPDF    Tool = "images-to-pdf"
+	PDFToImages    Tool = "pdf-to-images"
+	ProtectPDF     Tool = "lock-pdf"
+	UnlockPDF      Tool = "unlock-pdf"
+	InfoPDF        Tool = "analyze-pdf"
+	EmbeddedImages Tool = "extract-images"
+	PDFToText      Tool = "pdf-to-txt"
+	SearchPDF      Tool = "search-pdf"
+	ResizePDF      Tool = "change-pdf-page-size"
+	NUpPDF         Tool = "pages-per-sheet"
+	BookletPDF     Tool = "create-pdf-booklet"
+	HalvePDF       Tool = "halve-pdf-pages"
+	FormFields     Tool = "read-form-fields"
+	FillPDF        Tool = "fill-out-pdf"
+	AnnotatePDF    Tool = "annotate-pdf"
+	RedactPDF      Tool = "redact-pdf"
+	OCRPDF         Tool = "ocr-pdf"
 )
 
 // Task uses one-based original page numbers. A split point is the last
 // original page in a segment. Order must be a permutation of the source.
 type Task struct {
-	Tool          Tool            `json:"tool"`
-	Inputs        []io.ReadSeeker `json:"-"`
-	Pages         []int           `json:"pages,omitempty"`
-	Order         []int           `json:"order,omitempty"`
-	Rotation      int             `json:"rotation,omitempty"`
-	SplitPoints   []int           `json:"splitPoints,omitempty"`
-	Lossless      bool            `json:"lossless,omitempty"`
-	Watermark     *Watermark      `json:"watermark,omitempty"`
-	Numbers       *Numbers        `json:"numbers,omitempty"`
-	Crop          *Margins        `json:"crop,omitempty"`
-	Metadata      *Metadata       `json:"metadata,omitempty"`
-	Import        *ImageImport    `json:"import,omitempty"`
-	Export        *ImageExport    `json:"export,omitempty"`
-	WatermarkFont []byte          `json:"-"`
+	Tool   Tool            `json:"tool"`
+	Inputs []io.ReadSeeker `json:"-"`
+	// ImageInputs lets native imports open one source at a time. It replaces
+	// Inputs when supplied for ImagesToPDF.
+	ImageInputs   []func() (io.ReadSeekCloser, error) `json:"-"`
+	Pages         []int                               `json:"pages,omitempty"`
+	Order         []int                               `json:"order,omitempty"`
+	Rotation      int                                 `json:"rotation,omitempty"`
+	SplitPoints   []int                               `json:"splitPoints,omitempty"`
+	Lossless      bool                                `json:"lossless,omitempty"`
+	Watermark     *Watermark                          `json:"watermark,omitempty"`
+	Numbers       *Numbers                            `json:"numbers,omitempty"`
+	Crop          *Margins                            `json:"crop,omitempty"`
+	Metadata      *Metadata                           `json:"metadata,omitempty"`
+	Import        *ImageImport                        `json:"import,omitempty"`
+	Export        *ImageExport                        `json:"export,omitempty"`
+	Password      string                              `json:"password,omitempty"`
+	Layout        *Layout                             `json:"layout,omitempty"`
+	Fields        map[string]string                   `json:"fields,omitempty"`
+	Regions       []Region                            `json:"regions,omitempty"`
+	OCRLanguage   string                              `json:"ocrLanguage,omitempty"`
+	Progress      func(done, total int)               `json:"-"`
+	WatermarkFont []byte                              `json:"-"`
 }
 
 type Watermark struct {
@@ -71,6 +95,34 @@ type ImageImport struct {
 type ImageExport struct {
 	Kind string
 	DPI  int
+}
+
+type Layout struct {
+	Paper         string
+	Width, Height float64 // Millimeters for custom sizes.
+	PerSheet      int
+	Vertical      bool // Split top to bottom.
+}
+
+// Region is a normalized box in the displayed page, with the origin at the top left.
+type Region struct {
+	Page                int
+	X, Y, Width, Height float64
+	Kind, Text          string
+}
+
+type PDFInfo struct {
+	Version                                             string
+	PageCount                                           int
+	Encrypted                                           bool
+	Sizes, Fonts                                        []string
+	Title, Author, Subject, Keywords, Creator, Producer string
+}
+
+type FormField struct {
+	ID, Name, Kind, Value string
+	Options               []string
+	Locked                bool
 }
 
 type Format struct {
@@ -107,6 +159,32 @@ func (t Tool) Format() Format {
 		name = "images"
 	case PDFToImages:
 		return Format{"pages.zip", "application/zip"}
+	case EmbeddedImages:
+		return Format{"embedded-images.zip", "application/zip"}
+	case PDFToText:
+		return Format{"text.txt", "text/plain;charset=utf-8"}
+	case InfoPDF, SearchPDF, FormFields:
+		return Format{"result.json", "application/json"}
+	case ProtectPDF:
+		name = "protected"
+	case UnlockPDF:
+		name = "unlocked"
+	case ResizePDF:
+		name = "resized"
+	case NUpPDF:
+		name = "pages-per-sheet"
+	case BookletPDF:
+		name = "booklet"
+	case HalvePDF:
+		name = "halved"
+	case FillPDF:
+		name = "filled"
+	case AnnotatePDF:
+		name = "annotated"
+	case RedactPDF:
+		name = "redacted"
+	case OCRPDF:
+		name = "searchable"
 	}
 	return Format{name + ".pdf", "application/pdf"}
 }
@@ -116,7 +194,9 @@ func (t Tool) CheckInputs(n int) error {
 		return limits.CheckCount(n)
 	}
 	switch t {
-	case SplitPDF, ExtractPDF, DeletePDF, RotatePDF, ReorderPDF, CompressPDF, NumberPDF, CropPDF, MetadataPDF, PDFToImages:
+	case SplitPDF, ExtractPDF, DeletePDF, RotatePDF, ReorderPDF, CompressPDF, NumberPDF, CropPDF, MetadataPDF, PDFToImages,
+		ProtectPDF, UnlockPDF, InfoPDF, EmbeddedImages, PDFToText, SearchPDF, ResizePDF, NUpPDF, BookletPDF, HalvePDF,
+		FormFields, FillPDF, AnnotatePDF, RedactPDF, OCRPDF:
 		if n == 1 {
 			return nil
 		}
@@ -125,12 +205,13 @@ func (t Tool) CheckInputs(n int) error {
 			return nil
 		}
 	case ImagesToPDF:
-		if n > limits.MaxFiles {
-			return limits.ErrTooMany
-		}
 		if n >= 1 {
 			return nil
 		}
 	}
 	return failure.InvalidOptions
+}
+
+func (t Tool) Analysis() bool {
+	return t == InfoPDF || t == SearchPDF || t == FormFields
 }

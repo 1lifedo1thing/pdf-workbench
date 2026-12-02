@@ -102,3 +102,25 @@ class ImageArchive {
     return output.buffer;
   }
 }
+
+
+function extractPDFText(pdf, inputs, index) {
+  if (inputs.length !== 1) throw imageExportError("invalidOptions");
+  const count = pdf.open(inputs[0]);
+  if (count < 1) throw imageExportError("invalidPDF");
+  const pages = [];
+  let hasText = false;
+  let length = 0;
+  for (let page = 1; page <= count; page++) {
+    const text = pdf.text(page);
+    hasText ||= text.trim().length !== 0;
+    pages.push(text);
+    length += text.length;
+    if (length > 16 * 1024 * 1024) throw imageExportError("imageTooLarge");
+  }
+  if (!hasText) throw imageExportError("noText");
+  const content = index ? JSON.stringify(pages) : pages.join("\n\f\n");
+  const result = new TextEncoder().encode(content).buffer;
+  return { result, name: index ? "result.json" : "text.txt", mime: index ? "application/json" : "text/plain;charset=utf-8",
+    originalUsed: false, originalBytes: 0, outputBytes: 0 };
+}

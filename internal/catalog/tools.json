@@ -303,10 +303,10 @@
       "编辑"
     ],
     "source": "https://tools.pdf24.org/zh/annotate-pdf",
-    "status": "planned",
+    "status": "available",
     "capability": "annotate-pdf",
     "platformRequirement": "文件输入输出",
-    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+    "acceptance": "重新打开并检查便签、矩形和高亮的外观和位置。"
   },
   {
     "id": "fill-out-pdf",
@@ -315,10 +315,10 @@
       "编辑"
     ],
     "source": "https://tools.pdf24.org/zh/fill-out-pdf",
-    "status": "planned",
+    "status": "available",
     "capability": "fill-out-pdf",
     "platformRequirement": "文件输入输出",
-    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+    "acceptance": "更改表单字段后重新读取，确认已有值和填写能力仍可用。"
   },
   {
     "id": "make-pdf-fillable",
@@ -387,10 +387,10 @@
       "编辑"
     ],
     "source": "https://tools.pdf24.org/zh/change-pdf-page-size",
-    "status": "planned",
+    "status": "available",
     "capability": "change-pdf-page-size",
     "platformRequirement": "文件输入输出",
-    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+    "acceptance": "对混合尺寸与旋转页统一尺寸，核对页面几何与文字。"
   },
   {
     "id": "change-pdf-doc-info",
@@ -411,10 +411,10 @@
       "编辑"
     ],
     "source": "https://tools.pdf24.org/zh/analyze-pdf",
-    "status": "planned",
+    "status": "available",
     "capability": "analyze-pdf",
     "platformRequirement": "文件输入输出",
-    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+    "acceptance": "核对页数、尺寸、字体和加密状态，受保护文件显示可读信息。"
   },
   {
     "id": "assemble-pdf",
@@ -483,10 +483,10 @@
       "整理"
     ],
     "source": "https://tools.pdf24.org/zh/pages-per-sheet",
-    "status": "planned",
+    "status": "available",
     "capability": "pages-per-sheet",
     "platformRequirement": "文件输入输出",
-    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+    "acceptance": "在结果中核对每页纸的版式和原始页序。"
   },
   {
     "id": "print-pdf",
@@ -507,10 +507,10 @@
       "整理"
     ],
     "source": "https://tools.pdf24.org/zh/create-pdf-booklet",
-    "status": "planned",
+    "status": "available",
     "capability": "create-pdf-booklet",
     "platformRequirement": "文件输入输出",
-    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+    "acceptance": "核对印张顺序及不足四页时的空白页。"
   },
   {
     "id": "print-pdf-as-poster",
@@ -531,10 +531,10 @@
       "整理"
     ],
     "source": "https://tools.pdf24.org/zh/halve-pdf-pages",
-    "status": "planned",
+    "status": "available",
     "capability": "halve-pdf-pages",
     "platformRequirement": "文件输入输出",
-    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+    "acceptance": "在包含旋转的页面上核对拆分方向、尺寸和输出页序。"
   },
   {
     "id": "bookmark-pdf",
@@ -555,10 +555,10 @@
       "整理"
     ],
     "source": "https://tools.pdf24.org/zh/extract-images",
-    "status": "planned",
+    "status": "available",
     "capability": "extract-images",
     "platformRequirement": "文件输入输出",
-    "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
+    "acceptance": "跨页重复引用同一图片时验证 ZIP 仅保留一份原图。"
   },
   {
     "id": "copy-from-pdf",
@@ -615,10 +615,10 @@
       "优化与修复"
     ],
     "source": "https://tools.pdf24.org/zh/ocr-pdf",
-    "status": "planned",
+    "status": "available",
     "capability": "ocr-pdf",
     "platformRequirement": "文件输入输出",
-    "acceptance": "用中英文扫描页验证识别文字和位置。"
+    "acceptance": "识别离线中英文样本，检索输出文字并核对原页面外观。"
   },
   {
     "id": "repair-pdf",
@@ -677,10 +677,10 @@
       "安全与隐私"
     ],
     "source": "https://tools.pdf24.org/zh/lock-pdf",
-    "status": "planned",
+    "status": "available",
     "capability": "lock-pdf",
     "platformRequirement": "文件输入输出",
-    "acceptance": "分别以允许和受限的输入核对处理结果。"
+    "acceptance": "设置打开密码后，分别用正确和错误密码重开导出文件。"
   },
   {
     "id": "unlock-pdf",
@@ -689,10 +689,10 @@
       "安全与隐私"
     ],
     "source": "https://tools.pdf24.org/zh/unlock-pdf",
-    "status": "planned",
+    "status": "available",
     "capability": "unlock-pdf",
     "platformRequirement": "文件输入输出",
-    "acceptance": "分别以允许和受限的输入核对处理结果。"
+    "acceptance": "输入正确密码后保存，确认副本可无密码打开。"
   },
   {
     "id": "redact-pdf",
@@ -701,10 +701,10 @@
       "安全与隐私"
     ],
     "source": "https://tools.pdf24.org/zh/redact-pdf",
-    "status": "planned",
+    "status": "available",
     "capability": "redact-pdf",
     "platformRequirement": "文件输入输出",
-    "acceptance": "涂黑唯一字符串并检查全文提取、检索和渲染结果。"
+    "acceptance": "用搜索、页面资源检查和像素检查验证只有重建图像，无原始对象。"
   },
   {
     "id": "remove-pdf-metadata",
@@ -761,10 +761,10 @@
       "查看与检查"
     ],
     "source": "https://tools.pdf24.org/zh/search-pdf",
-    "status": "planned",
+    "status": "available",
     "capability": "search-pdf",
     "platformRequirement": "文件输入输出",
-    "acceptance": "用有已知标记的两页文档核对检查结果。"
+    "acceptance": "查找已有文字层，点击匹配项跳转到对应页。"
   },
   {
     "id": "validate-pdfa",
@@ -1337,10 +1337,10 @@
       "从PDF转换"
     ],
     "source": "https://tools.pdf24.org/zh/pdf-to-txt",
-    "status": "planned",
-    "capability": "export-from-pdf",
+    "status": "available",
+    "capability": "pdf-to-txt",
     "platformRequirement": "文件输入输出",
-    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+    "acceptance": "导出 UTF-8 文本并核对分页、文字顺序。"
   },
   {
     "id": "pdf-to-rtf",

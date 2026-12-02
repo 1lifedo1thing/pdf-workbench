@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"maps"
@@ -13,6 +14,7 @@ import (
 	"github.com/nsgo-dev/nsgo/ui"
 
 	"pdfworkbench/app/locales"
+	"pdfworkbench/internal/document/failure"
 	"pdfworkbench/internal/document/limits"
 	"pdfworkbench/internal/document/request"
 )
@@ -20,6 +22,7 @@ import (
 type output struct {
 	originalBytes, outputBytes int64
 	originalUsed               bool
+	partial                    bool
 	save                       core.SaveOptions
 	cleanup                    func()
 }
@@ -45,21 +48,25 @@ type editor struct {
 	cache    string
 	tool     request.Tool
 
-	files         *core.Signal[[]core.File]
-	active        *core.Signal[action]
-	status        *core.Signal[message]
-	fileStatus    *core.Signal[message]
-	pageStatus    *core.Signal[message]
-	result        *core.Signal[*output]
-	preview       *core.Signal[*previewSession]
-	mergeIndex    *core.Signal[int]
-	current       *core.Signal[int]
-	order         *core.Signal[[]int]
-	selected      *core.Signal[map[int]bool]
-	rotation      *core.Signal[int]
-	cancelJob     context.CancelFunc
-	options       *core.Signal[toolOptions]
-	watermarkFile *core.Signal[core.File]
+	files          *core.Signal[[]core.File]
+	active         *core.Signal[action]
+	status         *core.Signal[message]
+	fileStatus     *core.Signal[message]
+	pageStatus     *core.Signal[message]
+	result         *core.Signal[*output]
+	preview        *core.Signal[*previewSession]
+	mergeIndex     *core.Signal[int]
+	current        *core.Signal[int]
+	order          *core.Signal[[]int]
+	selected       *core.Signal[map[int]bool]
+	rotation       *core.Signal[int]
+	cancelJob      context.CancelFunc
+	options        *core.Signal[toolOptions]
+	watermarkFile  *core.Signal[core.File]
+	analysis       *core.Signal[analysisData]
+	analysisCancel context.CancelFunc
+	fields         *core.Signal[map[string]string]
+	regions        *core.Signal[[]request.Region]
 }
 
 func newEditor(cx *core.Scope, tool request.Tool) *editor {
@@ -79,8 +86,14 @@ func newEditor(cx *core.Scope, tool request.Tool) *editor {
 		rotation:      core.NewSignal(cx, 90),
 		options:       core.NewSignal(cx, defaultToolOptions()),
 		watermarkFile: core.NewSignalFunc[core.File](cx, core.File{}, nil),
+		analysis:      core.NewSignalFunc[analysisData](cx, analysisData{}, nil),
+		fields:        core.NewSignalFunc[map[string]string](cx, nil, nil),
+		regions:       core.NewSignalFunc[[]request.Region](cx, nil, nil),
 	}
 	cx.Cleanup(func() {
+		if e.analysisCancel != nil {
+			e.analysisCancel()
+		}
 		if e.cancelJob != nil {
 			e.cancelJob()
 		}
@@ -92,6 +105,65 @@ func newEditor(cx *core.Scope, tool request.Tool) *editor {
 		release([]core.File{e.watermarkFile.GetUntracked()})
 	})
 	return e
+}
+
+type analysisData struct {
+	loading bool
+	err     message
+	info    *request.PDFInfo
+	pages   []string
+	fields  []request.FormField
+}
+
+func (e *editor) loadAnalysis(file core.File) {
+	var tool request.Tool
+	switch e.tool {
+	case request.InfoPDF, request.MetadataPDF:
+		tool = request.InfoPDF
+	case request.SearchPDF:
+		tool = request.SearchPDF
+	case request.FillPDF:
+		tool = request.FormFields
+	default:
+		return
+	}
+	if e.analysisCancel != nil {
+		e.analysisCancel()
+	}
+	ctx, cancel := context.WithCancel(e.lifetime)
+	e.analysisCancel = cancel
+	e.analysis.Set(analysisData{loading: true})
+	go func() {
+		out, err := generate(ctx, ctx, e.cache, []core.File{file}, request.Task{Tool: tool})
+		var result analysisData
+		if err == nil && out != nil {
+			switch tool {
+			case request.InfoPDF:
+				err = json.Unmarshal(out.save.Data, &result.info)
+			case request.SearchPDF:
+				err = json.Unmarshal(out.save.Data, &result.pages)
+			case request.FormFields:
+				err = json.Unmarshal(out.save.Data, &result.fields)
+			}
+		}
+		if err == nil && out == nil {
+			err = failure.Processing
+		}
+		if err != nil {
+			result.err = failureMessage(err)
+		}
+		out.discard()
+		if ctx.Err() == nil {
+			e.cx.Post(func() {
+				if ctx.Err() == nil {
+					e.analysis.Set(result)
+				}
+				cancel()
+			})
+		} else {
+			cancel()
+		}
+	}()
 }
 
 func (e *editor) clearResult() {
@@ -106,8 +178,11 @@ func (e *editor) pick() {
 	}
 	multiple := e.tool == request.MergePDF || e.tool == request.ImagesToPDF
 	limit := 1
-	if multiple {
+	switch e.tool {
+	case request.MergePDF:
 		limit = limits.MaxFiles + 1
+	case request.ImagesToPDF:
+		limit = 0
 	}
 	e.fileStatus.Set(nil)
 	e.active.Set(picking)
@@ -134,20 +209,31 @@ func (e *editor) pick() {
 		if multiple {
 			next = append(slices.Clone(previous), picked...)
 		}
-		if len(next) > limits.MaxFiles {
+		if e.tool == request.MergePDF && len(next) > limits.MaxFiles {
 			release(picked)
 			e.fileStatus.Set(failureMessage(limits.ErrTooMany))
 			return
 		}
 		e.clearResult()
 		e.files.Set(next)
+		if e.tool == request.ImagesToPDF && len(picked) == core.MaxPicked {
+			e.fileStatus.Set(locales.ImagePickerBatch)
+		}
 		if !multiple {
 			e.current.Set(1)
 			e.order.Set(nil)
 			e.pageStatus.Set(nil)
 			e.selected.Set(map[int]bool{})
 			e.rotation.Set(90)
-			e.loadPreview(next[0])
+			e.regions.Set(nil)
+			e.fields.Set(nil)
+			if e.tool == request.ProtectPDF || e.tool == request.UnlockPDF {
+				e.updateOptions(func(o *toolOptions) { o.password, o.confirmPassword = "", "" })
+			}
+			if !e.standaloneUtility() {
+				e.loadPreview(next[0])
+			}
+			e.loadAnalysis(next[0])
 			release(previous)
 		}
 	})
@@ -213,6 +299,12 @@ func (e *editor) canGenerate() bool {
 	if e.tool == request.ImagesToPDF {
 		return len(e.files.Get()) > 0
 	}
+	if e.standaloneUtility() {
+		return e.tool != request.InfoPDF && len(e.files.Get()) == 1 && e.toolOptionsReady()
+	}
+	if e.tool == request.SearchPDF {
+		return false
+	}
 	if len(e.order.Get()) == 0 {
 		return false
 	}
@@ -244,6 +336,9 @@ func (e *editor) startJob() {
 	}
 	files := e.files.GetUntracked()
 	e.applyToolOptions(&task)
+	if task.Password != "" {
+		e.updateOptions(func(o *toolOptions) { o.password, o.confirmPassword = "", "" })
+	}
 	if task.Watermark != nil && task.Watermark.Image {
 		files = append(slices.Clone(files), e.watermarkFile.GetUntracked())
 	}
@@ -255,8 +350,16 @@ func (e *editor) startJob() {
 		busy, cancelled, complete = locales.Merging, locales.MergeCancelled, locales.MergeComplete
 	}
 	e.status.Set(busy)
+	task.Progress = func(done, total int) {
+		e.cx.Post(func() {
+			if job.Err() == nil && e.active.GetUntracked() == generating {
+				e.status.Set(func(cx *core.Scope) string { return locales.ProcessedPages(cx, fmt.Sprint(done), fmt.Sprint(total)) })
+			}
+		})
+	}
 	go func() {
 		next, err := generate(job, e.lifetime, e.cache, files, task)
+		task.Password = ""
 		e.cx.Post(func() {
 			if job.Err() != nil {
 				err = job.Err()
@@ -275,6 +378,8 @@ func (e *editor) startJob() {
 				e.result.Set(next)
 				if e.tool == request.CompressPDF {
 					complete = next.compressionStatus()
+				} else if next.partial {
+					complete = locales.PartialImages
 				}
 				e.status.Set(complete)
 			}
@@ -434,6 +539,10 @@ func (e *editor) resultControls(compact bool) core.Node {
 		generateText, saveText = locales.GenerateZIP, locales.SaveZIP
 	case request.PDFToImages:
 		generateText = locales.GenerateImages
+	case request.EmbeddedImages:
+		generateText, saveText = locales.GenerateZIP, locales.SaveZIP
+	case request.PDFToText:
+		generateText, saveText = locales.ExtractText, locales.SaveText
 	}
 	defaultSave := saveText
 	saveText = func(cx *core.Scope) string {

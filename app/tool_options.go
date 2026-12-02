@@ -19,39 +19,58 @@ type metadataEdit struct {
 }
 
 type toolOptions struct {
-	lossless  bool
-	watermark request.Watermark
-	numbers   request.Numbers
-	crop      request.Margins
-	metadata  [4]metadataEdit
-	importImg request.ImageImport
-	exportImg request.ImageExport
+	lossless                              bool
+	watermark                             request.Watermark
+	numbers                               request.Numbers
+	crop                                  request.Margins
+	metadata                              [4]metadataEdit
+	importImg                             request.ImageImport
+	exportImg                             request.ImageExport
+	password, confirmPassword             string
+	layout                                request.Layout
+	regionKind, note, search, ocrLanguage string
 }
 
 func defaultToolOptions() toolOptions {
 	return toolOptions{
-		watermark: request.Watermark{Position: "c", Rotation: 45, Opacity: 30, Size: 60},
-		numbers:   request.Numbers{Position: "bc", Start: 1},
-		importImg: request.ImageImport{Paper: "A4", Margin: 10},
-		exportImg: request.ImageExport{Kind: "png", DPI: 150},
+		watermark:  request.Watermark{Position: "c", Rotation: 45, Opacity: 30, Size: 60},
+		numbers:    request.Numbers{Position: "bc", Start: 1},
+		importImg:  request.ImageImport{Paper: "A4", Margin: 10},
+		exportImg:  request.ImageExport{Kind: "png", DPI: 150},
+		layout:     request.Layout{Paper: "A4", Width: 210, Height: 297, PerSheet: 2},
+		regionKind: "note", ocrLanguage: "chi_sim+eng",
 	}
 }
 
 func (e *editor) hasToolSettings() bool {
 	switch e.tool {
-	case request.CompressPDF, request.WatermarkPDF, request.NumberPDF, request.CropPDF, request.MetadataPDF, request.ImagesToPDF, request.PDFToImages:
+	case request.CompressPDF, request.WatermarkPDF, request.NumberPDF, request.CropPDF, request.MetadataPDF, request.ImagesToPDF, request.PDFToImages,
+		request.ProtectPDF, request.UnlockPDF, request.EmbeddedImages, request.PDFToText, request.SearchPDF, request.ResizePDF,
+		request.NUpPDF, request.BookletPDF, request.HalvePDF, request.FillPDF, request.AnnotatePDF, request.RedactPDF, request.OCRPDF:
 		return true
 	}
 	return false
 }
 
 func (e *editor) supportsPageTargets() bool {
-	return e.tool == request.CropPDF || e.tool == request.NumberPDF || e.tool == request.WatermarkPDF
+	switch e.tool {
+	case request.CropPDF, request.NumberPDF, request.WatermarkPDF, request.ResizePDF, request.HalvePDF, request.EmbeddedImages, request.OCRPDF:
+		return true
+	}
+	return false
 }
 
 func (e *editor) toolOptionsReady() bool {
 	o := e.options.Get()
 	switch e.tool {
+	case request.ProtectPDF:
+		return o.password != "" && o.password == o.confirmPassword
+	case request.UnlockPDF:
+		return true
+	case request.FillPDF:
+		return len(e.fields.Get()) > 0
+	case request.AnnotatePDF, request.RedactPDF:
+		return len(e.regions.Get()) > 0
 	case request.WatermarkPDF:
 		if o.watermark.Image {
 			return e.watermarkFile.Get().Name != ""
@@ -75,6 +94,16 @@ func (e *editor) toolOptionsReady() bool {
 func (e *editor) applyToolOptions(task *request.Task) {
 	o := e.options.GetUntracked()
 	switch e.tool {
+	case request.ProtectPDF, request.UnlockPDF:
+		task.Password = o.password
+	case request.ResizePDF, request.NUpPDF, request.BookletPDF, request.HalvePDF:
+		task.Layout = &o.layout
+	case request.FillPDF:
+		task.Fields = e.fields.GetUntracked()
+	case request.AnnotatePDF, request.RedactPDF:
+		task.Regions = e.regions.GetUntracked()
+	case request.OCRPDF:
+		task.OCRLanguage = o.ocrLanguage
 	case request.CompressPDF:
 		task.Lossless = o.lossless
 	case request.WatermarkPDF:
@@ -201,6 +230,7 @@ func (e *editor) toolSettings() core.Node {
 				func(o toolOptions) float64 { return o.crop.Left }, func(o *toolOptions, v float64) { o.crop.Left = v }),
 			core.Text{Class: mutedClass, ContentFunc: func() string { return locales.CropNote(e.cx) }})
 	case request.MetadataPDF:
+		fields = append(fields, e.informationPanel(), heading(e.cx, locales.MetadataTitle, 2))
 		fields = append(fields, e.metadataSettings()...)
 	case request.ImagesToPDF:
 		fields = append(fields,
@@ -217,6 +247,8 @@ func (e *editor) toolSettings() core.Node {
 			toolSelect(e, "image-dpi", locales.ImageDPI,
 				func(o toolOptions) int { return o.exportImg.DPI }, func(o *toolOptions, v int) { o.exportImg.DPI = v },
 				option(72, fixedLabel("72 DPI")), option(150, fixedLabel("150 DPI")), option(300, fixedLabel("300 DPI"))))
+	default:
+		fields = append(fields, e.utilitySettings()...)
 	}
 	if e.supportsPageTargets() {
 		fields = append(fields, core.Text{Class: mutedClass, Role: core.RoleStatus, ContentFunc: func() string {

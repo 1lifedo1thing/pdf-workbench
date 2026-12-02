@@ -3,6 +3,7 @@
 package main
 
 import (
+	"fmt"
 	"image"
 	"image/png"
 	"os"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/nsgotest"
+	"github.com/pdfcpu/pdfcpu/pkg/api"
 )
 
 func TestNewToolWorkspaces(t *testing.T) {
@@ -45,15 +47,28 @@ func TestNewToolWorkspaces(t *testing.T) {
 			app.Press("id:meta-title-1")
 			app.Type("id:meta-title-value", "New title")
 		}},
-		{"images-to-pdf", ".pdf", nil},
+		{"images-to-pdf", ".pdf", func(app *nsgotest.App) { app.Press("id:file-queue-header >> id:pick-pdf") }},
 		{"pdf-to-images", ".png", nil},
 	}
 	for _, c := range cases {
 		t.Run(c.id, func(t *testing.T) {
 			app := nsgotest.Start(t, Root, nsgotest.Size(1280, 820), nsgotest.Storage(map[string]string{languageKey: english}))
-			app.PickFiles = func(nsgotest.FilePick) []core.File {
+			var imageBatch int
+			app.PickFiles = func(pick nsgotest.FilePick) []core.File {
 				if c.id == "images-to-pdf" {
-					return []core.File{{Name: "sample.png", Path: inputImage}}
+					if pick.Limit != core.MaxPicked {
+						t.Errorf("image picker limit = %d, want %d", pick.Limit, core.MaxPicked)
+					}
+					imageBatch++
+					count := core.MaxPicked
+					if imageBatch == 2 {
+						count = 5
+					}
+					files := make([]core.File, count)
+					for i := range files {
+						files[i] = core.File{Name: fmt.Sprintf("batch-%d-image-%d.png", imageBatch, i+1), Path: inputImage}
+					}
+					return files
 				}
 				return []core.File{{Name: "A.pdf", Path: "../testdata/A.pdf"}}
 			}
@@ -75,6 +90,41 @@ func TestNewToolWorkspaces(t *testing.T) {
 			if data, err := os.ReadFile(file); err != nil || len(data) == 0 {
 				t.Fatalf("save result: %d bytes, %v", len(data), err)
 			}
+			if c.id == "images-to-pdf" {
+				pages, err := api.PageCountFile(t.Context(), file)
+				if err != nil || pages != core.MaxPicked+5 {
+					t.Fatalf("exported %d pages, want %d: %v", pages, core.MaxPicked+5, err)
+				}
+			}
 		})
 	}
+}
+
+func TestSearchAndRedactionWorkspaces(t *testing.T) {
+	t.Run("search", func(t *testing.T) {
+		app := nsgotest.Start(t, Root, nsgotest.Size(1280, 820), nsgotest.Storage(map[string]string{languageKey: english}))
+		app.PickFiles = func(nsgotest.FilePick) []core.File {
+			return []core.File{{Name: "A.pdf", Path: "../testdata/A.pdf"}}
+		}
+		app.Press("id:search-pdf")
+		app.Press("id:pick-pdf")
+		app.WaitFor("id:search-query", 15*time.Second)
+		app.Type("id:search-query", "page a")
+		app.Press("role:button Find matches")
+		app.WaitFor("text:Page A", 5*time.Second)
+	})
+
+	t.Run("redact", func(t *testing.T) {
+		app := nsgotest.Start(t, Root, nsgotest.Size(1280, 820), nsgotest.Storage(map[string]string{languageKey: english}))
+		app.PickFiles = func(nsgotest.FilePick) []core.File {
+			return []core.File{{Name: "A.pdf", Path: "../testdata/A.pdf"}}
+		}
+		app.Press("id:redact-pdf")
+		app.Press("id:pick-pdf")
+		app.WaitFor("id:region-preview", 15*time.Second)
+		app.Drag("id:region-preview", core.Point{X: 30, Y: 20}, core.Point{X: 70, Y: 55}, core.Point{X: 100, Y: 90})
+		app.WaitFor("role:button Undo last mark", 5*time.Second)
+		app.Press("id:generate-result")
+		app.WaitFor("id:save-result", 15*time.Second)
+	})
 }

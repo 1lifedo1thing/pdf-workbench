@@ -91,7 +91,7 @@ func (e *editor) documentPreview(cx *core.Scope, p *previewSession) core.Node {
 		core.View{TestID: "preview-canvas", Class: "bg-slate-200 dark:bg-slate-950",
 			Style:    fill.Merge(core.Style{AlignItems: core.AlignCenter, JustifyContent: core.JustifyCenter, Overflow: core.Hidden}),
 			OnLayout: func(bounds core.Bounds) { size.Set(bounds.Size) },
-			Children: []core.Node{core.Dynamic(func(_ *core.Scope) core.Node {
+			Children: []core.Node{core.Dynamic(func(view *core.Scope) core.Node {
 				detail := frame.Get()
 				if detail.failed {
 					return core.View{Style: core.Style{Gap: 8, AlignItems: core.AlignCenter}, Children: []core.Node{
@@ -128,6 +128,12 @@ func (e *editor) documentPreview(cx *core.Scope, p *previewSession) core.Node {
 				}
 				if e.tool == request.CropPDF && detail.pointSize.Width > 0 && detail.pointSize.Height > 0 {
 					return e.cropFrame(picture, detail.pointSize)
+				}
+				switch e.tool {
+				case request.HalvePDF:
+					return e.halvePreview(picture)
+				case request.AnnotatePDF, request.RedactPDF:
+					return e.regionPreview(view, picture)
 				}
 				return picture
 			})}},

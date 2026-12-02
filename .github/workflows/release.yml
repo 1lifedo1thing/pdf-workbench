@@ -153,7 +153,8 @@ jobs:
           [[ ${#assets[@]} -eq 3 ]]
           cp "$GITHUB_WORKSPACE/LICENSE" LICENSE
           cp "$GITHUB_WORKSPACE/internal/document/fonts/OFL-NotoSansSC.txt" OFL-NotoSansSC.txt
-          sha256sum "${assets[@]}" LICENSE OFL-NotoSansSC.txt THIRD_PARTY_NOTICES.txt > SHA256SUMS.txt
+          cp "$GITHUB_WORKSPACE/internal/ocr/assets/LICENSE-OCR.txt" LICENSE-OCR.txt
+          sha256sum "${assets[@]}" LICENSE OFL-NotoSansSC.txt LICENSE-OCR.txt THIRD_PARTY_NOTICES.txt > SHA256SUMS.txt
 
           if [[ $CHANNEL == dev ]]; then
             main_sha=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)
@@ -167,7 +168,7 @@ jobs:
             if ! gh release view dev --json tagName >/dev/null 2>&1; then
               gh release create dev --verify-tag --draft --prerelease --latest=false --title "Development build" --notes "$notes"
             fi
-            gh release upload dev "${assets[@]}" LICENSE OFL-NotoSansSC.txt THIRD_PARTY_NOTICES.txt SHA256SUMS.txt --clobber
+            gh release upload dev "${assets[@]}" LICENSE OFL-NotoSansSC.txt LICENSE-OCR.txt THIRD_PARTY_NOTICES.txt SHA256SUMS.txt --clobber
             obsolete=pdf-workbench-dev-server-linux-x64.tar.gz
             if [[ $(gh release view dev --json assets --jq ".assets[] | select(.name == \"$obsolete\") | .name") == "$obsolete" ]]; then
               gh release delete-asset dev "$obsolete" --yes
@@ -182,6 +183,6 @@ jobs:
             else
               gh release create "$CHANNEL" --verify-tag --draft --title "PDF Workbench $CHANNEL" --generate-notes
             fi
-            gh release upload "$CHANNEL" "${assets[@]}" LICENSE OFL-NotoSansSC.txt THIRD_PARTY_NOTICES.txt SHA256SUMS.txt --clobber
+            gh release upload "$CHANNEL" "${assets[@]}" LICENSE OFL-NotoSansSC.txt LICENSE-OCR.txt THIRD_PARTY_NOTICES.txt SHA256SUMS.txt --clobber
             gh release edit "$CHANNEL" --draft=false --latest
           fi

@@ -1,0 +1,338 @@
+package main
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+	"unicode"
+	"unicode/utf8"
+
+	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/ui"
+
+	"pdfworkbench/app/locales"
+	"pdfworkbench/internal/document/request"
+)
+
+func (e *editor) standaloneUtility() bool {
+	return e.tool == request.ProtectPDF || e.tool == request.UnlockPDF || e.tool == request.InfoPDF
+}
+
+func (e *editor) utilityWorkspace(compact bool) core.Node {
+	content := []core.Node{e.toolSettings()}
+	if e.tool == request.InfoPDF {
+		content = []core.Node{e.informationPanel()}
+	} else if !compact {
+		content = append(content, e.resultControls(false))
+	}
+	widgets := []core.Node{
+		e.documentFile(compact),
+		core.Scroll{Style: fill.Merge(core.Style{Padding: core.All(16)}), Children: []core.Node{
+			core.View{Style: core.Style{Gap: 14, MaxWidth: core.Pt(520)}, Children: content},
+		}},
+	}
+	if compact && e.tool != request.InfoPDF {
+		widgets = append(widgets, e.resultControls(true))
+	}
+	return core.View{Style: fill, Children: widgets}
+}
+
+func (e *editor) utilitySettings() []core.Node {
+	switch e.tool {
+	case request.ProtectPDF, request.UnlockPDF:
+		fields := []core.Node{e.passwordField("pdf-password", locales.PdfPassword, false)}
+		if e.tool == request.ProtectPDF {
+			fields = append(fields, e.passwordField("confirm-password", locales.ConfirmPassword, true))
+		}
+		return fields
+	case request.ResizePDF:
+		paper := toolSelect(e, "resize-paper", locales.PaperSize,
+			func(o toolOptions) string { return o.layout.Paper }, func(o *toolOptions, v string) { o.layout.Paper = v },
+			option("A4", fixedLabel("A4")), option("Letter", fixedLabel("Letter")), option("custom", locales.CustomSize))
+		custom := core.Show{When: func() bool { return e.options.Get().layout.Paper == "custom" }, Then: func(*core.Scope) core.Node {
+			return core.View{Style: core.Style{Gap: 8}, Children: []core.Node{
+				toolNumber(e, "resize-width", locales.PageWidth, 10, 1500, 0.1,
+					func(o toolOptions) float64 { return o.layout.Width }, func(o *toolOptions, v float64) { o.layout.Width = v }),
+				toolNumber(e, "resize-height", locales.PageHeight, 10, 1500, 0.1,
+					func(o toolOptions) float64 { return o.layout.Height }, func(o *toolOptions, v float64) { o.layout.Height = v }),
+			}}
+		}}
+		return []core.Node{paper, custom}
+	case request.NUpPDF:
+		return []core.Node{toolSelect(e, "pages-per-sheet-count", locales.NUpTitle,
+			func(o toolOptions) int { return o.layout.PerSheet }, func(o *toolOptions, v int) { o.layout.PerSheet = v },
+			option(2, fixedLabel("2")), option(4, fixedLabel("4")))}
+	case request.BookletPDF:
+		return []core.Node{e.utilityHint(locales.BookletGuide)}
+	case request.HalvePDF:
+		return []core.Node{toolSelect(e, "halve-direction", locales.SplitDirection,
+			func(o toolOptions) bool { return o.layout.Vertical }, func(o *toolOptions, v bool) { o.layout.Vertical = v },
+			option(false, locales.LeftRight), option(true, locales.TopBottom))}
+	case request.FillPDF:
+		return []core.Node{e.formPanel()}
+	case request.SearchPDF:
+		return []core.Node{e.searchPanel(nil)}
+	case request.AnnotatePDF, request.RedactPDF:
+		return e.regionSettings()
+	case request.OCRPDF:
+		return []core.Node{toolSelect(e, "ocr-language", locales.RecognitionLanguage,
+			func(o toolOptions) string { return o.ocrLanguage }, func(o *toolOptions, v string) { o.ocrLanguage = v },
+			option("chi_sim+eng", locales.MixedLanguages), option("chi_sim", locales.SimplifiedChinese), option("eng", locales.EnglishLanguage)),
+			e.utilityHint(locales.OcrDefaultPages)}
+	}
+	return nil
+}
+
+func (e *editor) passwordField(id string, label message, confirm bool) core.Node {
+	return e.labeled(label, ui.Input{
+		TestID: id, LabelFunc: func() string { return label(e.cx) }, Masked: true, MaxLength: 127,
+		Style: core.Style{Width: core.Pct(100)}, Disabled: func() bool { return e.active.Get() != idle },
+		Value: func() string {
+			o := e.options.Get()
+			if confirm {
+				return o.confirmPassword
+			}
+			return o.password
+		},
+		OnChange: func(value string) {
+			e.updateOptions(func(o *toolOptions) {
+				if confirm {
+					o.confirmPassword = value
+				} else {
+					o.password = value
+				}
+			})
+		},
+	})
+}
+
+func (e *editor) utilityHint(text message) core.Text {
+	return core.Text{Class: mutedClass, ContentFunc: func() string { return text(e.cx) }}
+}
+
+func (e *editor) analysisPanel(content func(*core.Scope, analysisData) core.Node) core.Node {
+	return core.Dynamic(func(view *core.Scope) core.Node {
+		value := e.analysis.Get()
+		if value.loading {
+			return e.utilityHint(locales.ReadingPDF)
+		}
+		if value.err != nil {
+			return e.utilityHint(value.err)
+		}
+		return content(view, value)
+	})
+}
+
+func (e *editor) informationPanel() core.Node {
+	return e.analysisPanel(func(_ *core.Scope, data analysisData) core.Node {
+		info := data.info
+		if info == nil {
+			return nil
+		}
+		security := locales.NotEncryptedPDF(e.cx)
+		if info.Encrypted {
+			security = locales.EncryptedPDF(e.cx)
+		}
+		values := []struct {
+			label message
+			value string
+		}{
+			{locales.PdfVersion, info.Version}, {locales.DocumentSecurity, security},
+			{locales.PagePaneHeading, fmt.Sprint(info.PageCount)}, {locales.PaperSize, strings.Join(info.Sizes, "\n")},
+			{locales.DocumentFonts, strings.Join(info.Fonts, ", ")},
+			{locales.MetaTitle, info.Title}, {locales.MetaAuthor, info.Author}, {locales.MetaSubject, info.Subject},
+			{locales.MetaKeywords, info.Keywords}, {locales.DocumentCreator, info.Creator}, {locales.DocumentProducer, info.Producer},
+		}
+		var rows []core.Node
+		for _, row := range values {
+			if row.value == "" || (row.label(e.cx) == locales.PagePaneHeading(e.cx) && info.PageCount == 0) {
+				continue
+			}
+			rows = append(rows, e.labeled(row.label, core.Text{Content: row.value, Class: mutedClass}))
+		}
+		return core.View{Style: core.Style{Gap: 8}, Children: rows}
+	})
+}
+
+func (e *editor) formPanel() core.Node {
+	return e.analysisPanel(func(_ *core.Scope, data analysisData) core.Node {
+		rows := make([]core.Node, 0, len(data.fields))
+		for _, field := range data.fields {
+			value := func() string {
+				if edit, ok := e.fields.Get()[field.ID]; ok {
+					return edit
+				}
+				return field.Value
+			}
+			set := func(next string) {
+				if e.active.GetUntracked() != idle {
+					return
+				}
+				values := maps.Clone(e.fields.GetUntracked())
+				if values == nil {
+					values = make(map[string]string)
+				}
+				if next == field.Value {
+					delete(values, field.ID)
+				} else {
+					values[field.ID] = next
+				}
+				e.clearResult()
+				e.fields.Set(values)
+			}
+			label := fixedLabel(field.Name)
+			disabled := func() bool { return e.active.Get() != idle || field.Locked }
+			var control core.Node
+			switch field.Kind {
+			case "text":
+				control = ui.Input{Label: field.Name, Value: value, OnChange: set, Disabled: disabled, Style: core.Style{Width: core.Pct(100)}}
+			case "checkbox":
+				control = ui.Checkbox{Label: field.Name, Checked: func() bool { return value() == "true" },
+					OnChange: func(v bool) { set(fmt.Sprint(v)) }, Disabled: disabled}
+			case "choice":
+				options := make([]ui.Option[string], 0, len(field.Options))
+				for _, item := range field.Options {
+					options = append(options, ui.Option[string]{Label: item, Value: item})
+				}
+				control = ui.Select[string]{Label: field.Name, Value: value, OnChange: set, Options: options, Disabled: disabled, Style: core.Style{Width: core.Pct(100)}}
+			default:
+				control = e.utilityHint(locales.UnsupportedFormField)
+			}
+			rows = append(rows, e.labeled(label, control))
+		}
+		return core.View{Style: core.Style{Gap: 8}, Children: rows}
+	})
+}
+
+type searchHit struct {
+	page    int
+	snippet string
+}
+
+func searchPages(pages []string, query string, maxHits int) []searchHit {
+	query = strings.Map(unicode.ToLower, strings.TrimSpace(query))
+	if query == "" {
+		return nil
+	}
+	var matches []searchHit
+	for i, page := range pages {
+		if page == "" {
+			continue
+		}
+		folded := strings.Map(unicode.ToLower, page)
+		start, chars := 0, 0
+		var runes []rune
+		for len(matches) < maxHits {
+			offset := strings.Index(folded[start:], query)
+			if offset < 0 {
+				break
+			}
+			chars += utf8.RuneCountInString(folded[start : start+offset])
+			if runes == nil {
+				runes = []rune(page)
+			}
+			length := utf8.RuneCountInString(query)
+			left, right := max(0, chars-28), min(len(runes), chars+length+40)
+			context := strings.Join(strings.Fields(string(runes[left:right])), " ")
+			matches = append(matches, searchHit{page: i + 1, snippet: context})
+			start += offset + len(query)
+			chars += length
+		}
+		if len(matches) >= maxHits {
+			break
+		}
+	}
+	return matches
+}
+
+func (e *editor) searchPanel(openPreview func()) core.Node {
+	const maxHits = 200
+	return e.analysisPanel(func(view *core.Scope, data analysisData) core.Node {
+		if len(data.pages) == 0 {
+			return nil
+		}
+		hits := core.NewSignalFunc[[]searchHit](view, nil, nil)
+		searched := core.NewSignal(view, false)
+		run := func() {
+			query := e.options.GetUntracked().search
+			hits.Set(searchPages(data.pages, query, maxHits))
+			searched.Set(true)
+		}
+		field := ui.Input{TestID: "search-query", PlaceholderFunc: func() string { return locales.SearchPDFTitle(e.cx) },
+			Value: func() string { return e.options.Get().search }, MaxLength: 256,
+			OnChange: func(value string) { e.updateOptions(func(o *toolOptions) { o.search = value }) },
+			OnSubmit: func(string) { run() }}
+		return core.View{Style: core.Style{Gap: 8}, Children: []core.Node{
+			field, e.editButton(locales.RunSearch, run),
+			core.Dynamic(func(_ *core.Scope) core.Node {
+				matches := hits.Get()
+				if !searched.Get() {
+					return nil
+				}
+				if len(matches) == 0 {
+					return e.utilityHint(locales.NoSearchHits)
+				}
+				rows := make([]core.Node, 0, len(matches)+1)
+				if len(matches) == maxHits {
+					rows = append(rows, e.utilityHint(locales.SearchLimit))
+				}
+				for _, match := range matches {
+					rows = append(rows, ui.FormRow{
+						TitleFunc:  func() string { return locales.Page(e.cx, match.page) },
+						DetailFunc: func() string { return match.snippet },
+						OnPress: func() {
+							e.current.Set(match.page)
+							if openPreview != nil {
+								openPreview()
+							}
+						},
+					})
+				}
+				return core.View{Style: core.Style{Gap: 4}, Children: rows}
+			}),
+		}}
+	})
+}
+
+func (e *editor) regionSettings() []core.Node {
+	var controls []core.Node
+	if e.tool == request.AnnotatePDF {
+		controls = append(controls, toolSelect(e, "annotation-kind", locales.AnnotationKind,
+			func(o toolOptions) string { return o.regionKind }, func(o *toolOptions, v string) { o.regionKind = v },
+			option("note", locales.AnnotationNote), option("rectangle", locales.AnnotationRectangle), option("highlight", locales.AnnotationHighlight)),
+			core.Show{When: func() bool { return e.options.Get().regionKind == "note" }, Then: func(*core.Scope) core.Node {
+				return e.optionText("annotation-note", locales.AnnotationNote, 1000,
+					func(o toolOptions) string { return o.note }, func(o *toolOptions, v string) { o.note = v })
+			}})
+	} else {
+		controls = append(controls, e.utilityHint(locales.RedactionWarning))
+	}
+	controls = append(controls, e.utilityHint(locales.DrawRegion), core.Dynamic(func(_ *core.Scope) core.Node {
+		regions := e.regions.Get()
+		if len(regions) == 0 {
+			return nil
+		}
+		rows := []core.Node{e.editButton(locales.UndoRegion, func() { e.removeRegion(len(regions) - 1) })}
+		for i, region := range regions {
+			page := func(cx *core.Scope) string { return locales.Page(cx, region.Page) }
+			rows = append(rows, core.View{Style: actionRow, Children: []core.Node{
+				e.editButton(page, func() { e.current.Set(region.Page) }),
+				e.editButton(locales.Remove, func() { e.removeRegion(i) }),
+			}})
+		}
+		return core.View{Style: core.Style{Gap: 4}, Children: rows}
+	}))
+	return controls
+}
+
+func (e *editor) removeRegion(index int) {
+	if e.active.GetUntracked() != idle {
+		return
+	}
+	regions := e.regions.GetUntracked()
+	if index >= 0 && index < len(regions) {
+		e.clearResult()
+		e.regions.Set(slices.Delete(slices.Clone(regions), index, index+1))
+	}
+}

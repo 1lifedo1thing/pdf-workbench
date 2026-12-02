@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"io"
 	"os"
@@ -27,17 +28,35 @@ func release(files []core.File) {
 func prepareOffline(_ *core.Scope, _ func(message)) {}
 
 func generate(ctx, lifetime context.Context, cache string, files []core.File, task request.Task) (*output, error) {
-	inputs := make([]io.ReadSeeker, 0, len(files))
 	for _, file := range files {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		src, err := os.Open(file.Path)
+		open := func() (io.ReadSeekCloser, error) {
+			src, err := os.Open(file.Path)
+			if err != nil {
+				return nil, fileError(locales.OpenFailed, file.Name, err)
+			}
+			return src, nil
+		}
+		if task.Tool == request.ImagesToPDF {
+			task.ImageInputs = append(task.ImageInputs, open)
+			continue
+		}
+		src, err := open()
 		if err != nil {
-			return nil, fileError(locales.OpenFailed, file.Name, err)
+			return nil, err
 		}
 		defer src.Close()
-		inputs = append(inputs, src)
+		task.Inputs = append(task.Inputs, src)
+	}
+	if task.Tool.Analysis() {
+		var dst bytes.Buffer
+		_, err := document.Generate(ctx, task, &dst, nil, nil)
+		if err != nil {
+			return nil, err
+		}
+		return &output{save: core.SaveOptions{Data: dst.Bytes()}}, nil
 	}
 
 	if cache != "" {
@@ -51,7 +70,6 @@ func generate(ctx, lifetime context.Context, cache string, files []core.File, ta
 		return nil, localizedError{locales.PrepareOutputFailed, err}
 	}
 	path := dst.Name()
-	task.Inputs = inputs
 	result, runErr := document.Generate(ctx, task, dst, func() error {
 		if err := dst.Truncate(0); err != nil {
 			return err
@@ -72,7 +90,7 @@ func generate(ctx, lifetime context.Context, cache string, files []core.File, ta
 	remove := func() { os.Remove(path) }
 	stop := context.AfterFunc(lifetime, remove)
 	out := &output{
-		originalBytes: result.OriginalBytes, outputBytes: result.OutputBytes, originalUsed: result.OriginalUsed,
+		originalBytes: result.OriginalBytes, outputBytes: result.OutputBytes, originalUsed: result.OriginalUsed, partial: result.Partial,
 		save: core.SaveOptions{Name: downloadName(result.Format.Name, result.OriginalUsed, files), MIME: result.Format.MIME, Path: path},
 		cleanup: func() {
 			stop()

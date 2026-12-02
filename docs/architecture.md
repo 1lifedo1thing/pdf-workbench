@@ -34,4 +34,8 @@ Web、桌面和移动端共用根目录 Go 模块。nsgo 提供共享界面、�
 
 功能目录取自 PDF24 中文工具页，按链接去重，保留同一入口所属的多个类别。`available` 表示已有可用入口，`planned` 表示规划中。[PDF24 工具目录](https://tools.pdf24.org/zh/all-tools)
 
-新增工具时，在 document 层实现可测试的流式操作，再将共享用户流程接入应用与 Worker。OCR、Office 排版、签名验证、电子发票和 PDF/A 需要专用正确性样本。虚拟打印机需要逐平台接入打印系统。
+文本和文档信息通过任务 Worker 返回结构化结果，索引只在当前编辑器的生命周期内保留。浏览器通过 PDFium Worker 快速提取文字，并为 OCR 和涂黑逐页提供像素。涂黑仅将处理过的像素写入新文档。
+
+OCR 使用 `internal/ocr/assets/` 的单线程 Tesseract 模块及中英文模型。Web Worker 直接运行同一模块，原生通过 wazero 运行。模型随三个发布包提供。工程内的构建入口和依赖版本见该目录的 README。
+
+新增工具时，在 document 层实现可测试的流式操作，再将共享用户流程接入应用与 Worker。Office 排版、签名验证、电子发票和 PDF/A 需要专用正确性样本。虚拟打印机需要逐平台接入打印系统。

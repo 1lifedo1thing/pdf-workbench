@@ -83,6 +83,8 @@ func open(ctx context.Context, src io.ReadSeeker, size int64, module []byte, ini
 	return d, nil
 }
 
+func (d *Document) PageCount() int { return d.Pages }
+
 func (d *Document) Close() {
 	if d.pdf != nil {
 		d.pdf.Close()

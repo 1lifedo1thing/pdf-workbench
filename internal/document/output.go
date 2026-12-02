@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
+
 	"pdfworkbench/internal/document/failure"
 	"pdfworkbench/internal/document/request"
 )
@@ -13,6 +15,7 @@ type Result struct {
 	Format                     request.Format
 	OriginalBytes, OutputBytes int64
 	OriginalUsed               bool
+	Partial                    bool
 }
 
 type countedOutput struct {
@@ -31,7 +34,26 @@ func (w *countedOutput) Write(p []byte) (int, error) {
 // produce a smaller file. The caller owns the destination and its cleanup.
 func Generate(ctx context.Context, task request.Task, dst io.Writer, reset func() error, module []byte) (Result, error) {
 	result := Result{Format: task.Tool.Format()}
-	if task.Tool == request.PDFToImages {
+	switch task.Tool {
+	case request.EmbeddedImages:
+		if err := task.Tool.CheckInputs(len(task.Inputs)); err != nil {
+			return result, err
+		}
+		if err := rewindInputs(ctx, task.Inputs); err != nil {
+			return result, err
+		}
+		conf := model.NewDefaultConfiguration()
+		conf.Offline = true
+		partial, err := extractEmbedded(ctx, task, dst, conf)
+		result.Partial = partial
+		return result, err
+	case request.PDFToText, request.SearchPDF:
+		return result, exportText(ctx, task, dst, module)
+	case request.OCRPDF:
+		return result, recognizePDF(ctx, task, dst, module)
+	case request.RedactPDF:
+		return result, redactPDF(ctx, task, dst, module)
+	case request.PDFToImages:
 		format, err := ExportImages(ctx, task, dst, module)
 		result.Format = format
 		return result, err

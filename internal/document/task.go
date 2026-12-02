@@ -20,7 +20,14 @@ import (
 // Run writes the requested result. Callers discard output on error.
 func Run(ctx context.Context, task request.Task, dst io.Writer) (err error) {
 	defer fault.Catch(&err)
-	if err := task.Tool.CheckInputs(len(task.Inputs)); err != nil {
+	count := len(task.Inputs)
+	if len(task.ImageInputs) > 0 {
+		if task.Tool != request.ImagesToPDF || count != 0 {
+			return failure.InvalidOptions
+		}
+		count = len(task.ImageInputs)
+	}
+	if err := task.Tool.CheckInputs(count); err != nil {
 		return err
 	}
 	if dst == nil {
@@ -43,6 +50,21 @@ func Run(ctx context.Context, task request.Task, dst io.Writer) (err error) {
 		return err
 	}
 	switch task.Tool {
+	case request.ProtectPDF, request.UnlockPDF:
+		return passwordPDF(ctx, task, dst)
+	case request.InfoPDF:
+		return inspectPDF(ctx, task.Inputs[0], conf, dst)
+	case request.NUpPDF, request.BookletPDF:
+		return sheetPDF(ctx, task, dst, conf)
+	case request.EmbeddedImages:
+		_, err := extractEmbedded(ctx, task, dst, conf)
+		return err
+	case request.PDFToText, request.SearchPDF:
+		return exportText(ctx, task, dst, nil)
+	case request.OCRPDF:
+		return recognizePDF(ctx, task, dst, nil)
+	case request.RedactPDF:
+		return redactPDF(ctx, task, dst, nil)
 	case request.SplitPDF:
 		conf.Cmd = model.SPLIT
 	case request.ExtractPDF:
@@ -61,6 +83,8 @@ func Run(ctx context.Context, task request.Task, dst io.Writer) (err error) {
 		conf.Cmd = model.ADDWATERMARKS
 	case request.CropPDF:
 		conf.Cmd = model.CROP
+	case request.AnnotatePDF:
+		conf.Cmd = model.ADDANNOTATIONS
 	case request.MetadataPDF:
 		conf.PreserveInfoDict = true
 	}
@@ -76,6 +100,14 @@ func Run(ctx context.Context, task request.Task, dst io.Writer) (err error) {
 	}
 
 	switch task.Tool {
+	case request.ResizePDF, request.HalvePDF:
+		return layoutPDF(ctx, task, src, dst)
+	case request.FormFields:
+		return readFields(ctx, src, dst)
+	case request.FillPDF:
+		return fillFields(ctx, src, task, dst)
+	case request.AnnotatePDF:
+		return addAnnotations(ctx, src, task, dst)
 	case request.SplitPDF:
 		return split(ctx, src, task.SplitPoints, dst)
 	case request.ReorderPDF:

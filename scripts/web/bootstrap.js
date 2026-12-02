@@ -2,7 +2,10 @@
   const base = new URL("./", document.currentScript.src);
   const resource = (name) => new URL(name, base);
   const pdfium = resource("__PDFIUM_WASM__");
-  const engines = [resource("__ENGINE_WASM__"), resource("__PREVIEW_WASM__"), pdfium, resource("__WATERMARK_FONT__")];
+  const engines = [
+    resource("__ENGINE_WASM__"), resource("__PREVIEW_WASM__"), pdfium, resource("__WATERMARK_FONT__"),
+    resource("__OCR_WASM__"), resource("__OCR_ENG__"), resource("__OCR_CHI__"),
+  ];
   const workerURL = resource("__PDF_WORKER__");
   const previewURL = resource("__PREVIEW_WORKER__");
   let compiledPDFium;
@@ -110,6 +113,7 @@
         worker = new Worker(workerURL);
         worker.onmessage = ({ data }) => {
           if (typeof data?.error === "string" || data?.result instanceof ArrayBuffer) finish(data);
+          else if (Number.isInteger(data?.done) && Number.isInteger(data?.total)) report(data);
           else fail();
         };
         worker.onerror = fail;

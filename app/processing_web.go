@@ -62,7 +62,14 @@ func generate(ctx, _ context.Context, _ string, files []core.File, task request.
 
 	done := make(chan js.Value, 1)
 	callback := js.FuncOf(func(_ js.Value, args []js.Value) any {
-		done <- args[0]
+		msg := args[0]
+		if total := msg.Get("total"); total.Type() == js.TypeNumber {
+			if task.Progress != nil {
+				task.Progress(msg.Get("done").Int(), total.Int())
+			}
+			return nil
+		}
+		done <- msg
 		return nil
 	})
 	options, err := json.Marshal(task)
@@ -82,7 +89,7 @@ func generate(ctx, _ context.Context, _ string, files []core.File, task request.
 		}
 		original := message.Get("originalUsed").Bool()
 		return &output{
-			originalUsed: original, originalBytes: int64(message.Get("originalBytes").Float()), outputBytes: int64(message.Get("outputBytes").Float()),
+			originalUsed: original, partial: message.Get("partial").Truthy(), originalBytes: int64(message.Get("originalBytes").Float()), outputBytes: int64(message.Get("outputBytes").Float()),
 			save: core.SaveOptions{Name: downloadName(message.Get("name").String(), original, files), MIME: message.Get("mime").String(), Data: bufferBytes(message.Get("result"))},
 		}, nil
 	}

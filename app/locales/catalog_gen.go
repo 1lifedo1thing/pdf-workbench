@@ -67,6 +67,7 @@ var Parameters = map[string][]string{
 	"PreviewMergeFile":    {"name"},
 	"CompressionSizes":    {"before", "after", "percent"},
 	"CompressionOriginal": {"size"},
+	"ProcessedPages":      {"done", "total"},
 }
 
 // Translation is a language's messages another package supplies:
@@ -98,6 +99,7 @@ type Translation struct {
 	PreviewMergeFile    func(name string) string
 	CompressionSizes    func(before string, after string, percent string) string
 	CompressionOriginal func(size string) string
+	ProcessedPages      func(done string, total string) string
 }
 
 var supplied = map[string]Translation{}
@@ -230,6 +232,7 @@ const (
 	textImagesExportDescription
 	textAddImages
 	textChooseImages
+	textImagePickerBatch
 	textImageOrder
 	textInvalidImage
 	textImageTooLarge
@@ -275,6 +278,80 @@ const (
 	textImageDPI
 	textGenerateImages
 	textSaveImage
+	textProtectTitle
+	textProtectDescription
+	textUnlockTitle
+	textUnlockDescription
+	textInfoTitle
+	textInfoDescription
+	textEmbeddedImagesTitle
+	textEmbeddedImagesDescription
+	textPdfToTextTitle
+	textPdfToTextDescription
+	textSearchPDFTitle
+	textSearchPDFDescription
+	textResizePDFTitle
+	textResizePDFDescription
+	textNUpTitle
+	textNUpDescription
+	textBookletTitle
+	textBookletDescription
+	textHalveTitle
+	textHalveDescription
+	textFillPDFTitle
+	textFillPDFDescription
+	textAnnotateTitle
+	textAnnotateDescription
+	textRedactTitle
+	textRedactDescription
+	textOcrTitle
+	textOcrDescription
+	textPdfPassword
+	textConfirmPassword
+	textWrongPassword
+	textOwnerPassword
+	textAlreadyEncrypted
+	textNotEncrypted
+	textNoImages
+	textUnsupportedImages
+	textPartialImages
+	textNoText
+	textNoForm
+	textUnsupportedForm
+	textUnsupportedFormField
+	textPdfVersion
+	textDocumentSecurity
+	textEncryptedPDF
+	textNotEncryptedPDF
+	textDocumentFonts
+	textDocumentCreator
+	textDocumentProducer
+	textCustomSize
+	textPageWidth
+	textPageHeight
+	textBookletGuide
+	textSplitDirection
+	textLeftRight
+	textTopBottom
+	textExtractText
+	textSaveText
+	textRunSearch
+	textNoSearchHits
+	textSearchLimit
+	textAnnotationKind
+	textAnnotationNote
+	textAnnotationRectangle
+	textAnnotationHighlight
+	textDrawRegion
+	textUndoRegion
+	textRedactionWarning
+	textRecognitionLanguage
+	textMixedLanguages
+	textSimplifiedChinese
+	textEnglishLanguage
+	textOcrDefaultPages
+	textOcrUnavailable
+	textOcrNoResult
 	numTexts
 )
 
@@ -407,6 +484,7 @@ var keyOfText = [numTexts]string{
 	"imagesExportDescription",
 	"addImages",
 	"chooseImages",
+	"imagePickerBatch",
 	"imageOrder",
 	"invalidImage",
 	"imageTooLarge",
@@ -452,6 +530,80 @@ var keyOfText = [numTexts]string{
 	"imageDPI",
 	"generateImages",
 	"saveImage",
+	"protectTitle",
+	"protectDescription",
+	"unlockTitle",
+	"unlockDescription",
+	"infoTitle",
+	"infoDescription",
+	"embeddedImagesTitle",
+	"embeddedImagesDescription",
+	"pdfToTextTitle",
+	"pdfToTextDescription",
+	"searchPDFTitle",
+	"searchPDFDescription",
+	"resizePDFTitle",
+	"resizePDFDescription",
+	"nUpTitle",
+	"nUpDescription",
+	"bookletTitle",
+	"bookletDescription",
+	"halveTitle",
+	"halveDescription",
+	"fillPDFTitle",
+	"fillPDFDescription",
+	"annotateTitle",
+	"annotateDescription",
+	"redactTitle",
+	"redactDescription",
+	"ocrTitle",
+	"ocrDescription",
+	"pdfPassword",
+	"confirmPassword",
+	"wrongPassword",
+	"ownerPassword",
+	"alreadyEncrypted",
+	"notEncrypted",
+	"noImages",
+	"unsupportedImages",
+	"partialImages",
+	"noText",
+	"noForm",
+	"unsupportedForm",
+	"unsupportedFormField",
+	"pdfVersion",
+	"documentSecurity",
+	"encryptedPDF",
+	"notEncryptedPDF",
+	"documentFonts",
+	"documentCreator",
+	"documentProducer",
+	"customSize",
+	"pageWidth",
+	"pageHeight",
+	"bookletGuide",
+	"splitDirection",
+	"leftRight",
+	"topBottom",
+	"extractText",
+	"saveText",
+	"runSearch",
+	"noSearchHits",
+	"searchLimit",
+	"annotationKind",
+	"annotationNote",
+	"annotationRectangle",
+	"annotationHighlight",
+	"drawRegion",
+	"undoRegion",
+	"redactionWarning",
+	"recognitionLanguage",
+	"mixedLanguages",
+	"simplifiedChinese",
+	"englishLanguage",
+	"ocrDefaultPages",
+	"ocrUnavailable",
+	"ocrNoResult",
 }
 
 // textsZhHans are the messages without arguments in zh-Hans.
@@ -581,7 +733,8 @@ var textsZhHans = i18n.NewTexts(""+
 	"PDF 转图片"+
 	"以指定分辨率将页面导出为 PNG 或 JPEG。"+
 	"添加图片"+
-	"最多选择 32 张 PNG 或 JPEG 图片。"+
+	"选择 PNG 或 JPEG 图片，可分批添加。"+
+	"本批已达到文件选择器上限，点击「添加图片」可继续。"+
 	"图片将按这个顺序写入 PDF。"+
 	"图片已损坏或格式不受支持。请选择 PNG 或 JPEG 图片。"+
 	"图片超过尺寸限制。请选择较小的图片，或降低导出分辨率。"+
@@ -626,7 +779,81 @@ var textsZhHans = i18n.NewTexts(""+
 	"图片格式"+
 	"分辨率"+
 	"生成图片"+
-	"保存图片",
+	"保存图片"+
+	"密码保护 PDF"+
+	"给副本设置打开密码。"+
+	"解锁 PDF"+
+	"使用已知密码保存无密码副本。"+
+	"PDF 信息"+
+	"查看页面尺寸、字体和文档属性。"+
+	"提取内嵌图片"+
+	"将页面内嵌的图片导出为 ZIP。"+
+	"PDF 转文本"+
+	"将文档的已有文字层保存为 UTF-8 文本。"+
+	"搜索 PDF"+
+	"在当前 PDF 中查找文字并跳转到匹配页面。"+
+	"统一页面尺寸"+
+	"将页面等比缩放到 A4、Letter 或自定义尺寸。"+
+	"多页合一"+
+	"每张纸排入两页或四页 PDF。"+
+	"制作小册子"+
+	"按双面打印和对折装订的顺序排列页面。"+
+	"页面对半拆分"+
+	"沿水平或垂直中线将页面拆为两页。"+
+	"填写 PDF 表单"+
+	"填写 PDF 中已有的表单字段。"+
+	"添加 PDF 批注"+
+	"在预览中添加便签、矩形或高亮。"+
+	"永久涂黑 PDF"+
+	"涂黑所选区域，并重新生成纯图像 PDF。"+
+	"扫描件 OCR"+
+	"识别中英文并加入可搜索文字层。"+
+	"PDF 密码"+
+	"确认密码"+
+	"密码不正确，请重新输入。"+
+	"请输入文档的所有者密码。"+
+	"这份 PDF 已加密。"+
+	"这份 PDF 没有密码保护。"+
+	"所选页面没有内嵌图片。"+
+	"内嵌图片使用了暂不支持的格式。"+
+	"ZIP 已生成，部分内嵌图片无法导出。"+
+	"未找到文字层。扫描页可使用 OCR。"+
+	"这份 PDF 没有可填写的表单。"+
+	"这份表单使用了当前无法编辑的格式或字段。"+
+	"此类字段在本应用中只读。"+
+	"PDF 版本"+
+	"加密状态"+
+	"已加密"+
+	"未加密"+
+	"字体"+
+	"创建工具"+
+	"生成器"+
+	"自定义尺寸"+
+	"宽度（毫米）"+
+	"高度（毫米）"+
+	"双面打印，沿短边翻转，打印后对折。"+
+	"拆分方向"+
+	"左右拆"+
+	"上下拆"+
+	"提取文字"+
+	"保存文本"+
+	"查找"+
+	"未找到匹配文字。"+
+	"显示前 200 条匹配。"+
+	"批注类型"+
+	"便签"+
+	"矩形"+
+	"高亮"+
+	"在页面预览上拖动，框选区域。"+
+	"撤销最后标记"+
+	"新 PDF 只包含页面图像。可搜索文字、矢量内容、表单、链接和附件都会移除。"+
+	"识别语言"+
+	"中英混排"+
+	"简体中文"+
+	"英文"+
+	"默认识别没有文字层的页面。可以勾选指定页面。"+
+	"无法加载随应用提供的 OCR 资源。"+
+	"目标页面没有识别出文字。",
 	[]uint16{
 		12,
 		9,
@@ -753,7 +980,8 @@ var textsZhHans = i18n.NewTexts(""+
 		13,
 		52,
 		12,
-		42,
+		47,
+		75,
 		37,
 		71,
 		81,
@@ -799,6 +1027,80 @@ var textsZhHans = i18n.NewTexts(""+
 		9,
 		12,
 		12,
+		16,
+		30,
+		10,
+		42,
+		10,
+		45,
+		18,
+		40,
+		13,
+		52,
+		10,
+		56,
+		18,
+		58,
+		12,
+		37,
+		15,
+		54,
+		18,
+		48,
+		17,
+		38,
+		17,
+		45,
+		16,
+		52,
+		13,
+		45,
+		10,
+		12,
+		36,
+		36,
+		23,
+		32,
+		33,
+		45,
+		49,
+		46,
+		38,
+		60,
+		36,
+		10,
+		12,
+		9,
+		9,
+		6,
+		12,
+		9,
+		15,
+		18,
+		18,
+		51,
+		12,
+		9,
+		9,
+		12,
+		12,
+		6,
+		24,
+		26,
+		12,
+		6,
+		6,
+		6,
+		42,
+		18,
+		104,
+		12,
+		12,
+		12,
+		6,
+		66,
+		44,
+		36,
 	})
 
 // textsEn are the messages without arguments in en.
@@ -928,7 +1230,8 @@ var textsEn = i18n.NewTexts(""+
 	"PDF to Images"+
 	"Export pages as PNG or JPEG at the chosen resolution."+
 	"Add images"+
-	"Select up to 32 PNG or JPEG images."+
+	"Select PNG or JPEG images. You can add more in batches."+
+	"This batch is full. Use Add images to add more."+
 	"Images appear in this order in the PDF."+
 	"The image is damaged or uses an unsupported format. Choose a PNG or JPEG image."+
 	"The image exceeds the size limit. Choose a smaller image or lower the export DPI."+
@@ -973,7 +1276,81 @@ var textsEn = i18n.NewTexts(""+
 	"Image format"+
 	"Resolution"+
 	"Generate images"+
-	"Save image",
+	"Save image"+
+	"Protect PDF"+
+	"Require a password to open a copy of a PDF."+
+	"Unlock PDF"+
+	"Use a known password to save an unencrypted copy."+
+	"PDF Information"+
+	"Inspect page sizes, fonts, and document properties."+
+	"Extract Embedded Images"+
+	"Save the images embedded in PDF pages as a ZIP."+
+	"PDF to Text"+
+	"Save the document's text layer as a UTF-8 text file."+
+	"Search PDF"+
+	"Find text in a PDF and jump to matching pages."+
+	"Change Page Size"+
+	"Fit PDF pages onto A4, Letter, or a custom size."+
+	"Pages per Sheet"+
+	"Arrange two or four PDF pages per sheet."+
+	"Create Booklet"+
+	"Arrange pages for two-sided printing and folding."+
+	"Halve PDF Pages"+
+	"Split each page at its vertical or horizontal midpoint."+
+	"Fill PDF Forms"+
+	"Edit the values of existing PDF form fields."+
+	"Annotate PDF"+
+	"Add notes, rectangles, or highlights in the preview."+
+	"Permanently Redact PDF"+
+	"Cover selected areas and rebuild an image-only PDF."+
+	"OCR Scanned PDF"+
+	"Recognize Chinese and English and add a searchable text layer."+
+	"PDF password"+
+	"Confirm password"+
+	"The password is incorrect. Enter it again."+
+	"Enter the document's owner password."+
+	"This PDF is already encrypted."+
+	"This PDF has no password protection."+
+	"No embedded images were found on these pages."+
+	"The embedded images use unsupported formats."+
+	"The ZIP is ready. Some embedded images could not be exported."+
+	"No text layer was found. Use OCR for scanned pages."+
+	"This PDF has no fillable form."+
+	"This form uses a format or fields the app cannot edit."+
+	"This field type is read-only in this app."+
+	"PDF version"+
+	"Encryption"+
+	"Encrypted"+
+	"Unencrypted"+
+	"Fonts"+
+	"Creator"+
+	"Producer"+
+	"Custom size"+
+	"Width (mm)"+
+	"Height (mm)"+
+	"Print two-sided, flip on the short edge, and fold the sheets in half."+
+	"Split direction"+
+	"Left and right"+
+	"Top and bottom"+
+	"Extract text"+
+	"Save text file"+
+	"Find matches"+
+	"No matches found."+
+	"Showing the first 200 matches."+
+	"Annotation type"+
+	"Note"+
+	"Rectangle"+
+	"Highlight"+
+	"Drag on the page preview to mark an area."+
+	"Undo last mark"+
+	"The new PDF contains page images only. Searchable text, vectors, forms, links, and attachments are removed."+
+	"Recognition language"+
+	"Chinese and English"+
+	"Simplified Chinese"+
+	"English"+
+	"By default, OCR runs on pages without text. Select pages to choose where OCR runs."+
+	"The bundled OCR resources could not be loaded."+
+	"No text was recognized on the target pages.",
 	[]uint16{
 		13,
 		10,
@@ -1100,7 +1477,8 @@ var textsEn = i18n.NewTexts(""+
 		13,
 		53,
 		10,
-		35,
+		55,
+		47,
 		39,
 		79,
 		81,
@@ -1146,6 +1524,80 @@ var textsEn = i18n.NewTexts(""+
 		10,
 		15,
 		10,
+		11,
+		43,
+		10,
+		49,
+		15,
+		51,
+		23,
+		47,
+		11,
+		52,
+		10,
+		46,
+		16,
+		48,
+		15,
+		40,
+		14,
+		49,
+		15,
+		55,
+		14,
+		44,
+		12,
+		52,
+		22,
+		51,
+		15,
+		62,
+		12,
+		16,
+		42,
+		36,
+		30,
+		36,
+		45,
+		44,
+		61,
+		51,
+		30,
+		54,
+		41,
+		11,
+		10,
+		9,
+		11,
+		5,
+		7,
+		8,
+		11,
+		10,
+		11,
+		69,
+		15,
+		14,
+		14,
+		12,
+		14,
+		12,
+		17,
+		30,
+		15,
+		4,
+		9,
+		9,
+		41,
+		14,
+		107,
+		20,
+		19,
+		18,
+		7,
+		82,
+		46,
+		43,
 	})
 
 // texts returns the messages without arguments in lang, nil for a
@@ -1270,6 +1722,9 @@ func Supply(lang string, t Translation) {
 	}
 	if t.CompressionOriginal != nil {
 		s.CompressionOriginal = t.CompressionOriginal
+	}
+	if t.ProcessedPages != nil {
+		s.ProcessedPages = t.ProcessedPages
 	}
 	supplied[lang] = s
 	Catalog.Add(lang)
@@ -2650,12 +3105,19 @@ func AddImages(cx *core.Scope) string { return For(cx).AddImages() }
 // AddImages is the package's AddImages in the language of msgs.
 func (msgs Messages) AddImages() string { return msgs.text(textAddImages) }
 
-// ChooseImages says "最多选择 32 张 PNG 或 JPEG 图片。"
+// ChooseImages says "选择 PNG 或 JPEG 图片，可分批添加。"
 // in the language the app shows under cx.
 func ChooseImages(cx *core.Scope) string { return For(cx).ChooseImages() }
 
 // ChooseImages is the package's ChooseImages in the language of msgs.
 func (msgs Messages) ChooseImages() string { return msgs.text(textChooseImages) }
+
+// ImagePickerBatch says "本批已达到文件选择器上限，点击「添加图片」可继续。"
+// in the language the app shows under cx.
+func ImagePickerBatch(cx *core.Scope) string { return For(cx).ImagePickerBatch() }
+
+// ImagePickerBatch is the package's ImagePickerBatch in the language of msgs.
+func (msgs Messages) ImagePickerBatch() string { return msgs.text(textImagePickerBatch) }
 
 // ImageOrder says "图片将按这个顺序写入 PDF。"
 // in the language the app shows under cx.
@@ -3019,3 +3481,547 @@ func SaveImage(cx *core.Scope) string { return For(cx).SaveImage() }
 
 // SaveImage is the package's SaveImage in the language of msgs.
 func (msgs Messages) SaveImage() string { return msgs.text(textSaveImage) }
+
+// ProtectTitle says "密码保护 PDF"
+// in the language the app shows under cx.
+func ProtectTitle(cx *core.Scope) string { return For(cx).ProtectTitle() }
+
+// ProtectTitle is the package's ProtectTitle in the language of msgs.
+func (msgs Messages) ProtectTitle() string { return msgs.text(textProtectTitle) }
+
+// ProtectDescription says "给副本设置打开密码。"
+// in the language the app shows under cx.
+func ProtectDescription(cx *core.Scope) string { return For(cx).ProtectDescription() }
+
+// ProtectDescription is the package's ProtectDescription in the language of msgs.
+func (msgs Messages) ProtectDescription() string { return msgs.text(textProtectDescription) }
+
+// UnlockTitle says "解锁 PDF"
+// in the language the app shows under cx.
+func UnlockTitle(cx *core.Scope) string { return For(cx).UnlockTitle() }
+
+// UnlockTitle is the package's UnlockTitle in the language of msgs.
+func (msgs Messages) UnlockTitle() string { return msgs.text(textUnlockTitle) }
+
+// UnlockDescription says "使用已知密码保存无密码副本。"
+// in the language the app shows under cx.
+func UnlockDescription(cx *core.Scope) string { return For(cx).UnlockDescription() }
+
+// UnlockDescription is the package's UnlockDescription in the language of msgs.
+func (msgs Messages) UnlockDescription() string { return msgs.text(textUnlockDescription) }
+
+// InfoTitle says "PDF 信息"
+// in the language the app shows under cx.
+func InfoTitle(cx *core.Scope) string { return For(cx).InfoTitle() }
+
+// InfoTitle is the package's InfoTitle in the language of msgs.
+func (msgs Messages) InfoTitle() string { return msgs.text(textInfoTitle) }
+
+// InfoDescription says "查看页面尺寸、字体和文档属性。"
+// in the language the app shows under cx.
+func InfoDescription(cx *core.Scope) string { return For(cx).InfoDescription() }
+
+// InfoDescription is the package's InfoDescription in the language of msgs.
+func (msgs Messages) InfoDescription() string { return msgs.text(textInfoDescription) }
+
+// EmbeddedImagesTitle says "提取内嵌图片"
+// in the language the app shows under cx.
+func EmbeddedImagesTitle(cx *core.Scope) string { return For(cx).EmbeddedImagesTitle() }
+
+// EmbeddedImagesTitle is the package's EmbeddedImagesTitle in the language of msgs.
+func (msgs Messages) EmbeddedImagesTitle() string { return msgs.text(textEmbeddedImagesTitle) }
+
+// EmbeddedImagesDescription says "将页面内嵌的图片导出为 ZIP。"
+// in the language the app shows under cx.
+func EmbeddedImagesDescription(cx *core.Scope) string { return For(cx).EmbeddedImagesDescription() }
+
+// EmbeddedImagesDescription is the package's EmbeddedImagesDescription in the language of msgs.
+func (msgs Messages) EmbeddedImagesDescription() string {
+	return msgs.text(textEmbeddedImagesDescription)
+}
+
+// PdfToTextTitle says "PDF 转文本"
+// in the language the app shows under cx.
+func PdfToTextTitle(cx *core.Scope) string { return For(cx).PdfToTextTitle() }
+
+// PdfToTextTitle is the package's PdfToTextTitle in the language of msgs.
+func (msgs Messages) PdfToTextTitle() string { return msgs.text(textPdfToTextTitle) }
+
+// PdfToTextDescription says "将文档的已有文字层保存为 UTF-8 文本。"
+// in the language the app shows under cx.
+func PdfToTextDescription(cx *core.Scope) string { return For(cx).PdfToTextDescription() }
+
+// PdfToTextDescription is the package's PdfToTextDescription in the language of msgs.
+func (msgs Messages) PdfToTextDescription() string { return msgs.text(textPdfToTextDescription) }
+
+// SearchPDFTitle says "搜索 PDF"
+// in the language the app shows under cx.
+func SearchPDFTitle(cx *core.Scope) string { return For(cx).SearchPDFTitle() }
+
+// SearchPDFTitle is the package's SearchPDFTitle in the language of msgs.
+func (msgs Messages) SearchPDFTitle() string { return msgs.text(textSearchPDFTitle) }
+
+// SearchPDFDescription says "在当前 PDF 中查找文字并跳转到匹配页面。"
+// in the language the app shows under cx.
+func SearchPDFDescription(cx *core.Scope) string { return For(cx).SearchPDFDescription() }
+
+// SearchPDFDescription is the package's SearchPDFDescription in the language of msgs.
+func (msgs Messages) SearchPDFDescription() string { return msgs.text(textSearchPDFDescription) }
+
+// ResizePDFTitle says "统一页面尺寸"
+// in the language the app shows under cx.
+func ResizePDFTitle(cx *core.Scope) string { return For(cx).ResizePDFTitle() }
+
+// ResizePDFTitle is the package's ResizePDFTitle in the language of msgs.
+func (msgs Messages) ResizePDFTitle() string { return msgs.text(textResizePDFTitle) }
+
+// ResizePDFDescription says "将页面等比缩放到 A4、Letter 或自定义尺寸。"
+// in the language the app shows under cx.
+func ResizePDFDescription(cx *core.Scope) string { return For(cx).ResizePDFDescription() }
+
+// ResizePDFDescription is the package's ResizePDFDescription in the language of msgs.
+func (msgs Messages) ResizePDFDescription() string { return msgs.text(textResizePDFDescription) }
+
+// NUpTitle says "多页合一"
+// in the language the app shows under cx.
+func NUpTitle(cx *core.Scope) string { return For(cx).NUpTitle() }
+
+// NUpTitle is the package's NUpTitle in the language of msgs.
+func (msgs Messages) NUpTitle() string { return msgs.text(textNUpTitle) }
+
+// NUpDescription says "每张纸排入两页或四页 PDF。"
+// in the language the app shows under cx.
+func NUpDescription(cx *core.Scope) string { return For(cx).NUpDescription() }
+
+// NUpDescription is the package's NUpDescription in the language of msgs.
+func (msgs Messages) NUpDescription() string { return msgs.text(textNUpDescription) }
+
+// BookletTitle says "制作小册子"
+// in the language the app shows under cx.
+func BookletTitle(cx *core.Scope) string { return For(cx).BookletTitle() }
+
+// BookletTitle is the package's BookletTitle in the language of msgs.
+func (msgs Messages) BookletTitle() string { return msgs.text(textBookletTitle) }
+
+// BookletDescription says "按双面打印和对折装订的顺序排列页面。"
+// in the language the app shows under cx.
+func BookletDescription(cx *core.Scope) string { return For(cx).BookletDescription() }
+
+// BookletDescription is the package's BookletDescription in the language of msgs.
+func (msgs Messages) BookletDescription() string { return msgs.text(textBookletDescription) }
+
+// HalveTitle says "页面对半拆分"
+// in the language the app shows under cx.
+func HalveTitle(cx *core.Scope) string { return For(cx).HalveTitle() }
+
+// HalveTitle is the package's HalveTitle in the language of msgs.
+func (msgs Messages) HalveTitle() string { return msgs.text(textHalveTitle) }
+
+// HalveDescription says "沿水平或垂直中线将页面拆为两页。"
+// in the language the app shows under cx.
+func HalveDescription(cx *core.Scope) string { return For(cx).HalveDescription() }
+
+// HalveDescription is the package's HalveDescription in the language of msgs.
+func (msgs Messages) HalveDescription() string { return msgs.text(textHalveDescription) }
+
+// FillPDFTitle says "填写 PDF 表单"
+// in the language the app shows under cx.
+func FillPDFTitle(cx *core.Scope) string { return For(cx).FillPDFTitle() }
+
+// FillPDFTitle is the package's FillPDFTitle in the language of msgs.
+func (msgs Messages) FillPDFTitle() string { return msgs.text(textFillPDFTitle) }
+
+// FillPDFDescription says "填写 PDF 中已有的表单字段。"
+// in the language the app shows under cx.
+func FillPDFDescription(cx *core.Scope) string { return For(cx).FillPDFDescription() }
+
+// FillPDFDescription is the package's FillPDFDescription in the language of msgs.
+func (msgs Messages) FillPDFDescription() string { return msgs.text(textFillPDFDescription) }
+
+// AnnotateTitle says "添加 PDF 批注"
+// in the language the app shows under cx.
+func AnnotateTitle(cx *core.Scope) string { return For(cx).AnnotateTitle() }
+
+// AnnotateTitle is the package's AnnotateTitle in the language of msgs.
+func (msgs Messages) AnnotateTitle() string { return msgs.text(textAnnotateTitle) }
+
+// AnnotateDescription says "在预览中添加便签、矩形或高亮。"
+// in the language the app shows under cx.
+func AnnotateDescription(cx *core.Scope) string { return For(cx).AnnotateDescription() }
+
+// AnnotateDescription is the package's AnnotateDescription in the language of msgs.
+func (msgs Messages) AnnotateDescription() string { return msgs.text(textAnnotateDescription) }
+
+// RedactTitle says "永久涂黑 PDF"
+// in the language the app shows under cx.
+func RedactTitle(cx *core.Scope) string { return For(cx).RedactTitle() }
+
+// RedactTitle is the package's RedactTitle in the language of msgs.
+func (msgs Messages) RedactTitle() string { return msgs.text(textRedactTitle) }
+
+// RedactDescription says "涂黑所选区域，并重新生成纯图像 PDF。"
+// in the language the app shows under cx.
+func RedactDescription(cx *core.Scope) string { return For(cx).RedactDescription() }
+
+// RedactDescription is the package's RedactDescription in the language of msgs.
+func (msgs Messages) RedactDescription() string { return msgs.text(textRedactDescription) }
+
+// OcrTitle says "扫描件 OCR"
+// in the language the app shows under cx.
+func OcrTitle(cx *core.Scope) string { return For(cx).OcrTitle() }
+
+// OcrTitle is the package's OcrTitle in the language of msgs.
+func (msgs Messages) OcrTitle() string { return msgs.text(textOcrTitle) }
+
+// OcrDescription says "识别中英文并加入可搜索文字层。"
+// in the language the app shows under cx.
+func OcrDescription(cx *core.Scope) string { return For(cx).OcrDescription() }
+
+// OcrDescription is the package's OcrDescription in the language of msgs.
+func (msgs Messages) OcrDescription() string { return msgs.text(textOcrDescription) }
+
+// PdfPassword says "PDF 密码"
+// in the language the app shows under cx.
+func PdfPassword(cx *core.Scope) string { return For(cx).PdfPassword() }
+
+// PdfPassword is the package's PdfPassword in the language of msgs.
+func (msgs Messages) PdfPassword() string { return msgs.text(textPdfPassword) }
+
+// ConfirmPassword says "确认密码"
+// in the language the app shows under cx.
+func ConfirmPassword(cx *core.Scope) string { return For(cx).ConfirmPassword() }
+
+// ConfirmPassword is the package's ConfirmPassword in the language of msgs.
+func (msgs Messages) ConfirmPassword() string { return msgs.text(textConfirmPassword) }
+
+// WrongPassword says "密码不正确，请重新输入。"
+// in the language the app shows under cx.
+func WrongPassword(cx *core.Scope) string { return For(cx).WrongPassword() }
+
+// WrongPassword is the package's WrongPassword in the language of msgs.
+func (msgs Messages) WrongPassword() string { return msgs.text(textWrongPassword) }
+
+// OwnerPassword says "请输入文档的所有者密码。"
+// in the language the app shows under cx.
+func OwnerPassword(cx *core.Scope) string { return For(cx).OwnerPassword() }
+
+// OwnerPassword is the package's OwnerPassword in the language of msgs.
+func (msgs Messages) OwnerPassword() string { return msgs.text(textOwnerPassword) }
+
+// AlreadyEncrypted says "这份 PDF 已加密。"
+// in the language the app shows under cx.
+func AlreadyEncrypted(cx *core.Scope) string { return For(cx).AlreadyEncrypted() }
+
+// AlreadyEncrypted is the package's AlreadyEncrypted in the language of msgs.
+func (msgs Messages) AlreadyEncrypted() string { return msgs.text(textAlreadyEncrypted) }
+
+// NotEncrypted says "这份 PDF 没有密码保护。"
+// in the language the app shows under cx.
+func NotEncrypted(cx *core.Scope) string { return For(cx).NotEncrypted() }
+
+// NotEncrypted is the package's NotEncrypted in the language of msgs.
+func (msgs Messages) NotEncrypted() string { return msgs.text(textNotEncrypted) }
+
+// NoImages says "所选页面没有内嵌图片。"
+// in the language the app shows under cx.
+func NoImages(cx *core.Scope) string { return For(cx).NoImages() }
+
+// NoImages is the package's NoImages in the language of msgs.
+func (msgs Messages) NoImages() string { return msgs.text(textNoImages) }
+
+// UnsupportedImages says "内嵌图片使用了暂不支持的格式。"
+// in the language the app shows under cx.
+func UnsupportedImages(cx *core.Scope) string { return For(cx).UnsupportedImages() }
+
+// UnsupportedImages is the package's UnsupportedImages in the language of msgs.
+func (msgs Messages) UnsupportedImages() string { return msgs.text(textUnsupportedImages) }
+
+// PartialImages says "ZIP 已生成，部分内嵌图片无法导出。"
+// in the language the app shows under cx.
+func PartialImages(cx *core.Scope) string { return For(cx).PartialImages() }
+
+// PartialImages is the package's PartialImages in the language of msgs.
+func (msgs Messages) PartialImages() string { return msgs.text(textPartialImages) }
+
+// NoText says "未找到文字层。扫描页可使用 OCR。"
+// in the language the app shows under cx.
+func NoText(cx *core.Scope) string { return For(cx).NoText() }
+
+// NoText is the package's NoText in the language of msgs.
+func (msgs Messages) NoText() string { return msgs.text(textNoText) }
+
+// NoForm says "这份 PDF 没有可填写的表单。"
+// in the language the app shows under cx.
+func NoForm(cx *core.Scope) string { return For(cx).NoForm() }
+
+// NoForm is the package's NoForm in the language of msgs.
+func (msgs Messages) NoForm() string { return msgs.text(textNoForm) }
+
+// UnsupportedForm says "这份表单使用了当前无法编辑的格式或字段。"
+// in the language the app shows under cx.
+func UnsupportedForm(cx *core.Scope) string { return For(cx).UnsupportedForm() }
+
+// UnsupportedForm is the package's UnsupportedForm in the language of msgs.
+func (msgs Messages) UnsupportedForm() string { return msgs.text(textUnsupportedForm) }
+
+// UnsupportedFormField says "此类字段在本应用中只读。"
+// in the language the app shows under cx.
+func UnsupportedFormField(cx *core.Scope) string { return For(cx).UnsupportedFormField() }
+
+// UnsupportedFormField is the package's UnsupportedFormField in the language of msgs.
+func (msgs Messages) UnsupportedFormField() string { return msgs.text(textUnsupportedFormField) }
+
+// PdfVersion says "PDF 版本"
+// in the language the app shows under cx.
+func PdfVersion(cx *core.Scope) string { return For(cx).PdfVersion() }
+
+// PdfVersion is the package's PdfVersion in the language of msgs.
+func (msgs Messages) PdfVersion() string { return msgs.text(textPdfVersion) }
+
+// DocumentSecurity says "加密状态"
+// in the language the app shows under cx.
+func DocumentSecurity(cx *core.Scope) string { return For(cx).DocumentSecurity() }
+
+// DocumentSecurity is the package's DocumentSecurity in the language of msgs.
+func (msgs Messages) DocumentSecurity() string { return msgs.text(textDocumentSecurity) }
+
+// EncryptedPDF says "已加密"
+// in the language the app shows under cx.
+func EncryptedPDF(cx *core.Scope) string { return For(cx).EncryptedPDF() }
+
+// EncryptedPDF is the package's EncryptedPDF in the language of msgs.
+func (msgs Messages) EncryptedPDF() string { return msgs.text(textEncryptedPDF) }
+
+// NotEncryptedPDF says "未加密"
+// in the language the app shows under cx.
+func NotEncryptedPDF(cx *core.Scope) string { return For(cx).NotEncryptedPDF() }
+
+// NotEncryptedPDF is the package's NotEncryptedPDF in the language of msgs.
+func (msgs Messages) NotEncryptedPDF() string { return msgs.text(textNotEncryptedPDF) }
+
+// DocumentFonts says "字体"
+// in the language the app shows under cx.
+func DocumentFonts(cx *core.Scope) string { return For(cx).DocumentFonts() }
+
+// DocumentFonts is the package's DocumentFonts in the language of msgs.
+func (msgs Messages) DocumentFonts() string { return msgs.text(textDocumentFonts) }
+
+// DocumentCreator says "创建工具"
+// in the language the app shows under cx.
+func DocumentCreator(cx *core.Scope) string { return For(cx).DocumentCreator() }
+
+// DocumentCreator is the package's DocumentCreator in the language of msgs.
+func (msgs Messages) DocumentCreator() string { return msgs.text(textDocumentCreator) }
+
+// DocumentProducer says "生成器"
+// in the language the app shows under cx.
+func DocumentProducer(cx *core.Scope) string { return For(cx).DocumentProducer() }
+
+// DocumentProducer is the package's DocumentProducer in the language of msgs.
+func (msgs Messages) DocumentProducer() string { return msgs.text(textDocumentProducer) }
+
+// CustomSize says "自定义尺寸"
+// in the language the app shows under cx.
+func CustomSize(cx *core.Scope) string { return For(cx).CustomSize() }
+
+// CustomSize is the package's CustomSize in the language of msgs.
+func (msgs Messages) CustomSize() string { return msgs.text(textCustomSize) }
+
+// PageWidth says "宽度（毫米）"
+// in the language the app shows under cx.
+func PageWidth(cx *core.Scope) string { return For(cx).PageWidth() }
+
+// PageWidth is the package's PageWidth in the language of msgs.
+func (msgs Messages) PageWidth() string { return msgs.text(textPageWidth) }
+
+// PageHeight says "高度（毫米）"
+// in the language the app shows under cx.
+func PageHeight(cx *core.Scope) string { return For(cx).PageHeight() }
+
+// PageHeight is the package's PageHeight in the language of msgs.
+func (msgs Messages) PageHeight() string { return msgs.text(textPageHeight) }
+
+// BookletGuide says "双面打印，沿短边翻转，打印后对折。"
+// in the language the app shows under cx.
+func BookletGuide(cx *core.Scope) string { return For(cx).BookletGuide() }
+
+// BookletGuide is the package's BookletGuide in the language of msgs.
+func (msgs Messages) BookletGuide() string { return msgs.text(textBookletGuide) }
+
+// SplitDirection says "拆分方向"
+// in the language the app shows under cx.
+func SplitDirection(cx *core.Scope) string { return For(cx).SplitDirection() }
+
+// SplitDirection is the package's SplitDirection in the language of msgs.
+func (msgs Messages) SplitDirection() string { return msgs.text(textSplitDirection) }
+
+// LeftRight says "左右拆"
+// in the language the app shows under cx.
+func LeftRight(cx *core.Scope) string { return For(cx).LeftRight() }
+
+// LeftRight is the package's LeftRight in the language of msgs.
+func (msgs Messages) LeftRight() string { return msgs.text(textLeftRight) }
+
+// TopBottom says "上下拆"
+// in the language the app shows under cx.
+func TopBottom(cx *core.Scope) string { return For(cx).TopBottom() }
+
+// TopBottom is the package's TopBottom in the language of msgs.
+func (msgs Messages) TopBottom() string { return msgs.text(textTopBottom) }
+
+// ExtractText says "提取文字"
+// in the language the app shows under cx.
+func ExtractText(cx *core.Scope) string { return For(cx).ExtractText() }
+
+// ExtractText is the package's ExtractText in the language of msgs.
+func (msgs Messages) ExtractText() string { return msgs.text(textExtractText) }
+
+// SaveText says "保存文本"
+// in the language the app shows under cx.
+func SaveText(cx *core.Scope) string { return For(cx).SaveText() }
+
+// SaveText is the package's SaveText in the language of msgs.
+func (msgs Messages) SaveText() string { return msgs.text(textSaveText) }
+
+// RunSearch says "查找"
+// in the language the app shows under cx.
+func RunSearch(cx *core.Scope) string { return For(cx).RunSearch() }
+
+// RunSearch is the package's RunSearch in the language of msgs.
+func (msgs Messages) RunSearch() string { return msgs.text(textRunSearch) }
+
+// NoSearchHits says "未找到匹配文字。"
+// in the language the app shows under cx.
+func NoSearchHits(cx *core.Scope) string { return For(cx).NoSearchHits() }
+
+// NoSearchHits is the package's NoSearchHits in the language of msgs.
+func (msgs Messages) NoSearchHits() string { return msgs.text(textNoSearchHits) }
+
+// SearchLimit says "显示前 200 条匹配。"
+// in the language the app shows under cx.
+func SearchLimit(cx *core.Scope) string { return For(cx).SearchLimit() }
+
+// SearchLimit is the package's SearchLimit in the language of msgs.
+func (msgs Messages) SearchLimit() string { return msgs.text(textSearchLimit) }
+
+// AnnotationKind says "批注类型"
+// in the language the app shows under cx.
+func AnnotationKind(cx *core.Scope) string { return For(cx).AnnotationKind() }
+
+// AnnotationKind is the package's AnnotationKind in the language of msgs.
+func (msgs Messages) AnnotationKind() string { return msgs.text(textAnnotationKind) }
+
+// AnnotationNote says "便签"
+// in the language the app shows under cx.
+func AnnotationNote(cx *core.Scope) string { return For(cx).AnnotationNote() }
+
+// AnnotationNote is the package's AnnotationNote in the language of msgs.
+func (msgs Messages) AnnotationNote() string { return msgs.text(textAnnotationNote) }
+
+// AnnotationRectangle says "矩形"
+// in the language the app shows under cx.
+func AnnotationRectangle(cx *core.Scope) string { return For(cx).AnnotationRectangle() }
+
+// AnnotationRectangle is the package's AnnotationRectangle in the language of msgs.
+func (msgs Messages) AnnotationRectangle() string { return msgs.text(textAnnotationRectangle) }
+
+// AnnotationHighlight says "高亮"
+// in the language the app shows under cx.
+func AnnotationHighlight(cx *core.Scope) string { return For(cx).AnnotationHighlight() }
+
+// AnnotationHighlight is the package's AnnotationHighlight in the language of msgs.
+func (msgs Messages) AnnotationHighlight() string { return msgs.text(textAnnotationHighlight) }
+
+// DrawRegion says "在页面预览上拖动，框选区域。"
+// in the language the app shows under cx.
+func DrawRegion(cx *core.Scope) string { return For(cx).DrawRegion() }
+
+// DrawRegion is the package's DrawRegion in the language of msgs.
+func (msgs Messages) DrawRegion() string { return msgs.text(textDrawRegion) }
+
+// UndoRegion says "撤销最后标记"
+// in the language the app shows under cx.
+func UndoRegion(cx *core.Scope) string { return For(cx).UndoRegion() }
+
+// UndoRegion is the package's UndoRegion in the language of msgs.
+func (msgs Messages) UndoRegion() string { return msgs.text(textUndoRegion) }
+
+// RedactionWarning says "新 PDF 只包含页面图像。可搜索文字、矢量内容、表单、链接和附件都会移除。"
+// in the language the app shows under cx.
+func RedactionWarning(cx *core.Scope) string { return For(cx).RedactionWarning() }
+
+// RedactionWarning is the package's RedactionWarning in the language of msgs.
+func (msgs Messages) RedactionWarning() string { return msgs.text(textRedactionWarning) }
+
+// RecognitionLanguage says "识别语言"
+// in the language the app shows under cx.
+func RecognitionLanguage(cx *core.Scope) string { return For(cx).RecognitionLanguage() }
+
+// RecognitionLanguage is the package's RecognitionLanguage in the language of msgs.
+func (msgs Messages) RecognitionLanguage() string { return msgs.text(textRecognitionLanguage) }
+
+// MixedLanguages says "中英混排"
+// in the language the app shows under cx.
+func MixedLanguages(cx *core.Scope) string { return For(cx).MixedLanguages() }
+
+// MixedLanguages is the package's MixedLanguages in the language of msgs.
+func (msgs Messages) MixedLanguages() string { return msgs.text(textMixedLanguages) }
+
+// SimplifiedChinese says "简体中文"
+// in the language the app shows under cx.
+func SimplifiedChinese(cx *core.Scope) string { return For(cx).SimplifiedChinese() }
+
+// SimplifiedChinese is the package's SimplifiedChinese in the language of msgs.
+func (msgs Messages) SimplifiedChinese() string { return msgs.text(textSimplifiedChinese) }
+
+// EnglishLanguage says "英文"
+// in the language the app shows under cx.
+func EnglishLanguage(cx *core.Scope) string { return For(cx).EnglishLanguage() }
+
+// EnglishLanguage is the package's EnglishLanguage in the language of msgs.
+func (msgs Messages) EnglishLanguage() string { return msgs.text(textEnglishLanguage) }
+
+// OcrDefaultPages says "默认识别没有文字层的页面。可以勾选指定页面。"
+// in the language the app shows under cx.
+func OcrDefaultPages(cx *core.Scope) string { return For(cx).OcrDefaultPages() }
+
+// OcrDefaultPages is the package's OcrDefaultPages in the language of msgs.
+func (msgs Messages) OcrDefaultPages() string { return msgs.text(textOcrDefaultPages) }
+
+// ProcessedPages says "已处理 {done} / {total} 页"
+// in the language the app shows under cx.
+func ProcessedPages(cx *core.Scope, done string, total string) string {
+	return For(cx).ProcessedPages(done, total)
+}
+
+// ProcessedPages is the package's ProcessedPages in the language of msgs.
+func (msgs Messages) ProcessedPages(done string, total string) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.ProcessedPages(done, total))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].ProcessedPages; f != nil {
+			return f(done, total)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "已处理 " + msgs.arg(done) + " / " + msgs.arg(total) + " 页"
+		case "en":
+			return "Processed " + done + " of " + total + " pages"
+		}
+	}
+}
+
+// OcrUnavailable says "无法加载随应用提供的 OCR 资源。"
+// in the language the app shows under cx.
+func OcrUnavailable(cx *core.Scope) string { return For(cx).OcrUnavailable() }
+
+// OcrUnavailable is the package's OcrUnavailable in the language of msgs.
+func (msgs Messages) OcrUnavailable() string { return msgs.text(textOcrUnavailable) }
+
+// OcrNoResult says "目标页面没有识别出文字。"
+// in the language the app shows under cx.
+func OcrNoResult(cx *core.Scope) string { return For(cx).OcrNoResult() }
+
+// OcrNoResult is the package's OcrNoResult in the language of msgs.
+func (msgs Messages) OcrNoResult() string { return msgs.text(textOcrNoResult) }

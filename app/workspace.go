@@ -18,6 +18,10 @@ func (e *editor) workspace(compact bool, openPreview func()) core.Node {
 		switch {
 		case !hasFiles.Get():
 			content = e.fileIntake(compact)
+		case e.standaloneUtility():
+			content = e.utilityWorkspace(compact)
+		case compact && e.tool == request.SearchPDF:
+			content = core.View{Style: fill, Children: []core.Node{e.documentFile(true), core.Scroll{Style: fill.Merge(core.Style{Padding: core.All(12)}), Children: []core.Node{e.searchPanel(openPreview)}}}}
 		case e.tool == request.ImagesToPDF:
 			content = e.imageWorkspace(compact)
 		case e.tool == request.MergePDF:
@@ -132,7 +136,7 @@ func (e *editor) compactDocument(openPreview func()) core.Node {
 			if e.hasToolSettings() {
 				controls := e.toolSettings()
 				settings := core.Scroll{Style: fill.Merge(core.Style{Padding: core.All(12)}), Children: []core.Node{controls}}
-				if !e.supportsPageTargets() {
+				if !e.supportsPageTargets() && e.tool != request.AnnotatePDF && e.tool != request.RedactPDF {
 					return settings
 				}
 				settings.Style = settings.Style.Merge(core.Style{MaxHeight: core.Pct(55)})
@@ -197,7 +201,7 @@ func (e *editor) inspector() core.Node {
 						core.View{Style: actionRow, Children: controls},
 					}}
 			}),
-			e.resultControls(false),
+			core.Show{When: func() bool { return e.tool != request.SearchPDF }, Then: func(*core.Scope) core.Node { return e.resultControls(false) }},
 		}}},
 	}
 }

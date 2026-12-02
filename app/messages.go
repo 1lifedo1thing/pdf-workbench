@@ -46,6 +46,28 @@ func failureMessage(err error) message {
 		return locales.ImageTooLarge
 	case failure.UnsupportedText:
 		return locales.UnsupportedText
+	case failure.WrongPassword:
+		return locales.WrongPassword
+	case failure.OwnerPassword:
+		return locales.OwnerPassword
+	case failure.AlreadyEncrypted:
+		return locales.AlreadyEncrypted
+	case failure.NotEncrypted:
+		return locales.NotEncrypted
+	case failure.NoImages:
+		return locales.NoImages
+	case failure.UnsupportedImages:
+		return locales.UnsupportedImages
+	case failure.NoText:
+		return locales.NoText
+	case failure.NoForm:
+		return locales.NoForm
+	case failure.UnsupportedForm:
+		return locales.UnsupportedForm
+	case failure.OCRUnavailable:
+		return locales.OcrUnavailable
+	case failure.OCRNoResult:
+		return locales.OcrNoResult
 	case failure.ReadInput:
 		return locales.ReadInputFailed
 	case "engineUnavailable":

@@ -22,7 +22,7 @@ func TestLocalMergeUI(t *testing.T) {
 	app.SaveFile = func(nsgotest.FileSave) string { return out }
 	app.Press("id:merge-pdf")
 	app.WaitForGone("id:content-header >> id:pick-pdf", time.Second)
-	app.Press("role:button 添加 PDF")
+	app.Press("id:pick-pdf")
 	app.WaitFor("id:file-queue-header >> id:pick-pdf", time.Second)
 	app.Press("role:button 上移")
 	app.Press("id:settings")

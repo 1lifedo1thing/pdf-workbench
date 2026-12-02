@@ -30,6 +30,16 @@ func (d *Document) PageSize(page int) (float64, float64, error) {
 }
 
 func (d *Document) EncodePage(ctx context.Context, page, dpi int, kind string, dst io.Writer) error {
+	return d.WithPixels(ctx, page, dpi, func(pixels image.Image) error {
+		if kind == "png" {
+			return png.Encode(dst, pixels)
+		}
+		return jpeg.Encode(dst, pixels, &jpeg.Options{Quality: 90})
+	})
+}
+
+// WithPixels renders one visible page. The image belongs to the callback.
+func (d *Document) WithPixels(ctx context.Context, page, dpi int, use func(image.Image) error) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -57,10 +67,7 @@ func (d *Document) EncodePage(ctx context.Context, page, dpi int, kind string, d
 	if err != nil {
 		return err
 	}
-	if kind == "png" {
-		return png.Encode(dst, pixels)
-	}
-	return jpeg.Encode(dst, pixels, &jpeg.Options{Quality: 90})
+	return use(pixels)
 }
 
 func opaquePixels(pixels image.Image, transparent bool) (image.Image, error) {

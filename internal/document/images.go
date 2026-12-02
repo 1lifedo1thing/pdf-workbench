@@ -53,28 +53,13 @@ func importImages(ctx context.Context, task request.Task, conf *model.Configurat
 	if err != nil {
 		return err
 	}
-	for i, src := range task.Inputs {
+	for i := range len(task.Inputs) + len(task.ImageInputs) {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		cfg, err := imageConfig(src)
+		refs, err := importImagePages(ctx, task, doc, parent, paper, i)
 		if err != nil {
-			return fmt.Errorf("image %d: %w", i+1, err)
-		}
-		page := paper
-		if cfg.Width > cfg.Height {
-			page.Width, page.Height = page.Height, page.Width
-		}
-		margin := opts.Margin * pointsPerMM
-		fit := min((page.Width-2*margin)/float64(cfg.Width), (page.Height-2*margin)/float64(cfg.Height))
-		imp := pdfcpu.DefaultImportConfig()
-		imp.PageDim, imp.Pos, imp.Scale, imp.ScaleAbs = &page, types.Center, fit, true
-		refs, err := pdfcpu.NewPagesForImage(ctx, doc.XRefTable, src, parent, imp)
-		if err != nil {
-			if ctx.Err() != nil {
-				return ctx.Err()
-			}
-			return fmt.Errorf("image %d: %w: %w", i+1, failure.InvalidImage, err)
+			return err
 		}
 		for _, ref := range refs {
 			if err := doc.SetValid(*ref); err != nil {
@@ -87,6 +72,43 @@ func importImages(ctx context.Context, task request.Task, conf *model.Configurat
 		}
 	}
 	return api.Write(ctx, doc, dst, conf)
+}
+
+func importImagePages(ctx context.Context, task request.Task, doc *model.Context, parent *types.IndirectRef, paper types.Dim, index int) ([]*types.IndirectRef, error) {
+	var src io.ReadSeeker
+	if len(task.ImageInputs) > 0 {
+		open := task.ImageInputs[index]
+		if open == nil {
+			return nil, failure.ReadInput
+		}
+		file, err := open()
+		if err != nil {
+			return nil, err
+		}
+		defer file.Close()
+		src = file
+	} else {
+		src = task.Inputs[index]
+	}
+	cfg, err := imageConfig(src)
+	if err != nil {
+		return nil, fmt.Errorf("image %d: %w", index+1, err)
+	}
+	if cfg.Width > cfg.Height {
+		paper.Width, paper.Height = paper.Height, paper.Width
+	}
+	margin := task.Import.Margin * pointsPerMM
+	fit := min((paper.Width-2*margin)/float64(cfg.Width), (paper.Height-2*margin)/float64(cfg.Height))
+	imp := pdfcpu.DefaultImportConfig()
+	imp.PageDim, imp.Pos, imp.Scale, imp.ScaleAbs = &paper, types.Center, fit, true
+	refs, err := pdfcpu.NewPagesForImage(ctx, doc.XRefTable, src, parent, imp)
+	if err != nil {
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		return nil, fmt.Errorf("image %d: %w: %w", index+1, failure.InvalidImage, err)
+	}
+	return refs, nil
 }
 
 // ExportImages reports the actual format after opening the PDF and counting its pages.

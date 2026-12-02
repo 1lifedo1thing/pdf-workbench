@@ -30,12 +30,19 @@ type toolCopy struct {
 }
 
 var toolCopyByID = map[request.Tool]toolCopy{
-	request.MergePDF:   {locales.MergeTitle, locales.MergeDescription, lucide.Combine},
-	request.SplitPDF:   {locales.SplitTitle, locales.SplitDescription, lucide.Scissors},
-	request.ExtractPDF: {locales.ExtractTitle, locales.ExtractDescription, lucide.FileOutput},
-	request.DeletePDF:  {locales.DeleteTitle, locales.DeleteDescription, lucide.FileMinus},
-	request.RotatePDF:  {locales.RotateTitle, locales.RotateDescription, lucide.RotateCw},
-	request.ReorderPDF: {locales.ReorderTitle, locales.ReorderDescription, lucide.ListOrdered},
+	request.CompressPDF:  {locales.CompressTitle, locales.CompressDescription, lucide.Minimize2},
+	request.WatermarkPDF: {locales.WatermarkTitle, locales.WatermarkDescription, lucide.Stamp},
+	request.NumberPDF:    {locales.NumbersTitle, locales.NumbersDescription, lucide.Hash},
+	request.CropPDF:      {locales.CropTitle, locales.CropDescription, lucide.Crop},
+	request.MetadataPDF:  {locales.MetadataTitle, locales.MetadataDescription, lucide.FilePenLine},
+	request.ImagesToPDF:  {locales.ImagesImportTitle, locales.ImagesImportDescription, lucide.Images},
+	request.PDFToImages:  {locales.ImagesExportTitle, locales.ImagesExportDescription, lucide.ImageDown},
+	request.MergePDF:     {locales.MergeTitle, locales.MergeDescription, lucide.Combine},
+	request.SplitPDF:     {locales.SplitTitle, locales.SplitDescription, lucide.Scissors},
+	request.ExtractPDF:   {locales.ExtractTitle, locales.ExtractDescription, lucide.FileOutput},
+	request.DeletePDF:    {locales.DeleteTitle, locales.DeleteDescription, lucide.FileMinus},
+	request.RotatePDF:    {locales.RotateTitle, locales.RotateDescription, lucide.RotateCw},
+	request.ReorderPDF:   {locales.ReorderTitle, locales.ReorderDescription, lucide.ListOrdered},
 }
 
 //go:embed assets/BrandMark.png

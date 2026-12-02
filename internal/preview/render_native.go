@@ -3,7 +3,9 @@
 package preview
 
 import (
+	"context"
 	"errors"
+	"io"
 
 	"github.com/klippa-app/go-pdfium/requests"
 )
@@ -26,4 +28,8 @@ func (d *Document) Render(page, side int) ([]byte, error) {
 		return nil, errors.New("renderer returned no image")
 	}
 	return *rendered.ImageBytes, nil
+}
+
+func OpenForExport(ctx context.Context, src io.ReadSeeker, size int64, _ []byte) (*Document, error) {
+	return Open(ctx, src, size)
 }

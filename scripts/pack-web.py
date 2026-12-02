@@ -69,6 +69,8 @@ def worker_notices(modules):
         "PDF engine and preview third-party notices\n",
         "\nPDFium\n",
         Path("internal/preview/LICENSE-PDFIUM.txt").read_text(encoding="utf-8"),
+        "\nNoto Sans CJK SC (watermark font subset)\n",
+        Path("internal/document/fonts/OFL-NotoSansSC.txt").read_text(encoding="utf-8"),
     ]
     for line in modules.read_text().splitlines():
         if not line:
@@ -107,10 +109,11 @@ def assemble(nsgo, staging, output):
     engine = package_wasm("pdf-engine.wasm", (staging / "engine.wasm").read_bytes())
     preview = package_wasm("pdf-preview.wasm", (staging / "preview.wasm").read_bytes())
     pdfium = package_wasm("pdfium.wasm", limit_pdfium_memory((staging / "pdfium.wasm").read_bytes()))
-    engines = (engine, preview, pdfium)
+    font = write_hashed(app, "watermark.otf", Path("internal/document/fonts/NotoSansSC-Regular.otf").read_bytes())
+    resources_to_cache = (engine, preview, pdfium, font)
     resources = {
         "__WASM_EXEC__": config["exec"], "__ENGINE_WASM__": engine,
-        "__PREVIEW_WASM__": preview, "__PDFIUM_WASM__": pdfium,
+        "__PREVIEW_WASM__": preview, "__PDFIUM_WASM__": pdfium, "__WATERMARK_FONT__": font,
     }
 
     def render_script(name):
@@ -119,8 +122,9 @@ def assemble(nsgo, staging, output):
             data = data.replace(marker, value)
         return write_hashed(app, name, data.encode())
 
-    resources["__PDF_WORKER__"] = render_script("pdf-worker.js")
     resources["__PDFIUM_HOST__"] = render_script("preview-pdfium.js")
+    resources["__IMAGE_EXPORT__"] = render_script("image-export.js")
+    resources["__PDF_WORKER__"] = render_script("pdf-worker.js")
     resources["__PREVIEW_WORKER__"] = render_script("preview-worker.js")
     boot = render_script("bootstrap.js")
 
@@ -139,13 +143,13 @@ def assemble(nsgo, staging, output):
 
     shell = sorted(
         p.relative_to(app).as_posix() for p in app.rglob("*")
-        if p.is_file() and p.name not in engines and p.suffix not in (".br", ".gz")
+        if p.is_file() and p.name not in resources_to_cache and p.suffix not in (".br", ".gz")
     )
     offline = (templates / "offline.js").read_text().replace("__APP_SHELL__", json.dumps(shell))
     revision = hashlib.sha256(offline.encode())
     for name in shell:
         revision.update(hashlib.sha256((app / name).read_bytes()).digest())
-    offline = offline.replace("__WORKER_WASM__", json.dumps(engines))
+    offline = offline.replace("__WORKER_WASM__", json.dumps(resources_to_cache))
     offline = offline.replace("__REVISION__", revision.hexdigest()[:12])
     (app / "offline.js").write_text(offline)
 
@@ -153,7 +157,7 @@ def assemble(nsgo, staging, output):
     # Measured baseline from the previous UI build.
     if ui_brotli > 4_656_233:
         raise ValueError(f"UI Brotli exceeds the previous 4.5 MiB build: {ui_brotli} bytes")
-    for name in (config["wasm"], *engines):
+    for name in (config["wasm"], engine, preview, pdfium):
         sizes = [(app / (name + suffix)).stat().st_size for suffix in ("", ".br", ".gz")]
         print(f"{name}: {sizes[0]:,} B raw, {sizes[1]:,} B Brotli, {sizes[2]:,} B gzip")
 

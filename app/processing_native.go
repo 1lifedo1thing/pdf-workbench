@@ -52,7 +52,13 @@ func generate(ctx, lifetime context.Context, cache string, files []core.File, ta
 	}
 	path := dst.Name()
 	task.Inputs = inputs
-	runErr := document.Run(ctx, task, dst)
+	result, runErr := document.Generate(ctx, task, dst, func() error {
+		if err := dst.Truncate(0); err != nil {
+			return err
+		}
+		_, err := dst.Seek(0, io.SeekStart)
+		return err
+	}, nil)
 	closeErr := dst.Close()
 	if runErr != nil {
 		os.Remove(path)
@@ -66,7 +72,8 @@ func generate(ctx, lifetime context.Context, cache string, files []core.File, ta
 	remove := func() { os.Remove(path) }
 	stop := context.AfterFunc(lifetime, remove)
 	out := &output{
-		save: core.SaveOptions{Name: format.Name, MIME: format.MIME, Path: path},
+		originalBytes: result.OriginalBytes, outputBytes: result.OutputBytes, originalUsed: result.OriginalUsed,
+		save: core.SaveOptions{Name: downloadName(result.Format.Name, result.OriginalUsed, files), MIME: result.Format.MIME, Path: path},
 		cleanup: func() {
 			stop()
 			remove()
@@ -78,6 +85,19 @@ func generate(ctx, lifetime context.Context, cache string, files []core.File, ta
 type nativePreview struct {
 	*preview.Document
 	file *os.File
+}
+
+func (p *nativePreview) Render(page, side int, geometry bool) ([]byte, core.Size, error) {
+	var size core.Size
+	if geometry {
+		w, h, err := p.PageSize(page)
+		if err != nil {
+			return nil, size, err
+		}
+		size = core.Size{Width: core.Points(w), Height: core.Points(h)}
+	}
+	data, err := p.Document.Render(page, side)
+	return data, size, err
 }
 
 func (p *nativePreview) Close() {

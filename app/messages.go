@@ -40,6 +40,12 @@ func failureMessage(err error) message {
 		return locales.InvalidOptions
 	case failure.InvalidPDF:
 		return locales.InvalidPDF
+	case failure.InvalidImage:
+		return locales.InvalidImage
+	case failure.ImageTooLarge:
+		return locales.ImageTooLarge
+	case failure.UnsupportedText:
+		return locales.UnsupportedText
 	case failure.ReadInput:
 		return locales.ReadInputFailed
 	case "engineUnavailable":

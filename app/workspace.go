@@ -18,6 +18,8 @@ func (e *editor) workspace(compact bool, openPreview func()) core.Node {
 		switch {
 		case !hasFiles.Get():
 			content = e.fileIntake(compact)
+		case e.tool == request.ImagesToPDF:
+			content = e.imageWorkspace(compact)
 		case e.tool == request.MergePDF:
 			content = e.fileQueue(compact, openPreview)
 			if compact {
@@ -43,6 +45,8 @@ func (e *editor) fileIntake(compact bool) core.Node {
 	if e.tool == request.MergePDF {
 		hint = locales.ChooseFiles
 		action = locales.AddPDF
+	} else if e.tool == request.ImagesToPDF {
+		hint, action = locales.ChooseImages, locales.AddImages
 	}
 	if compact {
 		row := ui.FormRow{TitleFunc: func() string { return action(cx) }, Icon: lucide.FilePlus, MinHeight: 56,
@@ -125,6 +129,15 @@ func (e *editor) compactDocument(openPreview func()) core.Node {
 			if !p.ready.Get() {
 				return e.previewStatus(p)
 			}
+			if e.hasToolSettings() {
+				controls := e.toolSettings()
+				settings := core.Scroll{Style: fill.Merge(core.Style{Padding: core.All(12)}), Children: []core.Node{controls}}
+				if !e.supportsPageTargets() {
+					return settings
+				}
+				settings.Style = settings.Style.Merge(core.Style{MaxHeight: core.Pct(55)})
+				return core.View{Style: fill, Children: []core.Node{settings, e.pages(view, p, openPreview)}}
+			}
 			_, controls := e.pageOptions(true)
 			return core.View{Class: surfaceClass, Style: fill.Merge(core.Style{Padding: core.Edges{Left: 10, Right: 10, Bottom: 5}, Gap: 5}),
 				Children: []core.Node{
@@ -148,7 +161,7 @@ func (e *editor) fileQueue(compact bool, openPreview func()) core.Node {
 			Children: []core.Node{
 				heading(cx, locales.OrderHeading, 2),
 				e.pickButton(compact),
-				core.Show{When: func() bool { return len(e.files.Get()) < limits.MinFiles }, Then: func(_ *core.Scope) core.Node {
+				core.Show{When: func() bool { return e.tool == request.MergePDF && len(e.files.Get()) < limits.MinFiles }, Then: func(_ *core.Scope) core.Node {
 					return core.Text{Class: mutedClass, ContentFunc: func() string { return locales.ChooseFiles(cx) }}
 				}},
 				statusText(cx, e.fileStatus),
@@ -166,6 +179,9 @@ func (e *editor) inspector() core.Node {
 		Style: core.Style{Width: core.Pt(240), FlexShrink: 0, Padding: core.All(12)},
 		Children: []core.Node{core.View{Style: core.Style{Gap: 14}, Children: []core.Node{
 			core.Dynamic(func(_ *core.Scope) core.Node {
+				if e.hasToolSettings() {
+					return e.toolSettings()
+				}
 				hint, controls := message(locales.OrderFiles), []core.Node(nil)
 				if e.tool != request.MergePDF {
 					p := e.preview.Get()

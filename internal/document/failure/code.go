@@ -6,13 +6,16 @@ import "errors"
 type Code string
 
 const (
-	TooFew         Code = "tooFew"
-	TooMany        Code = "tooMany"
-	InvalidPDF     Code = "invalidPDF"
-	ReadInput      Code = "readInput"
-	InvalidOptions Code = "invalidOptions"
-	KeepOnePage    Code = "keepOnePage"
-	Processing     Code = "processingFailed"
+	TooFew          Code = "tooFew"
+	TooMany         Code = "tooMany"
+	InvalidPDF      Code = "invalidPDF"
+	InvalidImage    Code = "invalidImage"
+	ImageTooLarge   Code = "imageTooLarge"
+	UnsupportedText Code = "unsupportedText"
+	ReadInput       Code = "readInput"
+	InvalidOptions  Code = "invalidOptions"
+	KeepOnePage     Code = "keepOnePage"
+	Processing      Code = "processingFailed"
 )
 
 func (code Code) Error() string { return string(code) }

@@ -17,7 +17,7 @@ import (
 func main() {
 	message := js.Global().Get("pdfTask")
 	js.Global().Delete("pdfTask")
-	result, err := generate(message.Get("options").String(), message.Get("inputs"))
+	result, info, err := generate(message.Get("options").String(), message.Get("inputs"), message.Get("pdfium"), message.Get("font"))
 	if err != nil {
 		js.Global().Call("postMessage", map[string]any{"error": string(failure.Classify(err))})
 		return
@@ -26,17 +26,20 @@ func main() {
 	data := js.Global().Get("Uint8Array").New(len(result))
 	js.CopyBytesToJS(data, result)
 	buffer := data.Get("buffer")
-	js.Global().Call("postMessage", map[string]any{"result": buffer}, []any{buffer})
+	js.Global().Call("postMessage", map[string]any{
+		"result": buffer, "name": info.Format.Name, "mime": info.Format.MIME,
+		"originalBytes": float64(info.OriginalBytes), "outputBytes": float64(info.OutputBytes), "originalUsed": info.OriginalUsed,
+	}, []any{buffer})
 }
 
-func generate(options string, buffers js.Value) ([]byte, error) {
+func generate(options string, buffers, pdfium, font js.Value) ([]byte, document.Result, error) {
 	var task request.Task
 	if err := json.Unmarshal([]byte(options), &task); err != nil {
-		return nil, failure.InvalidOptions
+		return nil, document.Result{}, failure.InvalidOptions
 	}
 	count := buffers.Length()
 	if err := task.Tool.CheckInputs(count); err != nil {
-		return nil, err
+		return nil, document.Result{}, err
 	}
 
 	inputs := make([]io.ReadSeeker, 0, count)
@@ -51,8 +54,20 @@ func generate(options string, buffers js.Value) ([]byte, error) {
 
 	var out bytes.Buffer
 	task.Inputs = inputs
-	if err := document.Run(context.Background(), task, &out); err != nil {
-		return nil, err
+	task.WatermarkFont = copyBuffer(font)
+	result, err := document.Generate(context.Background(), task, &out, func() error { out.Reset(); return nil }, copyBuffer(pdfium))
+	if err != nil {
+		return nil, document.Result{}, err
 	}
-	return out.Bytes(), nil
+	return out.Bytes(), result, nil
+}
+
+func copyBuffer(buffer js.Value) []byte {
+	if buffer.IsUndefined() {
+		return nil
+	}
+	view := js.Global().Get("Uint8Array").New(buffer)
+	data := make([]byte, view.Length())
+	js.CopyBytesToGo(data, view)
+	return data
 }

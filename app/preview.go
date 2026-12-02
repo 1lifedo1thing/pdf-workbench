@@ -21,7 +21,7 @@ const (
 )
 
 type previewSource interface {
-	Render(page, side int) ([]byte, error)
+	Render(page, side int, geometry bool) ([]byte, core.Size, error)
 	Close()
 }
 
@@ -32,9 +32,10 @@ func (e stoppedPreviewError) Unwrap() error { return e.error }
 type previewRequest struct{ page, side int }
 
 type renderedPage struct {
-	image   *core.ImageSource
-	failed  bool
-	stopped bool
+	pointSize core.Size
+	image     *core.ImageSource
+	failed    bool
+	stopped   bool
 }
 
 type previewSession struct {
@@ -97,9 +98,9 @@ func (p *previewSession) run(ctx context.Context) {
 			if ctx.Err() != nil {
 				return
 			}
-			data, err := source.Render(req.page, req.side)
+			data, pointSize, err := source.Render(req.page, req.side, p.editor.tool == request.CropPDF)
 			var stopped stoppedPreviewError
-			result := renderedPage{failed: err != nil, stopped: errors.As(err, &stopped)}
+			result := renderedPage{pointSize: pointSize, failed: err != nil, stopped: errors.As(err, &stopped)}
 			if err == nil {
 				config, err := jpeg.DecodeConfig(bytes.NewReader(data))
 				result.failed = err != nil

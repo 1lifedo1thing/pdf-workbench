@@ -35,6 +35,13 @@ func Run(ctx context.Context, task request.Task, dst io.Writer) (err error) {
 
 	conf := model.NewDefaultConfiguration()
 	conf.Offline = true
+	if task.Tool == request.ImagesToPDF {
+		return importImages(ctx, task, conf, dst)
+	}
+	if task.Tool == request.PDFToImages {
+		_, err := ExportImages(ctx, task, dst, nil)
+		return err
+	}
 	switch task.Tool {
 	case request.SplitPDF:
 		conf.Cmd = model.SPLIT
@@ -46,6 +53,16 @@ func Run(ctx context.Context, task request.Task, dst io.Writer) (err error) {
 		conf.Cmd = model.ROTATE
 	case request.ReorderPDF:
 		conf.Cmd = model.COLLECT
+	case request.CompressPDF:
+		conf.Cmd = model.OPTIMIZE
+		conf.PreserveInfoDict = true
+		conf.WriteObjectStream, conf.WriteXRefStream = true, true
+	case request.WatermarkPDF, request.NumberPDF:
+		conf.Cmd = model.ADDWATERMARKS
+	case request.CropPDF:
+		conf.Cmd = model.CROP
+	case request.MetadataPDF:
+		conf.PreserveInfoDict = true
 	}
 	src, err := api.ReadValidateAndOptimize(ctx, task.Inputs[0], conf, nil)
 	if ctx.Err() != nil {
@@ -66,9 +83,32 @@ func Run(ctx context.Context, task request.Task, dst io.Writer) (err error) {
 			return failure.InvalidOptions
 		}
 		return writePages(ctx, src, task.Order, dst)
+	case request.CompressPDF:
+		if !task.Lossless {
+			if err := compressScans(ctx, src); err != nil {
+				return err
+			}
+		}
+	case request.WatermarkPDF:
+		if err := watermarkPDF(ctx, src, task); err != nil {
+			return err
+		}
+	case request.NumberPDF:
+		if err := numberPDF(ctx, src, task); err != nil {
+			return err
+		}
+	case request.CropPDF:
+		if err := cropPDF(ctx, src, task); err != nil {
+			return err
+		}
+	case request.MetadataPDF:
+		if err := editMetadata(ctx, src, task.Metadata); err != nil {
+			return err
+		}
 	default:
 		return editPages(ctx, src, task, dst)
 	}
+	return api.Write(ctx, src, dst, conf)
 }
 
 func editPages(ctx context.Context, src *model.Context, task request.Task, dst io.Writer) error {

@@ -2,7 +2,7 @@
   const base = new URL("./", document.currentScript.src);
   const resource = (name) => new URL(name, base);
   const pdfium = resource("__PDFIUM_WASM__");
-  const engines = [resource("__ENGINE_WASM__"), resource("__PREVIEW_WASM__"), pdfium];
+  const engines = [resource("__ENGINE_WASM__"), resource("__PREVIEW_WASM__"), pdfium, resource("__WATERMARK_FONT__")];
   const workerURL = resource("__PDF_WORKER__");
   const previewURL = resource("__PREVIEW_WORKER__");
   let compiledPDFium;
@@ -63,10 +63,13 @@
             });
           }
           await Promise.all(engines.map(async (engine) => {
-            const response = await fetch(engine, { priority: "low" });
-            const cached = response.ok && response.headers.get("X-PDF-Workbench-Cache") === "ready";
-            await response.body?.cancel();
-            if (!cached) throw new Error("Offline resource unavailable");
+            const response = await fetch(engine, {
+              priority: "low",
+              headers: { "X-PDF-Workbench-Prepare": "1" },
+            });
+            if (!response.ok || response.headers.get("X-PDF-Workbench-Cache") !== "ready") {
+              throw new Error("Offline resource unavailable");
+            }
           }));
           ready = true;
           if (!stopped) report("ready");
@@ -185,8 +188,8 @@
             queueMicrotask(fail);
           }
         },
-        render(page, side) {
-          if (!closed) worker.postMessage({ page, side });
+        render(page, side, geometry) {
+          if (!closed) worker.postMessage({ page, side, geometry });
         },
       };
     },

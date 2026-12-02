@@ -158,7 +158,7 @@ func (l *pageList) row(cx *core.Scope, row core.ListRow) core.Node {
 				return e.pageCheckbox(label, page)
 			},
 		})
-	default:
+	case request.RotatePDF, request.ExtractPDF, request.DeletePDF, request.CropPDF, request.NumberPDF, request.WatermarkPDF:
 		label := func() string {
 			if e.selected.Get()[page()] {
 				return locales.DeselectPage(cx, page())

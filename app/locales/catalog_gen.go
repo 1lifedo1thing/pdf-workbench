@@ -44,27 +44,29 @@ func For(cx *core.Scope) Messages {
 // its method, for the TSX declarations of the messages
 // (tsx.RegisterMessages).
 var Parameters = map[string][]string{
-	"TooMany":          {"count"},
-	"OpenFailed":       {"name"},
-	"ReadFailed":       {"name"},
-	"Page":             {"page"},
-	"PageCount":        {"count"},
-	"PageSelected":     {"count"},
-	"SelectPage":       {"page"},
-	"DeselectPage":     {"page"},
-	"SplitAfter":       {"page"},
-	"ClearSplitAfter":  {"page"},
-	"SplitParts":       {"count"},
-	"RotationLabel":    {"angle"},
-	"DragPage":         {"page"},
-	"MovePageUp":       {"page"},
-	"MovePageDown":     {"page"},
-	"RetryPage":        {"page"},
-	"PreviewPage":      {"page"},
-	"PreviewPosition":  {"page", "total"},
-	"SettingsVersion":  {"version"},
-	"LatestStable":     {"tag"},
-	"PreviewMergeFile": {"name"},
+	"TooMany":             {"count"},
+	"OpenFailed":          {"name"},
+	"ReadFailed":          {"name"},
+	"Page":                {"page"},
+	"PageCount":           {"count"},
+	"PageSelected":        {"count"},
+	"SelectPage":          {"page"},
+	"DeselectPage":        {"page"},
+	"SplitAfter":          {"page"},
+	"ClearSplitAfter":     {"page"},
+	"SplitParts":          {"count"},
+	"RotationLabel":       {"angle"},
+	"DragPage":            {"page"},
+	"MovePageUp":          {"page"},
+	"MovePageDown":        {"page"},
+	"RetryPage":           {"page"},
+	"PreviewPage":         {"page"},
+	"PreviewPosition":     {"page", "total"},
+	"SettingsVersion":     {"version"},
+	"LatestStable":        {"tag"},
+	"PreviewMergeFile":    {"name"},
+	"CompressionSizes":    {"before", "after", "percent"},
+	"CompressionOriginal": {"size"},
 }
 
 // Translation is a language's messages another package supplies:
@@ -72,28 +74,30 @@ var Parameters = map[string][]string{
 // of the others; a key or a field left out leaves the message to the
 // catalog.
 type Translation struct {
-	Texts            map[string]string
-	TooMany          func(count int) string
-	OpenFailed       func(name string) string
-	ReadFailed       func(name string) string
-	Page             func(page int) string
-	PageCount        func(count int) string
-	PageSelected     func(count int) string
-	SelectPage       func(page int) string
-	DeselectPage     func(page int) string
-	SplitAfter       func(page int) string
-	ClearSplitAfter  func(page int) string
-	SplitParts       func(count int) string
-	RotationLabel    func(angle int) string
-	DragPage         func(page int) string
-	MovePageUp       func(page int) string
-	MovePageDown     func(page int) string
-	RetryPage        func(page int) string
-	PreviewPage      func(page int) string
-	PreviewPosition  func(page int, total int) string
-	SettingsVersion  func(version string) string
-	LatestStable     func(tag string) string
-	PreviewMergeFile func(name string) string
+	Texts               map[string]string
+	TooMany             func(count int) string
+	OpenFailed          func(name string) string
+	ReadFailed          func(name string) string
+	Page                func(page int) string
+	PageCount           func(count int) string
+	PageSelected        func(count int) string
+	SelectPage          func(page int) string
+	DeselectPage        func(page int) string
+	SplitAfter          func(page int) string
+	ClearSplitAfter     func(page int) string
+	SplitParts          func(count int) string
+	RotationLabel       func(angle int) string
+	DragPage            func(page int) string
+	MovePageUp          func(page int) string
+	MovePageDown        func(page int) string
+	RetryPage           func(page int) string
+	PreviewPage         func(page int) string
+	PreviewPosition     func(page int, total int) string
+	SettingsVersion     func(version string) string
+	LatestStable        func(tag string) string
+	PreviewMergeFile    func(name string) string
+	CompressionSizes    func(before string, after string, percent string) string
+	CompressionOriginal func(size string) string
 }
 
 var supplied = map[string]Translation{}
@@ -210,6 +214,67 @@ const (
 	textOpenUpdate
 	textReleaseHistory
 	textChooseMergePreview
+	textCompressTitle
+	textCompressDescription
+	textWatermarkTitle
+	textWatermarkDescription
+	textNumbersTitle
+	textNumbersDescription
+	textCropTitle
+	textCropDescription
+	textMetadataTitle
+	textMetadataDescription
+	textImagesImportTitle
+	textImagesImportDescription
+	textImagesExportTitle
+	textImagesExportDescription
+	textAddImages
+	textChooseImages
+	textImageOrder
+	textInvalidImage
+	textImageTooLarge
+	textUnsupportedText
+	textCompressMode
+	textBalanced
+	textLossless
+	textSaveOriginal
+	textWatermarkType
+	textWatermarkText
+	textWatermarkImage
+	textTextType
+	textImageType
+	textToolPosition
+	textPositionCenter
+	textPositionTL
+	textPositionTR
+	textPositionBL
+	textPositionBC
+	textPositionBR
+	textWatermarkAngle
+	textWatermarkOpacity
+	textWatermarkSize
+	textNumberStart
+	textNumberFormat
+	textCropTop
+	textCropRight
+	textCropBottom
+	textCropLeft
+	textCropNote
+	textCropOutside
+	textAllPagesDefault
+	textMetaTitle
+	textMetaAuthor
+	textMetaSubject
+	textMetaKeywords
+	textMetaKeep
+	textMetaSet
+	textMetaClear
+	textPaperSize
+	textPaperMargin
+	textImageFormat
+	textImageDPI
+	textGenerateImages
+	textSaveImage
 	numTexts
 )
 
@@ -326,6 +391,67 @@ var keyOfText = [numTexts]string{
 	"openUpdate",
 	"releaseHistory",
 	"chooseMergePreview",
+	"compressTitle",
+	"compressDescription",
+	"watermarkTitle",
+	"watermarkDescription",
+	"numbersTitle",
+	"numbersDescription",
+	"cropTitle",
+	"cropDescription",
+	"metadataTitle",
+	"metadataDescription",
+	"imagesImportTitle",
+	"imagesImportDescription",
+	"imagesExportTitle",
+	"imagesExportDescription",
+	"addImages",
+	"chooseImages",
+	"imageOrder",
+	"invalidImage",
+	"imageTooLarge",
+	"unsupportedText",
+	"compressMode",
+	"balanced",
+	"lossless",
+	"saveOriginal",
+	"watermarkType",
+	"watermarkText",
+	"watermarkImage",
+	"textType",
+	"imageType",
+	"toolPosition",
+	"positionCenter",
+	"positionTL",
+	"positionTR",
+	"positionBL",
+	"positionBC",
+	"positionBR",
+	"watermarkAngle",
+	"watermarkOpacity",
+	"watermarkSize",
+	"numberStart",
+	"numberFormat",
+	"cropTop",
+	"cropRight",
+	"cropBottom",
+	"cropLeft",
+	"cropNote",
+	"cropOutside",
+	"allPagesDefault",
+	"metaTitle",
+	"metaAuthor",
+	"metaSubject",
+	"metaKeywords",
+	"metaKeep",
+	"metaSet",
+	"metaClear",
+	"paperSize",
+	"paperMargin",
+	"imageFormat",
+	"imageDPI",
+	"generateImages",
+	"saveImage",
 }
 
 // textsZhHans are the messages without arguments in zh-Hans.
@@ -439,7 +565,68 @@ var textsZhHans = i18n.NewTexts(""+
 	"无法检查更新，请重试。"+
 	"查看新版"+
 	"发布记录"+
-	"在合并列表中选择一个文件进行预览。",
+	"在合并列表中选择一个文件进行预览。"+
+	"压缩 PDF"+
+	"缩小 PDF 和扫描件的体积。"+
+	"添加水印"+
+	"为指定页面添加文字或图片水印。"+
+	"添加页码"+
+	"按顺序为全部或所选页面添加页码。"+
+	"裁剪 PDF"+
+	"在页面预览中调整四边的裁剪量。"+
+	"编辑 PDF 文档信息"+
+	"设置或清空标题、作者、主题和关键词。"+
+	"图片转 PDF"+
+	"将 JPEG 和 PNG 图片按顺序合成一份 PDF。"+
+	"PDF 转图片"+
+	"以指定分辨率将页面导出为 PNG 或 JPEG。"+
+	"添加图片"+
+	"最多选择 32 张 PNG 或 JPEG 图片。"+
+	"图片将按这个顺序写入 PDF。"+
+	"图片已损坏或格式不受支持。请选择 PNG 或 JPEG 图片。"+
+	"图片超过尺寸限制。请选择较小的图片，或降低导出分辨率。"+
+	"水印含有内置字体无法显示的字符。"+
+	"压缩方式"+
+	"均衡"+
+	"无损"+
+	"保存原文件"+
+	"水印类型"+
+	"水印文字"+
+	"选择水印图片"+
+	"文字"+
+	"图片"+
+	"位置"+
+	"居中"+
+	"左上"+
+	"右上"+
+	"左下"+
+	"底部居中"+
+	"右下"+
+	"旋转角度（度）"+
+	"透明度（%）"+
+	"相对页面大小（%）"+
+	"起始页码"+
+	"页码格式"+
+	"上（毫米）"+
+	"右（毫米）"+
+	"下（毫米）"+
+	"左（毫米）"+
+	"裁剪只调整可见区域，区域外的内容仍保留在 PDF 中。"+
+	"当前裁剪量会使此页没有可见区域。"+
+	"当前应用到全部页面。勾选页面可限定范围。"+
+	"标题"+
+	"作者"+
+	"主题"+
+	"关键词"+
+	"保留"+
+	"设置"+
+	"清空"+
+	"纸张尺寸"+
+	"页边距（毫米）"+
+	"图片格式"+
+	"分辨率"+
+	"生成图片"+
+	"保存图片",
 	[]uint16{
 		12,
 		9,
@@ -551,6 +738,67 @@ var textsZhHans = i18n.NewTexts(""+
 		12,
 		12,
 		51,
+		10,
+		35,
+		12,
+		45,
+		12,
+		48,
+		10,
+		45,
+		23,
+		54,
+		13,
+		51,
+		13,
+		52,
+		12,
+		42,
+		37,
+		71,
+		81,
+		48,
+		12,
+		6,
+		6,
+		15,
+		12,
+		12,
+		18,
+		6,
+		6,
+		6,
+		6,
+		6,
+		6,
+		6,
+		12,
+		6,
+		21,
+		16,
+		25,
+		12,
+		12,
+		15,
+		15,
+		15,
+		15,
+		71,
+		48,
+		60,
+		6,
+		6,
+		6,
+		9,
+		6,
+		6,
+		6,
+		12,
+		21,
+		12,
+		9,
+		12,
+		12,
 	})
 
 // textsEn are the messages without arguments in en.
@@ -664,7 +912,68 @@ var textsEn = i18n.NewTexts(""+
 	"Could not check for updates. Try again."+
 	"View release"+
 	"Release history"+
-	"Select a file in the merge list to preview it.",
+	"Select a file in the merge list to preview it."+
+	"Compress PDF"+
+	"Reduce the size of PDFs and scanned documents."+
+	"Add Watermark"+
+	"Apply text or an image to selected pages."+
+	"Add Page Numbers"+
+	"Number all or selected pages in order."+
+	"Crop PDF"+
+	"Trim each edge with a page preview."+
+	"Edit PDF Metadata"+
+	"Set or clear the title, author, subject and keywords."+
+	"Images to PDF"+
+	"Arrange JPEG and PNG images into one PDF."+
+	"PDF to Images"+
+	"Export pages as PNG or JPEG at the chosen resolution."+
+	"Add images"+
+	"Select up to 32 PNG or JPEG images."+
+	"Images appear in this order in the PDF."+
+	"The image is damaged or uses an unsupported format. Choose a PNG or JPEG image."+
+	"The image exceeds the size limit. Choose a smaller image or lower the export DPI."+
+	"The watermark includes characters the bundled font cannot display."+
+	"Compression mode"+
+	"Balanced"+
+	"Lossless"+
+	"Save original"+
+	"Watermark type"+
+	"Watermark text"+
+	"Pick watermark image"+
+	"Text"+
+	"Image"+
+	"Position"+
+	"Center"+
+	"Top left"+
+	"Top right"+
+	"Bottom left"+
+	"Bottom center"+
+	"Bottom right"+
+	"Rotation (degrees)"+
+	"Opacity (%)"+
+	"Size relative to the page (%)"+
+	"Start at"+
+	"Page number format"+
+	"Top (mm)"+
+	"Right (mm)"+
+	"Bottom (mm)"+
+	"Left (mm)"+
+	"Cropping changes the visible area. Content outside it remains in the PDF."+
+	"These margins leave no visible area on this page."+
+	"All pages. Select pages to limit the operation."+
+	"Title"+
+	"Author"+
+	"Subject"+
+	"Keywords"+
+	"Keep"+
+	"Set"+
+	"Clear"+
+	"Paper size"+
+	"Margin (mm)"+
+	"Image format"+
+	"Resolution"+
+	"Generate images"+
+	"Save image",
 	[]uint16{
 		13,
 		10,
@@ -776,6 +1085,67 @@ var textsEn = i18n.NewTexts(""+
 		12,
 		15,
 		46,
+		12,
+		46,
+		13,
+		41,
+		16,
+		38,
+		8,
+		35,
+		17,
+		53,
+		13,
+		41,
+		13,
+		53,
+		10,
+		35,
+		39,
+		79,
+		81,
+		66,
+		16,
+		8,
+		8,
+		13,
+		14,
+		14,
+		20,
+		4,
+		5,
+		8,
+		6,
+		8,
+		9,
+		11,
+		13,
+		12,
+		18,
+		11,
+		29,
+		8,
+		18,
+		8,
+		10,
+		11,
+		9,
+		73,
+		49,
+		47,
+		5,
+		6,
+		7,
+		8,
+		4,
+		3,
+		5,
+		10,
+		11,
+		12,
+		10,
+		15,
+		10,
 	})
 
 // texts returns the messages without arguments in lang, nil for a
@@ -894,6 +1264,12 @@ func Supply(lang string, t Translation) {
 	}
 	if t.PreviewMergeFile != nil {
 		s.PreviewMergeFile = t.PreviewMergeFile
+	}
+	if t.CompressionSizes != nil {
+		s.CompressionSizes = t.CompressionSizes
+	}
+	if t.CompressionOriginal != nil {
+		s.CompressionOriginal = t.CompressionOriginal
 	}
 	supplied[lang] = s
 	Catalog.Add(lang)
@@ -2168,3 +2544,478 @@ func (msgs Messages) PreviewMergeFile(name string) string {
 		}
 	}
 }
+
+// CompressTitle says "压缩 PDF"
+// in the language the app shows under cx.
+func CompressTitle(cx *core.Scope) string { return For(cx).CompressTitle() }
+
+// CompressTitle is the package's CompressTitle in the language of msgs.
+func (msgs Messages) CompressTitle() string { return msgs.text(textCompressTitle) }
+
+// CompressDescription says "缩小 PDF 和扫描件的体积。"
+// in the language the app shows under cx.
+func CompressDescription(cx *core.Scope) string { return For(cx).CompressDescription() }
+
+// CompressDescription is the package's CompressDescription in the language of msgs.
+func (msgs Messages) CompressDescription() string { return msgs.text(textCompressDescription) }
+
+// WatermarkTitle says "添加水印"
+// in the language the app shows under cx.
+func WatermarkTitle(cx *core.Scope) string { return For(cx).WatermarkTitle() }
+
+// WatermarkTitle is the package's WatermarkTitle in the language of msgs.
+func (msgs Messages) WatermarkTitle() string { return msgs.text(textWatermarkTitle) }
+
+// WatermarkDescription says "为指定页面添加文字或图片水印。"
+// in the language the app shows under cx.
+func WatermarkDescription(cx *core.Scope) string { return For(cx).WatermarkDescription() }
+
+// WatermarkDescription is the package's WatermarkDescription in the language of msgs.
+func (msgs Messages) WatermarkDescription() string { return msgs.text(textWatermarkDescription) }
+
+// NumbersTitle says "添加页码"
+// in the language the app shows under cx.
+func NumbersTitle(cx *core.Scope) string { return For(cx).NumbersTitle() }
+
+// NumbersTitle is the package's NumbersTitle in the language of msgs.
+func (msgs Messages) NumbersTitle() string { return msgs.text(textNumbersTitle) }
+
+// NumbersDescription says "按顺序为全部或所选页面添加页码。"
+// in the language the app shows under cx.
+func NumbersDescription(cx *core.Scope) string { return For(cx).NumbersDescription() }
+
+// NumbersDescription is the package's NumbersDescription in the language of msgs.
+func (msgs Messages) NumbersDescription() string { return msgs.text(textNumbersDescription) }
+
+// CropTitle says "裁剪 PDF"
+// in the language the app shows under cx.
+func CropTitle(cx *core.Scope) string { return For(cx).CropTitle() }
+
+// CropTitle is the package's CropTitle in the language of msgs.
+func (msgs Messages) CropTitle() string { return msgs.text(textCropTitle) }
+
+// CropDescription says "在页面预览中调整四边的裁剪量。"
+// in the language the app shows under cx.
+func CropDescription(cx *core.Scope) string { return For(cx).CropDescription() }
+
+// CropDescription is the package's CropDescription in the language of msgs.
+func (msgs Messages) CropDescription() string { return msgs.text(textCropDescription) }
+
+// MetadataTitle says "编辑 PDF 文档信息"
+// in the language the app shows under cx.
+func MetadataTitle(cx *core.Scope) string { return For(cx).MetadataTitle() }
+
+// MetadataTitle is the package's MetadataTitle in the language of msgs.
+func (msgs Messages) MetadataTitle() string { return msgs.text(textMetadataTitle) }
+
+// MetadataDescription says "设置或清空标题、作者、主题和关键词。"
+// in the language the app shows under cx.
+func MetadataDescription(cx *core.Scope) string { return For(cx).MetadataDescription() }
+
+// MetadataDescription is the package's MetadataDescription in the language of msgs.
+func (msgs Messages) MetadataDescription() string { return msgs.text(textMetadataDescription) }
+
+// ImagesImportTitle says "图片转 PDF"
+// in the language the app shows under cx.
+func ImagesImportTitle(cx *core.Scope) string { return For(cx).ImagesImportTitle() }
+
+// ImagesImportTitle is the package's ImagesImportTitle in the language of msgs.
+func (msgs Messages) ImagesImportTitle() string { return msgs.text(textImagesImportTitle) }
+
+// ImagesImportDescription says "将 JPEG 和 PNG 图片按顺序合成一份 PDF。"
+// in the language the app shows under cx.
+func ImagesImportDescription(cx *core.Scope) string { return For(cx).ImagesImportDescription() }
+
+// ImagesImportDescription is the package's ImagesImportDescription in the language of msgs.
+func (msgs Messages) ImagesImportDescription() string { return msgs.text(textImagesImportDescription) }
+
+// ImagesExportTitle says "PDF 转图片"
+// in the language the app shows under cx.
+func ImagesExportTitle(cx *core.Scope) string { return For(cx).ImagesExportTitle() }
+
+// ImagesExportTitle is the package's ImagesExportTitle in the language of msgs.
+func (msgs Messages) ImagesExportTitle() string { return msgs.text(textImagesExportTitle) }
+
+// ImagesExportDescription says "以指定分辨率将页面导出为 PNG 或 JPEG。"
+// in the language the app shows under cx.
+func ImagesExportDescription(cx *core.Scope) string { return For(cx).ImagesExportDescription() }
+
+// ImagesExportDescription is the package's ImagesExportDescription in the language of msgs.
+func (msgs Messages) ImagesExportDescription() string { return msgs.text(textImagesExportDescription) }
+
+// AddImages says "添加图片"
+// in the language the app shows under cx.
+func AddImages(cx *core.Scope) string { return For(cx).AddImages() }
+
+// AddImages is the package's AddImages in the language of msgs.
+func (msgs Messages) AddImages() string { return msgs.text(textAddImages) }
+
+// ChooseImages says "最多选择 32 张 PNG 或 JPEG 图片。"
+// in the language the app shows under cx.
+func ChooseImages(cx *core.Scope) string { return For(cx).ChooseImages() }
+
+// ChooseImages is the package's ChooseImages in the language of msgs.
+func (msgs Messages) ChooseImages() string { return msgs.text(textChooseImages) }
+
+// ImageOrder says "图片将按这个顺序写入 PDF。"
+// in the language the app shows under cx.
+func ImageOrder(cx *core.Scope) string { return For(cx).ImageOrder() }
+
+// ImageOrder is the package's ImageOrder in the language of msgs.
+func (msgs Messages) ImageOrder() string { return msgs.text(textImageOrder) }
+
+// InvalidImage says "图片已损坏或格式不受支持。请选择 PNG 或 JPEG 图片。"
+// in the language the app shows under cx.
+func InvalidImage(cx *core.Scope) string { return For(cx).InvalidImage() }
+
+// InvalidImage is the package's InvalidImage in the language of msgs.
+func (msgs Messages) InvalidImage() string { return msgs.text(textInvalidImage) }
+
+// ImageTooLarge says "图片超过尺寸限制。请选择较小的图片，或降低导出分辨率。"
+// in the language the app shows under cx.
+func ImageTooLarge(cx *core.Scope) string { return For(cx).ImageTooLarge() }
+
+// ImageTooLarge is the package's ImageTooLarge in the language of msgs.
+func (msgs Messages) ImageTooLarge() string { return msgs.text(textImageTooLarge) }
+
+// UnsupportedText says "水印含有内置字体无法显示的字符。"
+// in the language the app shows under cx.
+func UnsupportedText(cx *core.Scope) string { return For(cx).UnsupportedText() }
+
+// UnsupportedText is the package's UnsupportedText in the language of msgs.
+func (msgs Messages) UnsupportedText() string { return msgs.text(textUnsupportedText) }
+
+// CompressMode says "压缩方式"
+// in the language the app shows under cx.
+func CompressMode(cx *core.Scope) string { return For(cx).CompressMode() }
+
+// CompressMode is the package's CompressMode in the language of msgs.
+func (msgs Messages) CompressMode() string { return msgs.text(textCompressMode) }
+
+// Balanced says "均衡"
+// in the language the app shows under cx.
+func Balanced(cx *core.Scope) string { return For(cx).Balanced() }
+
+// Balanced is the package's Balanced in the language of msgs.
+func (msgs Messages) Balanced() string { return msgs.text(textBalanced) }
+
+// Lossless says "无损"
+// in the language the app shows under cx.
+func Lossless(cx *core.Scope) string { return For(cx).Lossless() }
+
+// Lossless is the package's Lossless in the language of msgs.
+func (msgs Messages) Lossless() string { return msgs.text(textLossless) }
+
+// CompressionSizes says "{before} → {after}，缩小 {percent}%"
+// in the language the app shows under cx.
+func CompressionSizes(cx *core.Scope, before string, after string, percent string) string {
+	return For(cx).CompressionSizes(before, after, percent)
+}
+
+// CompressionSizes is the package's CompressionSizes in the language of msgs.
+func (msgs Messages) CompressionSizes(before string, after string, percent string) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.CompressionSizes(before, after, percent))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].CompressionSizes; f != nil {
+			return f(before, after, percent)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return msgs.arg(before) + " → " + msgs.arg(after) + "，缩小 " + msgs.arg(percent) + "%"
+		case "en":
+			return before + " → " + after + " · " + percent + "% smaller"
+		}
+	}
+}
+
+// CompressionOriginal says "{size}，体积未缩小，可下载原文件。"
+// in the language the app shows under cx.
+func CompressionOriginal(cx *core.Scope, size string) string {
+	return For(cx).CompressionOriginal(size)
+}
+
+// CompressionOriginal is the package's CompressionOriginal in the language of msgs.
+func (msgs Messages) CompressionOriginal(size string) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.CompressionOriginal(size))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].CompressionOriginal; f != nil {
+			return f(size)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return msgs.arg(size) + "，体积未缩小，可下载原文件。"
+		case "en":
+			return size + " · No size reduction. The original is ready to download."
+		}
+	}
+}
+
+// SaveOriginal says "保存原文件"
+// in the language the app shows under cx.
+func SaveOriginal(cx *core.Scope) string { return For(cx).SaveOriginal() }
+
+// SaveOriginal is the package's SaveOriginal in the language of msgs.
+func (msgs Messages) SaveOriginal() string { return msgs.text(textSaveOriginal) }
+
+// WatermarkType says "水印类型"
+// in the language the app shows under cx.
+func WatermarkType(cx *core.Scope) string { return For(cx).WatermarkType() }
+
+// WatermarkType is the package's WatermarkType in the language of msgs.
+func (msgs Messages) WatermarkType() string { return msgs.text(textWatermarkType) }
+
+// WatermarkText says "水印文字"
+// in the language the app shows under cx.
+func WatermarkText(cx *core.Scope) string { return For(cx).WatermarkText() }
+
+// WatermarkText is the package's WatermarkText in the language of msgs.
+func (msgs Messages) WatermarkText() string { return msgs.text(textWatermarkText) }
+
+// WatermarkImage says "选择水印图片"
+// in the language the app shows under cx.
+func WatermarkImage(cx *core.Scope) string { return For(cx).WatermarkImage() }
+
+// WatermarkImage is the package's WatermarkImage in the language of msgs.
+func (msgs Messages) WatermarkImage() string { return msgs.text(textWatermarkImage) }
+
+// TextType says "文字"
+// in the language the app shows under cx.
+func TextType(cx *core.Scope) string { return For(cx).TextType() }
+
+// TextType is the package's TextType in the language of msgs.
+func (msgs Messages) TextType() string { return msgs.text(textTextType) }
+
+// ImageType says "图片"
+// in the language the app shows under cx.
+func ImageType(cx *core.Scope) string { return For(cx).ImageType() }
+
+// ImageType is the package's ImageType in the language of msgs.
+func (msgs Messages) ImageType() string { return msgs.text(textImageType) }
+
+// ToolPosition says "位置"
+// in the language the app shows under cx.
+func ToolPosition(cx *core.Scope) string { return For(cx).ToolPosition() }
+
+// ToolPosition is the package's ToolPosition in the language of msgs.
+func (msgs Messages) ToolPosition() string { return msgs.text(textToolPosition) }
+
+// PositionCenter says "居中"
+// in the language the app shows under cx.
+func PositionCenter(cx *core.Scope) string { return For(cx).PositionCenter() }
+
+// PositionCenter is the package's PositionCenter in the language of msgs.
+func (msgs Messages) PositionCenter() string { return msgs.text(textPositionCenter) }
+
+// PositionTL says "左上"
+// in the language the app shows under cx.
+func PositionTL(cx *core.Scope) string { return For(cx).PositionTL() }
+
+// PositionTL is the package's PositionTL in the language of msgs.
+func (msgs Messages) PositionTL() string { return msgs.text(textPositionTL) }
+
+// PositionTR says "右上"
+// in the language the app shows under cx.
+func PositionTR(cx *core.Scope) string { return For(cx).PositionTR() }
+
+// PositionTR is the package's PositionTR in the language of msgs.
+func (msgs Messages) PositionTR() string { return msgs.text(textPositionTR) }
+
+// PositionBL says "左下"
+// in the language the app shows under cx.
+func PositionBL(cx *core.Scope) string { return For(cx).PositionBL() }
+
+// PositionBL is the package's PositionBL in the language of msgs.
+func (msgs Messages) PositionBL() string { return msgs.text(textPositionBL) }
+
+// PositionBC says "底部居中"
+// in the language the app shows under cx.
+func PositionBC(cx *core.Scope) string { return For(cx).PositionBC() }
+
+// PositionBC is the package's PositionBC in the language of msgs.
+func (msgs Messages) PositionBC() string { return msgs.text(textPositionBC) }
+
+// PositionBR says "右下"
+// in the language the app shows under cx.
+func PositionBR(cx *core.Scope) string { return For(cx).PositionBR() }
+
+// PositionBR is the package's PositionBR in the language of msgs.
+func (msgs Messages) PositionBR() string { return msgs.text(textPositionBR) }
+
+// WatermarkAngle says "旋转角度（度）"
+// in the language the app shows under cx.
+func WatermarkAngle(cx *core.Scope) string { return For(cx).WatermarkAngle() }
+
+// WatermarkAngle is the package's WatermarkAngle in the language of msgs.
+func (msgs Messages) WatermarkAngle() string { return msgs.text(textWatermarkAngle) }
+
+// WatermarkOpacity says "透明度（%）"
+// in the language the app shows under cx.
+func WatermarkOpacity(cx *core.Scope) string { return For(cx).WatermarkOpacity() }
+
+// WatermarkOpacity is the package's WatermarkOpacity in the language of msgs.
+func (msgs Messages) WatermarkOpacity() string { return msgs.text(textWatermarkOpacity) }
+
+// WatermarkSize says "相对页面大小（%）"
+// in the language the app shows under cx.
+func WatermarkSize(cx *core.Scope) string { return For(cx).WatermarkSize() }
+
+// WatermarkSize is the package's WatermarkSize in the language of msgs.
+func (msgs Messages) WatermarkSize() string { return msgs.text(textWatermarkSize) }
+
+// NumberStart says "起始页码"
+// in the language the app shows under cx.
+func NumberStart(cx *core.Scope) string { return For(cx).NumberStart() }
+
+// NumberStart is the package's NumberStart in the language of msgs.
+func (msgs Messages) NumberStart() string { return msgs.text(textNumberStart) }
+
+// NumberFormat says "页码格式"
+// in the language the app shows under cx.
+func NumberFormat(cx *core.Scope) string { return For(cx).NumberFormat() }
+
+// NumberFormat is the package's NumberFormat in the language of msgs.
+func (msgs Messages) NumberFormat() string { return msgs.text(textNumberFormat) }
+
+// CropTop says "上（毫米）"
+// in the language the app shows under cx.
+func CropTop(cx *core.Scope) string { return For(cx).CropTop() }
+
+// CropTop is the package's CropTop in the language of msgs.
+func (msgs Messages) CropTop() string { return msgs.text(textCropTop) }
+
+// CropRight says "右（毫米）"
+// in the language the app shows under cx.
+func CropRight(cx *core.Scope) string { return For(cx).CropRight() }
+
+// CropRight is the package's CropRight in the language of msgs.
+func (msgs Messages) CropRight() string { return msgs.text(textCropRight) }
+
+// CropBottom says "下（毫米）"
+// in the language the app shows under cx.
+func CropBottom(cx *core.Scope) string { return For(cx).CropBottom() }
+
+// CropBottom is the package's CropBottom in the language of msgs.
+func (msgs Messages) CropBottom() string { return msgs.text(textCropBottom) }
+
+// CropLeft says "左（毫米）"
+// in the language the app shows under cx.
+func CropLeft(cx *core.Scope) string { return For(cx).CropLeft() }
+
+// CropLeft is the package's CropLeft in the language of msgs.
+func (msgs Messages) CropLeft() string { return msgs.text(textCropLeft) }
+
+// CropNote says "裁剪只调整可见区域，区域外的内容仍保留在 PDF 中。"
+// in the language the app shows under cx.
+func CropNote(cx *core.Scope) string { return For(cx).CropNote() }
+
+// CropNote is the package's CropNote in the language of msgs.
+func (msgs Messages) CropNote() string { return msgs.text(textCropNote) }
+
+// CropOutside says "当前裁剪量会使此页没有可见区域。"
+// in the language the app shows under cx.
+func CropOutside(cx *core.Scope) string { return For(cx).CropOutside() }
+
+// CropOutside is the package's CropOutside in the language of msgs.
+func (msgs Messages) CropOutside() string { return msgs.text(textCropOutside) }
+
+// AllPagesDefault says "当前应用到全部页面。勾选页面可限定范围。"
+// in the language the app shows under cx.
+func AllPagesDefault(cx *core.Scope) string { return For(cx).AllPagesDefault() }
+
+// AllPagesDefault is the package's AllPagesDefault in the language of msgs.
+func (msgs Messages) AllPagesDefault() string { return msgs.text(textAllPagesDefault) }
+
+// MetaTitle says "标题"
+// in the language the app shows under cx.
+func MetaTitle(cx *core.Scope) string { return For(cx).MetaTitle() }
+
+// MetaTitle is the package's MetaTitle in the language of msgs.
+func (msgs Messages) MetaTitle() string { return msgs.text(textMetaTitle) }
+
+// MetaAuthor says "作者"
+// in the language the app shows under cx.
+func MetaAuthor(cx *core.Scope) string { return For(cx).MetaAuthor() }
+
+// MetaAuthor is the package's MetaAuthor in the language of msgs.
+func (msgs Messages) MetaAuthor() string { return msgs.text(textMetaAuthor) }
+
+// MetaSubject says "主题"
+// in the language the app shows under cx.
+func MetaSubject(cx *core.Scope) string { return For(cx).MetaSubject() }
+
+// MetaSubject is the package's MetaSubject in the language of msgs.
+func (msgs Messages) MetaSubject() string { return msgs.text(textMetaSubject) }
+
+// MetaKeywords says "关键词"
+// in the language the app shows under cx.
+func MetaKeywords(cx *core.Scope) string { return For(cx).MetaKeywords() }
+
+// MetaKeywords is the package's MetaKeywords in the language of msgs.
+func (msgs Messages) MetaKeywords() string { return msgs.text(textMetaKeywords) }
+
+// MetaKeep says "保留"
+// in the language the app shows under cx.
+func MetaKeep(cx *core.Scope) string { return For(cx).MetaKeep() }
+
+// MetaKeep is the package's MetaKeep in the language of msgs.
+func (msgs Messages) MetaKeep() string { return msgs.text(textMetaKeep) }
+
+// MetaSet says "设置"
+// in the language the app shows under cx.
+func MetaSet(cx *core.Scope) string { return For(cx).MetaSet() }
+
+// MetaSet is the package's MetaSet in the language of msgs.
+func (msgs Messages) MetaSet() string { return msgs.text(textMetaSet) }
+
+// MetaClear says "清空"
+// in the language the app shows under cx.
+func MetaClear(cx *core.Scope) string { return For(cx).MetaClear() }
+
+// MetaClear is the package's MetaClear in the language of msgs.
+func (msgs Messages) MetaClear() string { return msgs.text(textMetaClear) }
+
+// PaperSize says "纸张尺寸"
+// in the language the app shows under cx.
+func PaperSize(cx *core.Scope) string { return For(cx).PaperSize() }
+
+// PaperSize is the package's PaperSize in the language of msgs.
+func (msgs Messages) PaperSize() string { return msgs.text(textPaperSize) }
+
+// PaperMargin says "页边距（毫米）"
+// in the language the app shows under cx.
+func PaperMargin(cx *core.Scope) string { return For(cx).PaperMargin() }
+
+// PaperMargin is the package's PaperMargin in the language of msgs.
+func (msgs Messages) PaperMargin() string { return msgs.text(textPaperMargin) }
+
+// ImageFormat says "图片格式"
+// in the language the app shows under cx.
+func ImageFormat(cx *core.Scope) string { return For(cx).ImageFormat() }
+
+// ImageFormat is the package's ImageFormat in the language of msgs.
+func (msgs Messages) ImageFormat() string { return msgs.text(textImageFormat) }
+
+// ImageDPI says "分辨率"
+// in the language the app shows under cx.
+func ImageDPI(cx *core.Scope) string { return For(cx).ImageDPI() }
+
+// ImageDPI is the package's ImageDPI in the language of msgs.
+func (msgs Messages) ImageDPI() string { return msgs.text(textImageDPI) }
+
+// GenerateImages says "生成图片"
+// in the language the app shows under cx.
+func GenerateImages(cx *core.Scope) string { return For(cx).GenerateImages() }
+
+// GenerateImages is the package's GenerateImages in the language of msgs.
+func (msgs Messages) GenerateImages() string { return msgs.text(textGenerateImages) }
+
+// SaveImage says "保存图片"
+// in the language the app shows under cx.
+func SaveImage(cx *core.Scope) string { return For(cx).SaveImage() }
+
+// SaveImage is the package's SaveImage in the language of msgs.
+func (msgs Messages) SaveImage() string { return msgs.text(textSaveImage) }

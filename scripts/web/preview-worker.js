@@ -58,8 +58,8 @@ self.onmessage = async ({ data }) => {
     }
     self.onmessage = async ({ data: { page, side } }) => {
       try {
-        const image = await direct.render(page, side);
-        self.postMessage({ image }, [image]);
+        const rendered = await direct.render(page, { side });
+        self.postMessage(rendered, [rendered.image]);
       } catch (error) {
         console.error(error);
         self.postMessage({ error: "previewFailed" });

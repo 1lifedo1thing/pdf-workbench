@@ -1,6 +1,6 @@
 # PDF工作台 · PDF Workbench
 
-在浏览器或原生客户端中合并、拆分、提取、删除、旋转和重排 PDF 页面。合并每次可选择 2 至 32 份 PDF，其余工具每次选择一份 PDF。文件、缩略图和处理结果都在当前设备上处理。
+在浏览器或原生客户端中整理、压缩和裁剪 PDF，添加水印、页码，编辑文档信息，也可在 PDF 与图片之间转换。文件、缩略图和处理结果均在当前设备上处理。
 
 [在线体验](https://hanxi.cc/pdf-workbench/app/?lang=zh-Hans) · [项目首页](https://hanxi.cc/pdf-workbench/) · [使用文档](https://hanxi.cc/pdf-workbench/docs/) · [English docs](https://hanxi.cc/pdf-workbench/en/docs/) · [下载客户端](https://github.com/hanxi/pdf-workbench/releases)
 
@@ -8,7 +8,7 @@
 
 ## Web 版
 
-从首页选择工具，添加 PDF，调整文件顺序或页面，然后生成并保存结果。
+从首页选择工具，添加 PDF 或图片，调整选项，然后生成并保存结果。
 
 | 工具 | 操作与结果 |
 |---|---|
@@ -18,8 +18,14 @@
 | 删除 | 多选要删除的页面，保留至少一页后生成 PDF。 |
 | 旋转 | 多选页面，预览并应用顺时针 90°、180° 或 270° 旋转。 |
 | 重排 | 用鼠标拖动把手，在触屏上长按把手后拖动，或使用「上移」「下移」调整页序。 |
+| 压缩 | 均衡模式缩小兼容的内嵌 JPEG 扫描图像，无损模式仅优化结构。导出后可查看压缩前后大小。 |
+| 水印、页码 | 为全部或所选页面添加中英文水印、PNG/JPEG 水印或连续页码。 |
+| 裁剪 | 通过预览调整四边，PDF 中保留可见区域外的内容。 |
+| 文档信息 | 保留、设置或清空标题、作者、主题和关键词。 |
+| 图片转 PDF | 按队列顺序将 1 至 32 张 PNG 或 JPEG 排成 PDF。 |
+| PDF 转图片 | 选择 PNG 或 JPEG 和输出分辨率，单页保存图片，多页保存 ZIP。 |
 
-首屏显示后，浏览器在后台缓存导出和缩略图引擎。在 HTTPS 或 localhost 上，看到「离线资源已就绪」后，可以在断网时重新打开应用地址。浏览器保存的是应用资源，重新打开后需重新选择 PDF。
+首屏显示后，浏览器在后台缓存导出引擎、缩略图引擎和水印字体。在 HTTPS 或 localhost 上，看到「离线资源已就绪」后，可以在断网时重新打开应用地址。浏览器保存的是应用资源，重新打开后需重新选择本地文件。
 
 ## 私有部署
 
@@ -41,7 +47,7 @@ go run github.com/nsgo-dev/nsgo/cmd/nsgo@v0.4.0 build -target windows_x64
 
 ## 发布
 
-仓库设置中将 GitHub Pages 的部署源选为 GitHub Actions。每次更新 `main` 时，工作流复用同一次 Web 构建部署 Pages 和更新 `dev` 预发行包。正式版由 `vX.Y.Z` 标签触发。发布包含 Web ZIP、原生客户端包和 SHA-256 校验文件。Android APK 使用调试签名，macOS 包使用临时签名，iOS 真机安装需开发者签名和配置文件。[Pages 设置](https://github.com/hanxi/pdf-workbench/settings/pages) · [开发包](https://github.com/hanxi/pdf-workbench/releases/tag/dev)
+仓库设置中将 GitHub Pages 的部署源选为 GitHub Actions。每次更新 `main` 时，工作流复用同一次 Web 构建部署 Pages 和更新 `dev` 预发行包。正式版由 `vX.Y.Z` 标签触发。CI 构建 Web ZIP、Windows x64 EXE 和 Android arm64 APK，发布时附带 SHA-256 校验文件。Android APK 使用调试签名。[Pages 设置](https://github.com/hanxi/pdf-workbench/settings/pages) · [开发包](https://github.com/hanxi/pdf-workbench/releases/tag/dev)
 
 维护者在干净的 `main` 分支执行以下命令。脚本读取 `app/nsgo.yaml` 中的版本，提交版本更新，并原子推送 `main` 与标签。
 

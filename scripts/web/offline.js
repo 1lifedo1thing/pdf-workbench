@@ -25,37 +25,40 @@ self.addEventListener("activate", (event) => {
   })());
 });
 
-async function loadEngine(cache, url) {
+async function prepareEngine(cache, url) {
   // Concurrent prefetch and Worker requests share one download per engine.
   if (!engineDownloads.has(url)) {
     engineDownloads.set(url, (async () => {
-      const cached = await cache.match(url);
-      if (cached) return cached;
+      if (await cache.match(url)) return;
 
       const response = await fetch(url);
-      if (!response.ok) return response;
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       // Fetch decoded the body, so omit the original encoding and length.
       const stored = new Response(response.body, { headers: {
-        "Content-Type": "application/wasm",
+        "Content-Type": response.headers.get("Content-Type") ?? "application/octet-stream",
         "X-PDF-Workbench-Cache": "ready",
       } });
       await cache.put(url, stored);
-      return cache.match(url);
     })().finally(() => { engineDownloads.delete(url); }));
   }
-  return (await engineDownloads.get(url)).clone();
+  await engineDownloads.get(url);
 }
 
 async function serve(request, url) {
   const cache = await caches.open(cacheName);
   if (engines.has(url)) {
     try {
-      return await loadEngine(cache, url);
+      await prepareEngine(cache, url);
+      if (request.headers.get("X-PDF-Workbench-Prepare") === "1") {
+        return new Response(null, { status: 204, headers: { "X-PDF-Workbench-Cache": "ready" } });
+      }
+      const cached = await cache.match(url);
+      if (cached) return cached;
     } catch {
       // A storage failure should still allow online processing.
-      return fetch(request);
     }
+    return fetch(request);
   }
   return (await cache.match(url)) ?? fetch(request);
 }

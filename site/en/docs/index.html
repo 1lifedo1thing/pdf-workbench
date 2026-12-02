@@ -39,6 +39,7 @@
         <p class="toc-heading">On this page</p>
         <a href="#merge">Merge PDFs</a>
         <a href="#pages">Organize pages</a>
+        <a href="#edit-and-convert">Edit, compress, and convert</a>
         <a href="#offline">Offline use</a>
         <a href="#native">Native apps</a>
         <a href="#deploy">Static hosting</a>
@@ -48,7 +49,7 @@
 
     <article class="guide">
       <h1>Documentation</h1>
-      <p class="guide-intro">Learn to merge PDFs, work offline, and host PDF Workbench on your own server.</p>
+      <p class="guide-intro">Learn to organize, edit, and convert PDFs, work offline, and host PDF Workbench on your own server.</p>
 
       <section id="merge">
         <h2>Merge PDFs</h2>
@@ -74,6 +75,17 @@
         <p>Generate the result, then save the PDF or ZIP.</p>
       </section>
 
+      <section id="edit-and-convert">
+        <h2>Edit, compress, and convert</h2>
+        <ul>
+          <li><strong>Compress</strong>. Balanced mode shrinks compatible embedded JPEGs. Lossless mode optimizes the PDF structure. Compare sizes after generating and save the original if the size does not decrease.</li>
+          <li><strong>Watermark and number pages</strong>. Use English or Chinese text, a PNG or JPEG watermark, or sequential page numbers. Select individual pages to limit where the change applies.</li>
+          <li><strong>Crop</strong>. Enter margins in millimeters and use the preview outline to check the visible area. The PDF still contains content outside that area.</li>
+          <li><strong>Document information</strong>. Keep, set, or clear the title, author, subject, and keywords independently.</li>
+          <li><strong>Convert images</strong>. Order 1 to 32 PNG or JPEG images to make a PDF. Export PDF pages at 72, 150, or 300 DPI as a single image or a ZIP of images.</li>
+        </ul>
+      </section>
+
       <section id="offline">
         <h2>Offline use</h2>
         <p>Open the app over HTTPS or on localhost. On the first visit, the interface appears while the browser downloads and caches the preview and export engines in the background. Dedicated workers generate thumbnails and exports.</p>
@@ -82,12 +94,7 @@
 
       <section id="native">
         <h2>Native apps</h2>
-        <p>Download the package for your platform. Each app includes the same PDF engine and works offline.</p>
-        <ul>
-          <li>Linux x64 requires GTK 4.10 or newer with GtkFileDialog.</li>
-          <li>Windows x64 and macOS arm64 have standalone app packages.</li>
-          <li>Android arm64 has a debug-signed APK. The iOS package runs in a simulator. Running on a device requires developer signing and a provisioning profile.</li>
-        </ul>
+        <p>The download page offers a Windows x64 EXE and a debug-signed Android arm64 APK. Both work offline. Build Linux and Apple apps from source.</p>
         <p><a href="https://github.com/hanxi/pdf-workbench/releases">Download apps and SHA-256 checksums</a></p>
       </section>
 

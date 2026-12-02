@@ -83,23 +83,12 @@ jobs:
 
   package:
     needs: test
-    if: needs.test.outputs.channel != ''
     name: Package ${{ matrix.target }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - target: linux_x64
-            runner: ubuntu-24.04
-          - target: windows_x64
-            runner: ubuntu-24.04
-          - target: android_arm64
-            runner: ubuntu-24.04
-          - target: macos_arm64
-            runner: macos-15
-          - target: ios_simulator
-            runner: macos-15
+        target: [windows_x64, android_arm64]
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-go@v7.1.0
@@ -114,7 +103,7 @@ jobs:
           set -euo pipefail
           output="$RUNNER_TEMP/packages"
           mkdir -p "$output"
-          asset="$output/pdf-workbench-$CHANNEL-${TARGET//_/-}"
+          asset="$output/pdf-workbench-${CHANNEL:-ci}-${TARGET//_/-}"
           (cd app && go run github.com/nsgo-dev/nsgo/cmd/nsgo@v0.4.0 build -target "$TARGET" -output "$RUNNER_TEMP/nsgo")
           packages=("$RUNNER_TEMP"/nsgo/*-"$TARGET")
           [[ ${#packages[@]} -eq 1 && -d ${packages[0]} ]]
@@ -124,10 +113,13 @@ jobs:
             [[ ${#apks[@]} -eq 1 && -s ${apks[0]} ]]
             cp "${apks[0]}" "$asset.apk"
           else
-            cp LICENSE "$package/"
-            tar -czf "$asset.tar.gz" -C "$(dirname "$package")" "$(basename "$package")"
+            exes=("$package"/*.exe)
+            [[ ${#exes[@]} -eq 1 && -s ${exes[0]} ]]
+            cp "${exes[0]}" "$asset.exe"
+            cp "$package/THIRD_PARTY_NOTICES.txt" "$output/THIRD_PARTY_NOTICES.txt"
           fi
       - uses: actions/upload-artifact@v7.0.2
+        if: needs.test.outputs.channel != ''
         with:
           name: packages-${{ matrix.target }}
           path: ${{ runner.temp }}/packages/*
@@ -158,9 +150,10 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/packages"
           assets=(pdf-workbench-"$CHANNEL"-*)
-          [[ ${#assets[@]} -eq 6 ]]
+          [[ ${#assets[@]} -eq 3 ]]
           cp "$GITHUB_WORKSPACE/LICENSE" LICENSE
-          sha256sum "${assets[@]}" LICENSE > SHA256SUMS.txt
+          cp "$GITHUB_WORKSPACE/internal/document/fonts/OFL-NotoSansSC.txt" OFL-NotoSansSC.txt
+          sha256sum "${assets[@]}" LICENSE OFL-NotoSansSC.txt THIRD_PARTY_NOTICES.txt > SHA256SUMS.txt
 
           if [[ $CHANNEL == dev ]]; then
             main_sha=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)
@@ -174,7 +167,7 @@ jobs:
             if ! gh release view dev --json tagName >/dev/null 2>&1; then
               gh release create dev --verify-tag --draft --prerelease --latest=false --title "Development build" --notes "$notes"
             fi
-            gh release upload dev "${assets[@]}" LICENSE SHA256SUMS.txt --clobber
+            gh release upload dev "${assets[@]}" LICENSE OFL-NotoSansSC.txt THIRD_PARTY_NOTICES.txt SHA256SUMS.txt --clobber
             obsolete=pdf-workbench-dev-server-linux-x64.tar.gz
             if [[ $(gh release view dev --json assets --jq ".assets[] | select(.name == \"$obsolete\") | .name") == "$obsolete" ]]; then
               gh release delete-asset dev "$obsolete" --yes
@@ -189,6 +182,6 @@ jobs:
             else
               gh release create "$CHANNEL" --verify-tag --draft --title "PDF Workbench $CHANNEL" --generate-notes
             fi
-            gh release upload "$CHANNEL" "${assets[@]}" LICENSE SHA256SUMS.txt --clobber
+            gh release upload "$CHANNEL" "${assets[@]}" LICENSE OFL-NotoSansSC.txt THIRD_PARTY_NOTICES.txt SHA256SUMS.txt --clobber
             gh release edit "$CHANNEL" --draft=false --latest
           fi

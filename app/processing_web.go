@@ -80,8 +80,11 @@ func generate(ctx, _ context.Context, _ string, files []core.File, task request.
 		if err := message.Get("error"); err.Type() == js.TypeString {
 			return nil, failure.Code(err.String())
 		}
-		format := task.Tool.Format()
-		return &output{save: core.SaveOptions{Name: format.Name, MIME: format.MIME, Data: bufferBytes(message.Get("result"))}}, nil
+		original := message.Get("originalUsed").Bool()
+		return &output{
+			originalUsed: original, originalBytes: int64(message.Get("originalBytes").Float()), outputBytes: int64(message.Get("outputBytes").Float()),
+			save: core.SaveOptions{Name: downloadName(message.Get("name").String(), original, files), MIME: message.Get("mime").String(), Data: bufferBytes(message.Get("result"))},
+		}, nil
 	}
 }
 
@@ -181,16 +184,20 @@ func (p *webPreview) read() (js.Value, error) {
 	}
 }
 
-func (p *webPreview) Render(page, side int) ([]byte, error) {
+func (p *webPreview) Render(page, side int, geometry bool) ([]byte, core.Size, error) {
 	if p.failed != nil {
-		return nil, p.failed
+		return nil, core.Size{}, p.failed
 	}
-	p.worker.Call("render", page, side)
+	p.worker.Call("render", page, side, geometry)
 	reply, err := p.read()
 	if err != nil {
-		return nil, err
+		return nil, core.Size{}, err
 	}
-	return bufferBytes(reply.Get("image")), nil
+	var size core.Size
+	if geometry {
+		size = core.Size{Width: core.Points(reply.Get("width").Float()), Height: core.Points(reply.Get("height").Float())}
+	}
+	return bufferBytes(reply.Get("image")), size, nil
 }
 
 func (p *webPreview) Close() {

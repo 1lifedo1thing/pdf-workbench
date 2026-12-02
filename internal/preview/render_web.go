@@ -4,11 +4,11 @@ package preview
 
 import (
 	"bytes"
-	"errors"
-	"image"
-	"image/color"
-	"image/draw"
+	"context"
 	"image/jpeg"
+	"io"
+
+	"pdfworkbench/internal/document/failure"
 )
 
 func (d *Document) Render(page, side int) ([]byte, error) {
@@ -22,18 +22,9 @@ func (d *Document) Render(page, side int) ([]byte, error) {
 	}
 	defer rendered.Cleanup()
 
-	pixels := rendered.Result.RenderedImage
-	if pixels == nil {
-		return nil, errors.New("renderer returned no image")
-	}
-	if rendered.Result.HasTransparency {
-		// PDFium stores straight alpha even though go-pdfium exposes an RGBA.
-		rgba := pixels.(*image.RGBA)
-		source := &image.NRGBA{Pix: rgba.Pix, Stride: rgba.Stride, Rect: rgba.Rect}
-		opaque := image.NewRGBA(source.Bounds())
-		draw.Draw(opaque, opaque.Bounds(), image.NewUniform(color.White), image.Point{}, draw.Src)
-		draw.Draw(opaque, opaque.Bounds(), source, source.Bounds().Min, draw.Over)
-		pixels = opaque
+	pixels, err := opaquePixels(rendered.Result.RenderedImage, rendered.Result.HasTransparency)
+	if err != nil {
+		return nil, err
 	}
 
 	// The standard library encoder runs in the browser's Go WASM instance
@@ -43,4 +34,11 @@ func (d *Document) Render(page, side int) ([]byte, error) {
 		return nil, err
 	}
 	return encoded.Bytes(), nil
+}
+
+func OpenForExport(ctx context.Context, src io.ReadSeeker, size int64, module []byte) (*Document, error) {
+	if len(module) == 0 {
+		return nil, failure.Code("engineLoadFailed")
+	}
+	return OpenWithModule(ctx, src, size, module)
 }

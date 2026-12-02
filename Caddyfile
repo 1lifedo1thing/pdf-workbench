@@ -6,7 +6,7 @@
 :8080 {
 	root * /srv
 
-	@hashed path_regexp contentHash \.[a-f0-9]{10,12}\.(wasm|js|css|txt|png)$
+	@hashed path_regexp contentHash \.[a-f0-9]{10,12}\.(wasm|js|css|txt|png|otf)$
 	header @hashed Cache-Control "public, max-age=31536000, immutable"
 	@wasm path *.wasm
 	header @wasm ?Vary Accept-Encoding

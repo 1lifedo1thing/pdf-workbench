@@ -106,7 +106,7 @@ func (e *editor) documentPreview(cx *core.Scope, p *previewSession) core.Node {
 				if thumb := core.Untracked(cx, func() renderedPage { return p.thumbnail(target.GetUntracked().page) }); thumb.image != nil && thumb.image != detail.image {
 					placeholder = *thumb.image
 				}
-				return core.Image{
+				picture := core.Image{
 					TestID: "document-preview", Source: *detail.image, Placeholder: placeholder, ResizeMode: core.Contain,
 					LabelFunc: func() string { return locales.Page(cx, e.current.Get()) },
 					StyleFunc: func() core.Style {
@@ -126,6 +126,10 @@ func (e *editor) documentPreview(cx *core.Scope, p *previewSession) core.Node {
 							ShadowColor: core.RGBA(0x0f172a, 0.24), ShadowRadius: 5, ShadowOffset: core.Point{Y: 3}}
 					},
 				}
+				if e.tool == request.CropPDF && detail.pointSize.Width > 0 && detail.pointSize.Height > 0 {
+					return e.cropFrame(picture, detail.pointSize)
+				}
+				return picture
 			})}},
 		core.View{Class: surfaceClass + " border-t " + dividerClass,
 			Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, JustifyContent: core.JustifyCenter, Gap: 8, Padding: core.All(6)},
@@ -150,4 +154,37 @@ func previewSide(box core.Size) int {
 	default:
 		return 1280
 	}
+}
+
+func (e *editor) cropFrame(picture core.Image, page core.Size) core.Node {
+	originalStyle := picture.StyleFunc
+	picture.StyleFunc = func() core.Style { return core.Style{Width: core.Pct(100), Height: core.Pct(100)} }
+	const mmToPoints = 72.0 / 25.4
+	fractions := func() (top, right, bottom, left core.Points) {
+		m := e.options.Get().crop
+		return core.Points(100*m.Top*mmToPoints) / page.Height, core.Points(100*m.Right*mmToPoints) / page.Width,
+			core.Points(100*m.Bottom*mmToPoints) / page.Height, core.Points(100*m.Left*mmToPoints) / page.Width
+	}
+	invalid := func() bool {
+		t, r, b, l := fractions()
+		return t+b >= 100 || l+r >= 100
+	}
+	return core.View{StyleFunc: func() core.Style {
+		return originalStyle().Merge(core.Style{Position: core.Relative})
+	}, Children: []core.Node{
+		picture,
+		core.Show{When: func() bool { return len(e.selected.Get()) == 0 || e.selected.Get()[e.current.Get()] }, Then: func(_ *core.Scope) core.Node {
+			return core.Show{When: invalid, Then: func(_ *core.Scope) core.Node {
+				return core.View{Style: core.Style{Position: core.Absolute, Top: core.Pt(4), Left: core.Pt(4), Right: core.Pt(4)},
+					Class: "bg-white dark:bg-slate-900", Children: []core.Node{
+						core.Text{Role: core.RoleStatus, ContentFunc: func() string { return locales.CropOutside(e.cx) }},
+					}}
+			}, Else: func(_ *core.Scope) core.Node {
+				return core.View{TestID: "crop-boundary", Class: "border-2 border-blue-600", StyleFunc: func() core.Style {
+					t, r, b, l := fractions()
+					return core.Style{Position: core.Absolute, Top: core.Pct(float32(t)), Right: core.Pct(float32(r)), Bottom: core.Pct(float32(b)), Left: core.Pct(float32(l))}
+				}}
+			}}
+		}},
+	}}
 }

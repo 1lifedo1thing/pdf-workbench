@@ -102,21 +102,23 @@ async function browserPDFium(module) {
       return pages;
     },
 
-    async render(number, side) {
+    async render(number, { side, dpi, kind = "jpeg", quality = 0.82 }) {
       if (!Number.isInteger(number) || number < 1 || number > pages) throw new Error("Page out of range");
       const page = pdf.FPDF_LoadPage(document, number - 1);
       if (!page) throw new Error("Could not open PDF page");
-      let bitmap;
+      let bitmap, pageWidth, pageHeight;
       try {
-        const pageWidth = pdf.FPDF_GetPageWidth(page);
-        const pageHeight = pdf.FPDF_GetPageHeight(page);
+        pageWidth = pdf.FPDF_GetPageWidth(page);
+        pageHeight = pdf.FPDF_GetPageHeight(page);
         if (!(pageWidth > 0 && pageHeight > 0 && Number.isFinite(pageWidth + pageHeight))) {
           throw new Error("Invalid PDF page dimensions");
         }
-        side = Math.min(Math.max(1, side), 1280);
-        const longest = Math.max(pageWidth, pageHeight);
-        const width = Math.max(1, Math.ceil(side * (pageWidth / longest)));
-        const height = Math.max(1, Math.ceil(side * (pageHeight / longest)));
+        const scale = dpi ? dpi / 72 : Math.min(Math.max(1, side), 1280) / Math.max(pageWidth, pageHeight);
+        const width = Math.max(1, Math.ceil(scale * pageWidth));
+        const height = Math.max(1, Math.ceil(scale * pageHeight));
+        if (width > 12000 || height > 12000 || width * height > 24000000) {
+          throw Object.assign(new Error("Image exceeds the render limit"), { code: "imageTooLarge" });
+        }
         if (needsForm && !form) {
           const info = pdf.FPDF_FORMFILLINFO_Create();
           if (!info) throw new Error("Could not allocate PDF form info");
@@ -155,9 +157,10 @@ async function browserPDFium(module) {
         if (bitmap) pdf.FPDFBitmap_Destroy(bitmap);
         pdf.FPDF_ClosePage(page);
       }
-      const jpeg = await canvas.convertToBlob({ type: "image/jpeg", quality: 0.82 });
-      if (jpeg.type !== "image/jpeg") throw new Error("Worker canvas did not encode JPEG");
-      return jpeg.arrayBuffer();
+      const mime = "image/" + kind;
+      const blob = await canvas.convertToBlob({ type: mime, quality });
+      if (blob.type !== mime) throw new Error("Worker canvas did not encode " + mime);
+      return { image: await blob.arrayBuffer(), width: pageWidth, height: pageHeight };
     },
   };
 }

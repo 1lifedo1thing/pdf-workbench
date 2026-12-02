@@ -39,6 +39,7 @@
         <p class="toc-heading">此页内容</p>
         <a href="#merge">合并 PDF</a>
         <a href="#pages">整理页面</a>
+        <a href="#edit-and-convert">编辑、压缩和转换</a>
         <a href="#offline">离线使用</a>
         <a href="#native">原生客户端</a>
         <a href="#deploy">静态部署</a>
@@ -48,7 +49,7 @@
 
     <article class="guide">
       <h1>使用文档</h1>
-      <p class="guide-intro">了解如何合并和整理 PDF、离线使用，以及在自己的服务器上部署 PDF工作台。</p>
+      <p class="guide-intro">了解如何整理、编辑和转换 PDF、离线使用，以及在自己的服务器上部署 PDF工作台。</p>
 
       <section id="merge">
         <h2>合并 PDF</h2>
@@ -74,6 +75,17 @@
         <p>调整完成后生成结果，再保存 PDF 或 ZIP。</p>
       </section>
 
+      <section id="edit-and-convert">
+        <h2>编辑、压缩和转换</h2>
+        <ul>
+          <li><strong>压缩</strong>。均衡模式会缩小兼容的内嵌 JPEG；无损模式仅优化 PDF 结构。生成后可比较大小，未缩小时可保存原文件。</li>
+          <li><strong>水印与页码</strong>。选择中英文文字或 PNG/JPEG 水印，也可设置页码位置及起始值。勾选页面可限定应用范围。</li>
+          <li><strong>裁剪</strong>。以毫米输入四边裁剪量，预览页上的边框显示导出的可见区域。区域外内容仍保留在文件中。</li>
+          <li><strong>文档信息</strong>。逐项保留、设置或清空标题、作者、主题和关键词。</li>
+          <li><strong>图片转换</strong>。选择 1 至 32 张 PNG/JPEG 并调整顺序可生成 PDF。PDF 转图片支持 72、150 或 300 DPI，单页保存图片，多页保存 ZIP。</li>
+        </ul>
+      </section>
+
       <section id="offline">
         <h2>离线使用</h2>
         <p>使用 HTTPS 或 localhost 打开应用。首次加载时，页面先显示操作界面，随后在后台下载并缓存缩略图与导出引擎。浏览器使用独立的 Worker 生成缩略图和导出结果。</p>
@@ -82,12 +94,7 @@
 
       <section id="native">
         <h2>原生客户端</h2>
-        <p>从发布页下载对应平台的软件包。各客户端内置同一个 PDF 引擎，可直接离线运行。</p>
-        <ul>
-          <li>Linux x64 使用支持 GtkFileDialog 的 GTK 4.10 或以上版本。</li>
-          <li>Windows x64 和 macOS arm64 提供独立应用包。</li>
-          <li>Android arm64 提供调试签名 APK。iOS 提供模拟器包，真机需要开发者签名和配置文件。</li>
-        </ul>
+        <p>发布页提供 Windows x64 EXE 和 Android arm64 调试签名 APK，均可直接离线使用。Linux 和 Apple 客户端可从源码构建。</p>
         <p><a href="https://github.com/hanxi/pdf-workbench/releases">浏览客户端与 SHA-256 校验文件</a></p>
       </section>
 

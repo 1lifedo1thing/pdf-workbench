@@ -18,8 +18,10 @@ import (
 )
 
 type output struct {
-	save    core.SaveOptions
-	cleanup func()
+	originalBytes, outputBytes int64
+	originalUsed               bool
+	save                       core.SaveOptions
+	cleanup                    func()
 }
 
 func (out *output) discard() {
@@ -43,36 +45,40 @@ type editor struct {
 	cache    string
 	tool     request.Tool
 
-	files      *core.Signal[[]core.File]
-	active     *core.Signal[action]
-	status     *core.Signal[message]
-	fileStatus *core.Signal[message]
-	pageStatus *core.Signal[message]
-	result     *core.Signal[*output]
-	preview    *core.Signal[*previewSession]
-	mergeIndex *core.Signal[int]
-	current    *core.Signal[int]
-	order      *core.Signal[[]int]
-	selected   *core.Signal[map[int]bool]
-	rotation   *core.Signal[int]
-	cancelJob  context.CancelFunc
+	files         *core.Signal[[]core.File]
+	active        *core.Signal[action]
+	status        *core.Signal[message]
+	fileStatus    *core.Signal[message]
+	pageStatus    *core.Signal[message]
+	result        *core.Signal[*output]
+	preview       *core.Signal[*previewSession]
+	mergeIndex    *core.Signal[int]
+	current       *core.Signal[int]
+	order         *core.Signal[[]int]
+	selected      *core.Signal[map[int]bool]
+	rotation      *core.Signal[int]
+	cancelJob     context.CancelFunc
+	options       *core.Signal[toolOptions]
+	watermarkFile *core.Signal[core.File]
 }
 
 func newEditor(cx *core.Scope, tool request.Tool) *editor {
 	e := &editor{
 		cx: cx, lifetime: cx.Context(), cache: cx.CacheDir(), tool: tool,
-		files:      core.NewSignalFunc[[]core.File](cx, nil, nil),
-		active:     core.NewSignal(cx, idle),
-		status:     core.NewSignalFunc[message](cx, nil, nil),
-		fileStatus: core.NewSignalFunc[message](cx, nil, nil),
-		pageStatus: core.NewSignalFunc[message](cx, nil, nil),
-		result:     core.NewSignal[*output](cx, nil),
-		preview:    core.NewSignal[*previewSession](cx, nil),
-		mergeIndex: core.NewSignal(cx, -1),
-		current:    core.NewSignal(cx, 0),
-		order:      core.NewSignalFunc[[]int](cx, nil, nil),
-		selected:   core.NewSignalFunc(cx, map[int]bool{}, nil),
-		rotation:   core.NewSignal(cx, 90),
+		files:         core.NewSignalFunc[[]core.File](cx, nil, nil),
+		active:        core.NewSignal(cx, idle),
+		status:        core.NewSignalFunc[message](cx, nil, nil),
+		fileStatus:    core.NewSignalFunc[message](cx, nil, nil),
+		pageStatus:    core.NewSignalFunc[message](cx, nil, nil),
+		result:        core.NewSignal[*output](cx, nil),
+		preview:       core.NewSignal[*previewSession](cx, nil),
+		mergeIndex:    core.NewSignal(cx, -1),
+		current:       core.NewSignal(cx, 0),
+		order:         core.NewSignalFunc[[]int](cx, nil, nil),
+		selected:      core.NewSignalFunc(cx, map[int]bool{}, nil),
+		rotation:      core.NewSignal(cx, 90),
+		options:       core.NewSignal(cx, defaultToolOptions()),
+		watermarkFile: core.NewSignalFunc[core.File](cx, core.File{}, nil),
 	}
 	cx.Cleanup(func() {
 		if e.cancelJob != nil {
@@ -83,6 +89,7 @@ func newEditor(cx *core.Scope, tool request.Tool) *editor {
 			p.stop()
 		}
 		release(e.files.GetUntracked())
+		release([]core.File{e.watermarkFile.GetUntracked()})
 	})
 	return e
 }
@@ -97,14 +104,18 @@ func (e *editor) pick() {
 	if e.active.GetUntracked() != idle {
 		return
 	}
-	multiple := e.tool == request.MergePDF
+	multiple := e.tool == request.MergePDF || e.tool == request.ImagesToPDF
 	limit := 1
 	if multiple {
 		limit = limits.MaxFiles + 1
 	}
 	e.fileStatus.Set(nil)
 	e.active.Set(picking)
-	e.cx.PickFiles(core.PickFilesOptions{Multiple: multiple, Limit: limit, Types: []string{"application/pdf", ".pdf"}}, func(picked []core.File, err error) {
+	types := []string{"application/pdf", ".pdf"}
+	if e.tool == request.ImagesToPDF {
+		types = imageFileTypes
+	}
+	e.cx.PickFiles(core.PickFilesOptions{Multiple: multiple, Limit: limit, Types: types}, func(picked []core.File, err error) {
 		if e.lifetime.Err() != nil {
 			release(picked)
 			return
@@ -199,8 +210,14 @@ func (e *editor) canGenerate() bool {
 	if e.tool == request.MergePDF {
 		return len(e.files.Get()) >= limits.MinFiles
 	}
+	if e.tool == request.ImagesToPDF {
+		return len(e.files.Get()) > 0
+	}
 	if len(e.order.Get()) == 0 {
 		return false
+	}
+	if e.hasToolSettings() {
+		return e.toolOptionsReady()
 	}
 	switch e.tool {
 	case request.SplitPDF, request.ReorderPDF:
@@ -226,6 +243,10 @@ func (e *editor) startJob() {
 		task.Rotation = e.rotation.GetUntracked()
 	}
 	files := e.files.GetUntracked()
+	e.applyToolOptions(&task)
+	if task.Watermark != nil && task.Watermark.Image {
+		files = append(slices.Clone(files), e.watermarkFile.GetUntracked())
+	}
 	job, cancel := context.WithCancel(e.lifetime)
 	e.cancelJob = cancel
 	e.active.Set(generating)
@@ -252,6 +273,9 @@ func (e *editor) startJob() {
 				e.status.Set(failureMessage(err))
 			default:
 				e.result.Set(next)
+				if e.tool == request.CompressPDF {
+					complete = next.compressionStatus()
+				}
 				e.status.Set(complete)
 			}
 		})
@@ -285,6 +309,8 @@ func (e *editor) pickButton(compact bool) ui.Button {
 		switch {
 		case e.tool == request.MergePDF:
 			return locales.AddPDF(cx)
+		case e.tool == request.ImagesToPDF:
+			return locales.AddImages(cx)
 		case len(e.files.Get()) == 0:
 			return locales.PickPDF(cx)
 		default:
@@ -334,7 +360,10 @@ func (e *editor) mergeFiles(files []core.File, openPreview func()) core.Node {
 		})
 		preview.LabelFunc = func() string { return locales.PreviewMergeFile(e.cx, file.Name) }
 		preview.TestID = "preview-merge-file"
-		actions := []core.Node{preview}
+		var actions []core.Node
+		if e.tool == request.MergePDF {
+			actions = append(actions, preview)
+		}
 		if index > 0 {
 			actions = append(actions, e.editButton(locales.MoveUp, func() { move(-1) }))
 		}
@@ -403,6 +432,22 @@ func (e *editor) resultControls(compact bool) core.Node {
 		generateText, cancelText = locales.MergePDF, locales.CancelMerge
 	case request.SplitPDF:
 		generateText, saveText = locales.GenerateZIP, locales.SaveZIP
+	case request.PDFToImages:
+		generateText = locales.GenerateImages
+	}
+	defaultSave := saveText
+	saveText = func(cx *core.Scope) string {
+		if out := e.result.Get(); out != nil {
+			switch {
+			case out.originalUsed:
+				return locales.SaveOriginal(cx)
+			case out.save.MIME == "application/zip":
+				return locales.SaveZIP(cx)
+			case strings.HasPrefix(out.save.MIME, "image/"):
+				return locales.SaveImage(cx)
+			}
+		}
+		return defaultSave(cx)
 	}
 	run := button(cx, generateText, false, e.startJob)
 	run.Disabled = func() bool { return !e.canGenerate() }

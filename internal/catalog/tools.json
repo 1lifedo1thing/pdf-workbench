@@ -33,10 +33,10 @@
       "优化与修复"
     ],
     "source": "https://tools.pdf24.org/zh/compress-pdf",
-    "status": "planned",
+    "status": "available",
     "capability": "compress-pdf",
     "platformRequirement": "文件输入输出",
-    "acceptance": "比较输入和输出的页数、可读文字和渲染质量。"
+    "acceptance": "压缩扫描件，核对大小、页数与可选文字。"
   },
   {
     "id": "edit-pdf",
@@ -98,10 +98,10 @@
       "转换为PDF"
     ],
     "source": "https://tools.pdf24.org/zh/images-to-pdf",
-    "status": "planned",
+    "status": "available",
     "capability": "images-to-pdf",
     "platformRequirement": "文件输入输出",
-    "acceptance": "打开生成结果，核对样本文字、图形和页数。"
+    "acceptance": "导入横竖混合的 JPEG 和 PNG，核对页序和版面。"
   },
   {
     "id": "pdf-to-images",
@@ -111,10 +111,10 @@
       "从PDF转换"
     ],
     "source": "https://tools.pdf24.org/zh/pdf-to-images",
-    "status": "planned",
+    "status": "available",
     "capability": "export-from-pdf",
     "platformRequirement": "文件输入输出",
-    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+    "acceptance": "核对单页图片和多页 ZIP 的格式、尺寸与页序。"
   },
   {
     "id": "write-pdf",
@@ -339,10 +339,10 @@
       "编辑"
     ],
     "source": "https://tools.pdf24.org/zh/add-watermark",
-    "status": "planned",
+    "status": "available",
     "capability": "add-watermark",
     "platformRequirement": "文件输入输出",
-    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+    "acceptance": "分别添加中英文文字和透明图片，核对应用页、位置与透明度。"
   },
   {
     "id": "add-page-numbers",
@@ -351,10 +351,10 @@
       "编辑"
     ],
     "source": "https://tools.pdf24.org/zh/add-page-numbers",
-    "status": "planned",
+    "status": "available",
     "capability": "add-page-numbers",
     "platformRequirement": "文件输入输出",
-    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+    "acceptance": "检查所选非连续页按文档顺序连续编号。"
   },
   {
     "id": "overlay-pdf",
@@ -375,10 +375,10 @@
       "编辑"
     ],
     "source": "https://tools.pdf24.org/zh/crop-pdf",
-    "status": "planned",
+    "status": "available",
     "capability": "crop-pdf",
     "platformRequirement": "文件输入输出",
-    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+    "acceptance": "裁剪旋转页，核对预览与导出 PDF 的可见区域。"
   },
   {
     "id": "change-pdf-page-size",
@@ -399,10 +399,10 @@
       "编辑"
     ],
     "source": "https://tools.pdf24.org/zh/change-pdf-doc-info",
-    "status": "planned",
+    "status": "available",
     "capability": "change-pdf-doc-info",
     "platformRequirement": "文件输入输出",
-    "acceptance": "编辑第二页的指定区域，重新打开后核对修改范围。"
+    "acceptance": "设置、保留或清空字段，核对文档信息和 XMP。"
   },
   {
     "id": "analyze-pdf",

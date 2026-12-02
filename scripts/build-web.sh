@@ -9,7 +9,15 @@ stage=$(mktemp -d "${TMPDIR:-$root/tmp}/web-build-XXXXXX")
 trap 'find "$stage" -depth -delete' EXIT
 trap 'exit 130' HUP INT TERM
 
-(cd app && go run github.com/nsgo-dev/nsgo/cmd/nsgo@v0.4.0 build -target web -output "$stage/nsgo")
+# NSGo v0.4.0 does not replay icon canvases after the browser restores them.
+nsgo=$(GOWORK=off go mod download -json github.com/nsgo-dev/nsgo |
+  python3 -c 'import json, sys; print(json.load(sys.stdin)["Dir"])')
+cp -R "$nsgo" "$stage/nsgo-source"
+chmod -R u+w "$stage/nsgo-source"
+python3 scripts/web/patch-nsgo.py "$stage/nsgo-source"
+(cd "$stage" && go work init "$root")
+go work edit -replace github.com/nsgo-dev/nsgo=./nsgo-source "$stage/go.work"
+(cd app && GOWORK="$stage/go.work" go run github.com/nsgo-dev/nsgo/cmd/nsgo build -target web -output "$stage/nsgo")
 packages=("$stage"/nsgo/*-web)
 [[ ${#packages[@]} -eq 1 && -f ${packages[0]}/nsgo.json ]]
 

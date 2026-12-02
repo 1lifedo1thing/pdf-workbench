@@ -173,8 +173,10 @@ func watermarkPDF(ctx context.Context, src *model.Context, task request.Task) er
 	var im io.ReadSeeker
 	if w.Image {
 		im = task.Inputs[1]
-		if _, err := imageConfig(im); err != nil {
+		if _, kind, err := imageConfig(im, ""); err != nil {
 			return err
+		} else if kind != "jpeg" && kind != "png" {
+			return failure.InvalidImage
 		}
 	} else {
 		im, err = textWatermark(w.Text, task.WatermarkFont)

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="PDF工作台使用指南，包含文件合并、页面整理、断网使用、自托管、原生客户端和常见问题。">
+  <meta name="description" content="学习如何整理 PDF、转换本地文档、查看结果和离线使用 PDF工作台。">
   <title>使用文档 · PDF工作台</title>
   <link rel="alternate" hreflang="en" href="../en/docs/">
   <link rel="icon" type="image/png" sizes="16x16" href="../brand-mark.png">
@@ -12,132 +12,237 @@
   <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
-  <header class="header wrap">
-    <a class="brand" href="../">
-      <img class="brand-mark" src="../brand-mark.svg" width="32" height="32" alt="">
-      <span>PDF工作台</span>
-    </a>
-    <nav aria-label="网站导航">
-      <a href="./" aria-current="page">文档</a>
-      <a href="https://github.com/hanxi/pdf-workbench/releases">下载</a>
-      <a class="nav-try" href="../app/?lang=zh-Hans">在线体验</a>
-      <a href="../en/docs/" hreflang="en" lang="en">English</a>
-    </nav>
-    <details class="theme-control" hidden>
-      <summary>主题</summary>
-      <div class="theme-options" role="group" aria-label="网站主题">
-        <button type="button" data-theme-choice="light" aria-pressed="false">浅色</button>
-        <button type="button" data-theme-choice="dark" aria-pressed="false">深色</button>
-        <button type="button" data-theme-choice="system" aria-pressed="true">跟随系统</button>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="container topbar">
+      <a class="wordmark" href="../">
+        <img src="../brand-mark.svg" width="34" height="34" alt="">
+        <span>PDF工作台</span>
+      </a>
+      <nav class="site-nav" aria-label="网站导航">
+        <a href="../">首页</a>
+        <a href="../docs/" aria-current="page">文档</a>
+        <a href="https://github.com/hanxi/pdf-workbench/releases">下载</a>
+        <a href="../app/?lang=zh-Hans">打开应用</a>
+      </nav>
+      <div class="site-controls">
+        <a class="language-link" href="../en/docs/" hreflang="en" lang="en">English</a>
+        <details class="theme-control" hidden>
+          <summary aria-label="切换网站主题" title="切换网站主题"></summary>
+          <div class="theme-options" role="group" aria-label="切换网站主题">
+            <button type="button" data-theme-choice="light" aria-pressed="false">浅色</button>
+            <button type="button" data-theme-choice="dark" aria-pressed="false">深色</button>
+            <button type="button" data-theme-choice="system" aria-pressed="true">跟随系统</button>
+          </div>
+        </details>
       </div>
-    </details>
+    </div>
   </header>
 
-  <main class="docs-layout wrap">
-    <aside class="docs-sidebar">
-      <nav aria-label="文档目录">
-        <p class="toc-heading">此页内容</p>
-        <a href="#merge">合并 PDF</a>
-        <a href="#pages">整理页面</a>
-        <a href="#edit-and-convert">编辑、压缩和转换</a>
-        <a href="#more-tools">安全、排版和 OCR</a>
-        <a href="#offline">离线使用</a>
-        <a href="#native">原生客户端</a>
-        <a href="#deploy">静态部署</a>
-        <a href="#troubleshoot">常见问题</a>
-      </nav>
-    </aside>
+  <main id="main">
+    <section class="guide-banner" aria-labelledby="guide-title">
+      <div class="container">
+        <h1 id="guide-title">PDF工作台使用指南</h1>
+        <p>从选择工具、打开文档到检查结果。也可以查看支持的转换格式、离线准备和部署说明。</p>
+        <div class="actions">
+          <a class="action action-main" href="../app/?lang=zh-Hans">打开工作台</a>
+          <a class="action action-light" href="#document-conversion">查看支持格式</a>
+        </div>
+      </div>
+    </section>
 
-    <article class="guide">
-      <h1>使用文档</h1>
-      <p class="guide-intro">了解如何整理、编辑和转换 PDF、离线使用，以及在自己的服务器上部署 PDF工作台。</p>
+    <div class="container guide-layout">
+      <aside class="toc">
+        <nav aria-label="此页内容">
+          <h2>此页内容</h2>
+          <a href="#tool-groups">工具分组和收藏</a>
+          <a href="#document-conversion">文档转换</a>
+          <a href="#screenshots">界面截图</a>
+          <a href="#merge">合并 PDF</a>
+          <a href="#pages">整理页面</a>
+          <a href="#edit-and-convert">编辑、压缩和图片</a>
+          <a href="#more-tools">安全、排版和 OCR</a>
+          <a href="#offline">离线使用</a>
+          <a href="#native">原生客户端</a>
+          <a href="#deploy">静态部署</a>
+          <a href="#troubleshoot">常见问题</a>
+        </nav>
+      </aside>
+      <article class="guide">
+      <section id="tool-groups">
+        <h2>工具分组和收藏</h2>
+        <p>工具按页面整理、转入 PDF、从 PDF 转换、编辑与优化、页面排版、安全与隐私、查看与搜索分组。桌面端可点击分组标题展开或收起。</p>
+        <p>点击工具标题旁的空心星，可把工具置顶到「收藏」。实心星表示已收藏，再点一次即可取消。收藏保存在当前设备或浏览器中。</p>
+      </section>
+
+      <section id="document-conversion">
+        <h2>文档转换</h2>
+        <ol>
+          <li>打开「转换为 PDF」或具体格式入口，选择本地文档。</li>
+          <li>转换 XLSX 时，可填写工作表的完整名称。留空会转换所有可见工作表。</li>
+          <li>生成结果后，自动打开预览。检查版式和提示，再保存文件。</li>
+        </ol>
+        <div class="format-list">
+          <div>
+            <h3>Office 与 OpenDocument</h3>
+            <p>DOCX、XLSX、PPTX、ODT、ODS、ODP 和 ODG。XLSX 使用文件保存的计算结果，缺少结果时显示公式。ODP 和 ODG 会重新排版可读取的内容。</p>
+          </div>
+          <div>
+            <h3>文本与网页</h3>
+            <p>TXT、Markdown、HTML、RTF、EML 和 EPUB。带本地样式与图片的网页可打包为 ZIP，根目录需有 <code>index.html</code>。</p>
+          </div>
+          <div>
+            <h3>图片</h3>
+            <p>JPEG、PNG、WebP 和 TIFF 可分批添加。PDF 可按 72、150 或 300 DPI 导出 JPEG、PNG 或 TIFF，单页保存图片，多页保存 ZIP。</p>
+          </div>
+          <div>
+            <h3>从 PDF 转文档</h3>
+            <p>HTML、Markdown、RTF、EPUB 和 TXT 按页序导出可选文字。扫描件可先用 OCR 生成可搜索的 PDF。</p>
+          </div>
+        </div>
+        <p>转出的图片 ZIP 可逐页预览。点击「返回输入」继续调整，点击「结果预览」可重新打开已生成的结果。</p>
+        <p class="notice">规划中的格式包括 DOC、PPT、XLS、PUB、HEIC、SVG、OFD、UDF、PostScript，以及 PDF 转 DOCX、PPTX、XLSX、ODT、ODS、ODP 和 SVG。</p>
+      </section>
+
+      <section id="screenshots">
+        <h2>界面截图</h2>
+        <p>同一份 DOCX 在三种视口下生成 PDF 后的预览。选择截图可查看原尺寸。</p>
+        <div class="screenshot-grid">
+          <figure class="screenshot-desktop">
+            <a href="../docs/screenshots/zh-desktop.png">
+              <img src="../docs/screenshots/zh-desktop.png" width="1440" height="900" loading="lazy" decoding="async" alt="桌面上并排显示收藏、工具分组、PDF 预览和保存操作">
+            </a>
+            <figcaption>桌面 · 1440 × 900</figcaption>
+          </figure>
+          <figure>
+            <a href="../docs/screenshots/zh-tablet.png">
+              <img src="../docs/screenshots/zh-tablet.png" width="820" height="1180" loading="lazy" decoding="async" alt="平板竖屏显示结果工具栏、PDF 页面和底部保存按钮">
+            </a>
+            <figcaption>平板 · 820 × 1180</figcaption>
+          </figure>
+          <figure>
+            <a href="../docs/screenshots/zh-phone.png">
+              <img src="../docs/screenshots/zh-phone.png" width="390" height="844" loading="lazy" decoding="async" alt="手机显示 DOCX 转 PDF 的结果与保存按钮">
+            </a>
+            <figcaption>手机 · 390 × 844</figcaption>
+          </figure>
+        </div>
+      </section>
 
       <section id="merge">
         <h2>合并 PDF</h2>
         <ol>
-          <li>打开应用，选择「PDF合并」，点击「添加 PDF」，选取 2 至 32 个文件。</li>
-          <li>使用「上移」调整文件顺序，或点击「移除」。合并时保留每份 PDF 内部的页序。</li>
-          <li>点击「合并 PDF」，完成后点击「保存 PDF」，导出 <code>merged.pdf</code>。</li>
+          <li>进入「PDF合并」，选择 2 至 32 个 PDF。</li>
+          <li>上移、下移或移除文件。合并时保留各文件内部的页序。</li>
+          <li>点击「合并 PDF」，完成后保存 <code>merged.pdf</code>。</li>
         </ol>
-        <div class="callout">
-          <p>下载 <a href="../samples/A.pdf" download>A.pdf</a> 和 <a href="../samples/B.pdf" download>B.pdf</a> 试用。把 B 移到 A 上方，导出的文档会先显示 Page B，再显示 Page A。</p>
+        <p>用下面两份样本试用。把 B 移到 A 上方，结果会先显示 Page B，再显示 Page A。</p>
+        <div class="actions samples">
+          <a class="action action-light" href="../samples/A.pdf" download>A.pdf</a>
+          <a class="action action-light" href="../samples/B.pdf" download>B.pdf</a>
         </div>
       </section>
 
       <section id="pages">
         <h2>整理页面</h2>
-        <p>从应用首页选择工具，打开一份 PDF，按缩略图上的原始页码操作。</p>
         <ul>
-          <li>拆分时，在每段的最后一页后添加分割点，或选择「逐页拆分」。各段按原页序编号并打包为 ZIP。</li>
-          <li>提取和删除支持多选。提取按原页序保存所选页面，删除时至少保留一页。</li>
-          <li>旋转时，选择页面和顺时针角度。缩略图即时显示旋转方向。</li>
-          <li>重排时，拖动把手或使用「上移」「下移」。触屏上请长按把手再拖动。</li>
+          <li>拆分时，在每段最后一页后加分割点，或选择「逐页拆分」。结果按页序打包到 ZIP。</li>
+          <li>提取与删除支持多选。提取保持源页顺序，删除至少保留一页。</li>
+          <li>选择页面后旋转 90°、180° 或 270°，预览会显示新方向。</li>
+          <li>重排时拖动把手，触屏上长按后拖动。也可以使用上移和下移。</li>
         </ul>
-        <p>调整完成后生成结果，再保存 PDF 或 ZIP。</p>
       </section>
 
       <section id="edit-and-convert">
-        <h2>编辑、压缩和转换</h2>
+        <h2>编辑、压缩和图片</h2>
         <ul>
-          <li><strong>压缩</strong>。均衡模式会缩小兼容的内嵌 JPEG；无损模式仅优化 PDF 结构。生成后可比较大小，未缩小时可保存原文件。</li>
-          <li><strong>水印与页码</strong>。选择中英文文字或 PNG/JPEG 水印，也可设置页码位置及起始值。勾选页面可限定应用范围。</li>
-          <li><strong>裁剪</strong>。以毫米输入四边裁剪量，预览页上的边框显示导出的可见区域。区域外内容仍保留在文件中。</li>
-          <li><strong>文档信息</strong>。逐项保留、设置或清空标题、作者、主题和关键词。</li>
-          <li><strong>图片转换</strong>。可分批添加 PNG/JPEG 图片，调整顺序后生成 PDF。PDF 转图片支持 72、150 或 300 DPI，单页保存图片，多页保存 ZIP。</li>
+          <li><strong>压缩</strong>。均衡模式缩小兼容的内嵌 JPEG，无损模式优化文件结构。生成后可比较大小。</li>
+          <li><strong>水印与页码</strong>。支持中英文文字或 PNG/JPEG 水印，也可设置连续页码。可限定到所选页面。</li>
+          <li><strong>裁剪</strong>。以毫米调整四边，预览框显示可见区域。裁剪保留原文件中的区域外内容。</li>
+          <li><strong>文档信息</strong>。保留、设置或清空标题、作者、主题和关键词。</li>
         </ul>
+        <p>图片导入支持分批添加。导出分辨率与格式见文档转换章节。</p>
       </section>
 
       <section id="more-tools">
-        <h2>文档安全、打印和 OCR</h2>
+        <h2>安全、排版和 OCR</h2>
         <ul>
-          <li>使用已知密码加密或解锁 PDF。文档信息面板显示页面尺寸、字体和加密状态。</li>
-          <li>提取内嵌图片为 ZIP，按页导出 UTF-8 文本，或在当前文档中搜索并跳到匹配页。</li>
-          <li>统一页面尺寸，按每张纸两页或四页排版、制作小册子，或沿中线拆分跨页扫描件。</li>
-          <li>填写现有 AcroForm 表单，或在预览中添加便签、矩形和高亮。</li>
-          <li>永久涂黑将整份文档重建为图像页面。输出不含原文档的可搜索文本、矢量对象、表单或附件。</li>
-          <li>OCR 支持简体中文、英文和中英混排。语言模型随应用提供，断网时也可导出可搜索的 PDF。</li>
+          <li>用已知密码加密或解锁 PDF。文档信息工具显示页面尺寸、字体及加密状态。</li>
+          <li>提取内嵌图片，导出或搜索文字层，按匹配结果跳转到原页。</li>
+          <li>统一页面尺寸，每张纸排两页或四页，制作小册子，或沿中线拆分页。</li>
+          <li>填写现有 AcroForm 表单，添加便签、矩形和高亮。</li>
+          <li>永久涂黑会将页面重建为图像。输出只保留处理后的页面像素。</li>
+          <li>OCR 可为简体中文、英文或混排扫描件加入可搜索文字层。语言模型随应用提供。</li>
         </ul>
       </section>
 
       <section id="offline">
         <h2>离线使用</h2>
-        <p>使用 HTTPS 或 localhost 打开应用。首次加载时，页面先显示操作界面，随后在后台下载并缓存缩略图与导出引擎。浏览器使用独立的 Worker 生成缩略图和导出结果。</p>
-        <p>看到「离线资源已就绪」后，收藏当前应用地址，断网时可直接重新打开。浏览器仅缓存应用资源，页面关闭后需要重新选择 PDF。清除站点数据后，需联网重新下载离线资源。</p>
+        <ol>
+          <li>用 HTTPS 或 localhost 在线打开应用。</li>
+          <li>等待「离线资源已就绪」。浏览器会缓存预览、PDF、转换、字体及 OCR 资源。</li>
+          <li>收藏应用地址。断网重新打开后，重新选择要处理的文件。</li>
+        </ol>
+        <p>清除站点数据后，需要联网重新准备资源。更新后可关闭全部应用标签页，再重新打开。</p>
       </section>
 
       <section id="native">
         <h2>原生客户端</h2>
-        <p>发布页提供 Windows x64 EXE 和 Android arm64 调试签名 APK，均可直接离线使用。Linux 和 Apple 客户端可从源码构建。</p>
-        <p><a href="https://github.com/hanxi/pdf-workbench/releases">浏览客户端与 SHA-256 校验文件</a></p>
+        <p>发布页提供 Windows x64 EXE 和 Android arm64 调试签名 APK。新增转换工具在两端通过构建，设备上的离线运行还在验证中。Linux 和 Apple 客户端可从源码构建。</p>
+        <p><a href="https://github.com/hanxi/pdf-workbench/releases">下载客户端和 SHA-256 校验文件</a></p>
       </section>
 
       <section id="deploy">
         <h2>静态部署</h2>
-        <p>解压 Web ZIP，或从源码执行 <code>make web</code>，将 <code>dist/web/</code> 的内容上传到静态服务器。可以放在站点根目录，也可以放在 <code>/pdf-workbench/</code>。请以 <code>application/wasm</code> 提供 WASM 文件。</p>
-        <p>从仓库运行以下命令启动 Compose，访问 <a href="http://127.0.0.1:8080/">127.0.0.1:8080</a>。Caddy 可使用构建时生成的 Brotli 和 gzip 文件。</p>
+        <p>解压 Web ZIP，或运行 <code>make web</code>，将 <code>dist/web/</code> 发布到站点根目录或子路径。服务器应以 <code>application/wasm</code> 返回 WASM 文件。</p>
+        <p>在仓库根目录启动 Compose 后，打开 <a href="http://127.0.0.1:8080/app/">本地应用</a>。Caddy 可提供 Brotli 和 gzip 预压缩资源。</p>
         <pre><code>docker compose up --build -d</code></pre>
-        <p>GitHub Pages 部署源选择 GitHub Actions。<code>main</code> 分支的工作流复用 Web ZIP 的静态文件部署网站。</p>
+        <p>GitHub Pages 的部署源选择 GitHub Actions。<code>main</code> 工作流复用 Web ZIP 的静态文件。</p>
       </section>
 
       <section id="troubleshoot">
         <h2>常见问题</h2>
-        <dl>
-          <dt>文档损坏或有密码保护</dt>
-          <dd>将损坏文件替换为可打开的副本，或使用原密码移除保护后重新添加。</dd>
-          <dt>合并时选了超过 32 份 PDF</dt>
-          <dd>减少所选文件，或每批最多合并 32 份。</dd>
-          <dt>首次准备离线资源时断网</dt>
-          <dd>保持应用页打开，恢复网络后会重试。也可以联网刷新页面，再等待就绪提示。</dd>
-        </dl>
+        <details class="faq">
+          <summary>PDF 损坏或有密码保护</summary>
+          <p>使用可打开的副本，或输入原密码解除保护后重新选择。</p>
+        </details>
+        <details class="faq">
+          <summary>合并文件超过 32 份</summary>
+          <p>减少所选文件，或按每批最多 32 份合并。</p>
+        </details>
+        <details class="faq">
+          <summary>首次准备离线资源时断网</summary>
+          <p>保持应用页打开，恢复网络后会重试。也可以联网刷新，再等待就绪提示。</p>
+        </details>
+        <details class="faq">
+          <summary>结果生成后预览失败</summary>
+          <p>可以先保存已生成的文件。也可重试预览，或返回输入调整设置。</p>
+        </details>
       </section>
-    </article>
+
+      <section aria-label="更多资料">
+        <div class="actions">
+          <a class="action action-light" href="../docs/engine-notices.txt">第三方声明</a>
+          <a class="action action-light" href="https://github.com/hanxi/pdf-workbench/blob/main/docs/platforms.md">平台验证记录</a>
+        </div>
+      </section>
+      </article>
+    </div>
   </main>
 
-  <footer class="footer wrap">
-    <a href="./tools.json">功能覆盖清单</a>
-    <a href="./engine-notices.txt">PDF 引擎第三方声明</a>
-    <a href="https://github.com/hanxi/pdf-workbench/blob/main/docs/platforms.md">平台验证</a>
-    <a href="https://github.com/hanxi/pdf-workbench">GitHub</a>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="wordmark" href="../">
+        <img src="../brand-mark.svg" width="34" height="34" alt="">
+        <span>PDF工作台</span>
+      </a>
+      <nav class="footer-links" aria-label="相关链接">
+        <a href="../docs/#screenshots">界面截图</a>
+        <a href="../docs/tools.json">功能清单</a>
+        <a href="../LICENSE.txt">MIT 许可证</a>
+        <a href="https://github.com/hanxi/pdf-workbench">GitHub</a>
+      </nav>
+    </div>
   </footer>
 </body>
 </html>

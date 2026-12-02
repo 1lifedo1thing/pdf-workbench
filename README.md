@@ -1,6 +1,6 @@
 # PDF工作台 · PDF Workbench
 
-在浏览器或原生客户端中整理、压缩和裁剪 PDF，添加水印、页码，编辑文档信息，也可在 PDF 与图片之间转换。文件、缩略图和处理结果均在当前设备上处理。
+在浏览器或原生客户端中整理、压缩和裁剪 PDF，也能转换 Office、OpenDocument、文本和图片。文件、缩略图和处理结果均在当前设备上处理。
 
 [在线体验](https://hanxi.cc/pdf-workbench/app/?lang=zh-Hans) · [项目首页](https://hanxi.cc/pdf-workbench/) · [使用文档](https://hanxi.cc/pdf-workbench/docs/) · [English docs](https://hanxi.cc/pdf-workbench/en/docs/) · [下载客户端](https://github.com/hanxi/pdf-workbench/releases)
 
@@ -8,7 +8,9 @@
 
 ## Web 版
 
-从首页选择工具，添加 PDF 或图片，调整选项，然后生成并保存结果。
+从首页选择工具，添加本地文档或图片，调整选项，然后生成并保存结果。
+
+工具按页面整理、转入 PDF、从 PDF 转换、编辑与优化、页面排版、安全与隐私、查看与搜索分组。打开工具后点击标题旁的星标，即可将它置顶到「收藏」。收藏保存在当前设备，刷新应用后仍可使用。
 
 | 工具 | 操作与结果 |
 |---|---|
@@ -22,14 +24,26 @@
 | 水印、页码 | 为全部或所选页面添加中英文水印、PNG/JPEG 水印或连续页码。 |
 | 裁剪 | 通过预览调整四边，PDF 中保留可见区域外的内容。 |
 | 文档信息 | 保留、设置或清空标题、作者、主题和关键词。 |
-| 图片转 PDF | 可分批添加 PNG 或 JPEG 图片，按队列顺序生成 PDF。 |
-| PDF 转图片 | 选择 PNG 或 JPEG 和输出分辨率，单页保存图片，多页保存 ZIP。 |
+| 图片转 PDF | 可分批添加 JPEG、PNG、WebP 和 TIFF，按队列顺序生成 PDF。 |
+| PDF 转图片 | 选择 JPEG、PNG 或 TIFF 和输出分辨率，单页保存图片，多页保存 ZIP。 |
+| 文档转 PDF | 通过统一入口或格式直达入口转换 DOCX、XLSX、PPTX、ODT、ODS、ODP、ODG、TXT、Markdown、HTML、RTF、EML 和 EPUB。 |
+| PDF 转文档 | 按页序将可选文字导出为 HTML、Markdown、RTF 或 EPUB。 |
+
+转换完成后自动显示结果预览。多页图片可逐页查看，点击「返回输入」可继续调整文件或设置。XLSX 可指定工作表，留空时转换所有可见工作表。网页可通过包含 `index.html`、本地样式和图片的 ZIP 导入。ODP 和 ODG 会重新排版可读取的内容。[转换步骤与支持范围](https://hanxi.cc/pdf-workbench/docs/#document-conversion)
 
 还可给文档设置或移除打开密码、查看文档信息、提取内嵌图片，以及导出和搜索文字层。打印工具包括统一页面尺寸、多页合一、小册子排版和页面对半拆分。
 
 表单工具可填写 AcroForm，批注工具在预览中添加便签、矩形或高亮。永久涂黑会重新生成纯图像 PDF。扫描件 OCR 支持简体中文、英文和中英混排，语言模型内置，输出保留页面外观并加入可搜索文字层。
 
-首屏显示后，浏览器在后台缓存导出引擎、缩略图引擎、水印字体和 OCR 资源。在 HTTPS 或 localhost 上，看到「离线资源已就绪」后，可以在断网时重新打开应用地址。浏览器保存的是应用资源，重新打开后需重新选择本地文件。
+首屏显示后，浏览器在后台缓存 PDF 处理、预览、文档转换、字体和 OCR 资源。在 HTTPS 或 localhost 上，看到「离线资源已就绪」后，可以在断网时重新打开应用地址。浏览器保存的是应用资源，重新打开后需重新选择本地文件。
+
+## 界面截图
+
+DOCX 转 PDF 的桌面预览，视口为 1440 × 900。
+
+<img src="site/docs/screenshots/zh-desktop.png" width="760" alt="桌面上的 DOCX 转 PDF 工具、页面预览和保存按钮">
+
+[平板 820 × 1180](site/docs/screenshots/zh-tablet.png) · [手机 390 × 844](site/docs/screenshots/zh-phone.png) · [中英文截图入口](https://hanxi.cc/pdf-workbench/docs/#screenshots)
 
 ## 私有部署
 

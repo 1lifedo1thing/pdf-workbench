@@ -39,7 +39,7 @@ func generate(ctx, lifetime context.Context, cache string, files []core.File, ta
 			}
 			return src, nil
 		}
-		if task.Tool == request.ImagesToPDF {
+		if _, imageImport := task.Tool.ImageImportKind(); imageImport {
 			task.ImageInputs = append(task.ImageInputs, open)
 			continue
 		}
@@ -91,7 +91,8 @@ func generate(ctx, lifetime context.Context, cache string, files []core.File, ta
 	stop := context.AfterFunc(lifetime, remove)
 	out := &output{
 		originalBytes: result.OriginalBytes, outputBytes: result.OutputBytes, originalUsed: result.OriginalUsed, partial: result.Partial,
-		save: core.SaveOptions{Name: downloadName(result.Format.Name, result.OriginalUsed, files), MIME: result.Format.MIME, Path: path},
+		warnings: result.Warnings,
+		save:     core.SaveOptions{Name: downloadName(result.Format.Name, result.OriginalUsed, files), MIME: result.Format.MIME, Path: path},
 		cleanup: func() {
 			stop()
 			remove()
@@ -103,6 +104,25 @@ func generate(ctx, lifetime context.Context, cache string, files []core.File, ta
 type nativePreview struct {
 	*preview.Document
 	file *os.File
+}
+
+func renderResultImage(ctx context.Context, file core.File, side int) ([]byte, error) {
+	src, err := file.Open()
+	if err != nil {
+		return nil, err
+	}
+	defer src.Close()
+	reader, ok := src.(io.ReadSeeker)
+	if !ok {
+		data, err := io.ReadAll(src)
+		if err != nil {
+			return nil, err
+		}
+		reader = bytes.NewReader(data)
+	}
+	var dst bytes.Buffer
+	_, err = document.Generate(ctx, request.Task{Tool: request.PreviewImage, PreviewSide: side, Inputs: []io.ReadSeeker{reader}}, &dst, nil, nil)
+	return dst.Bytes(), err
 }
 
 func (p *nativePreview) Render(page, side int, geometry bool) ([]byte, core.Size, error) {

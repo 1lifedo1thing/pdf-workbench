@@ -140,14 +140,14 @@ cropDescription: "在页面预览中调整四边的裁剪量。"
 metadataTitle: "编辑 PDF 文档信息"
 metadataDescription: "设置或清空标题、作者、主题和关键词。"
 imagesImportTitle: "图片转 PDF"
-imagesImportDescription: "将 JPEG 和 PNG 图片按顺序合成一份 PDF。"
+imagesImportDescription: "将 JPEG、PNG、WebP 或 TIFF 图片按顺序合成一份 PDF。"
 imagesExportTitle: "PDF 转图片"
-imagesExportDescription: "以指定分辨率将页面导出为 PNG 或 JPEG。"
+imagesExportDescription: "以指定分辨率将页面导出为 PNG、JPEG 或 TIFF。"
 addImages: "添加图片"
-chooseImages: "选择 PNG 或 JPEG 图片，可分批添加。"
+chooseImages: "选择图片，可分批添加。"
 imagePickerBatch: "本批已达到文件选择器上限，点击「添加图片」可继续。"
 imageOrder: "图片将按这个顺序写入 PDF。"
-invalidImage: "图片已损坏或格式不受支持。请选择 PNG 或 JPEG 图片。"
+invalidImage: "图片已损坏或此工具不支持该格式。"
 imageTooLarge: "图片超过尺寸限制。请选择较小的图片，或降低导出分辨率。"
 unsupportedText: "水印含有内置字体无法显示的字符。"
 compressMode: "压缩方式"
@@ -268,3 +268,56 @@ ocrDefaultPages: "默认识别没有文字层的页面。可以勾选指定页�
 processedPages: "已处理 {done} / {total} 页"
 ocrUnavailable: 无法加载随应用提供的 OCR 资源。
 ocrNoResult: 目标页面没有识别出文字。
+convertToPdfTitle: 转换为 PDF
+pdfConverterTitle: PDF 转换器
+docxToPdfTitle: DOCX 转 PDF
+xlsxToPdfTitle: XLSX 转 PDF
+txtToPdfTitle: TXT 转 PDF
+markdownToPdfTitle: Markdown 转 PDF
+webpageToPdfTitle: HTML 转 PDF
+emlToPdfTitle: EML 转 PDF
+epubToPdfTitle: EPUB 转 PDF
+convertToPdfDescription: 转换并预览本地文档。
+pickDocument: 选择文档
+conversionSheet: 工作表名称（XLSX，留空转换所有可见工作表）
+conversionProgress: "转换进度 {done} / {total}"
+conversionPreviewPrompt: 生成 PDF 后可在此处预览。
+conversionLayoutWarning: PDF 中的部分版式和嵌入对象可能与源文件不同。
+conversionFormulaWarning: 部分单元格没有保存计算结果，PDF 中显示相应公式。
+conversionImageWarning: 无法从本地文档读取部分引用图片。
+conversionGlyphWarning: 应用内置字体缺少此文档中的部分字形。
+invalidDocument: 无法读取文档，请确认文件有效且完整。
+unsupportedDocumentFormat: 此工具暂不支持该文件格式。
+documentTooLarge: 文档超出转换的体积或版面限制。
+jpgToPdfTitle: JPG 转 PDF
+pdfToJpgTitle: PDF 转 JPG
+pngToPdfTitle: PNG 转 PDF
+pdfToPngTitle: PDF 转 PNG
+webpToPdfTitle: WebP 转 PDF
+tiffToPdfTitle: TIFF 转 PDF
+pdfToTiffTitle: PDF 转 TIFF
+odtToPdfTitle: ODT 转 PDF
+odsToPdfTitle: ODS 转 PDF
+odpToPdfTitle: ODP 转 PDF
+odgToPdfTitle: ODG 转 PDF
+pptxToPdfTitle: PPTX 转 PDF
+rtfToPdfTitle: RTF 转 PDF
+pdfToHtmlTitle: PDF 转 HTML
+pdfToMarkdownTitle: PDF 转 Markdown
+pdfToRtfTitle: PDF 转 RTF
+pdfToEpubTitle: PDF 转 EPUB
+generateDocument: 生成文档
+saveDocument: 保存文档
+exportTextDocumentDescription: 按页序导出 PDF 中的可选文字。
+favoriteTools: 收藏
+addFavorite: 添加收藏
+removeFavorite: 取消收藏
+organizeTools: 页面整理
+importTools: 转入 PDF
+exportTools: 从 PDF 转换
+editTools: 编辑与优化
+layoutTools: 页面排版
+securityTools: 安全与隐私
+inspectTools: 查看与搜索
+resultPreview: 结果预览
+backToInput: 返回输入

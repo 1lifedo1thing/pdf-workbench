@@ -1,12 +1,59 @@
+// docx2pdf-go takes a font path. Expose the packaged font within this Worker.
+function mountFont(buffer) {
+  const name = "/pdf-workbench-font.ttf";
+  const bytes = new Uint8Array(buffer);
+  const fs = self.fs;
+  const descriptors = new Map();
+  let next = 3;
+  const stat = {
+    isDirectory: () => false,
+    dev: 0, ino: 1, mode: 0o100444, nlink: 1, uid: 0, gid: 0, rdev: 0, size: bytes.length,
+    blksize: 4096, blocks: Math.ceil(bytes.length / 512), atimeMs: 0, mtimeMs: 0, ctimeMs: 0,
+  };
+  function replace(method, resolves, run) {
+    const original = fs[method].bind(fs);
+    fs[method] = (first, ...args) => {
+      if (resolves(first)) run(first, ...args);
+      else original(first, ...args);
+    };
+  }
+  replace("stat", (path) => path === name, (_, callback) => callback(null, stat));
+  replace("open", (path) => path === name, (_, flags, _mode, callback) => {
+    if (flags !== 0) {
+      callback(Object.assign(new Error("Read-only font"), { code: "EROFS" }));
+      return;
+    }
+    const fd = next++;
+    descriptors.set(fd, 0);
+    callback(null, fd);
+  });
+  const fontDescriptor = (fd) => descriptors.has(fd);
+  replace("fstat", fontDescriptor, (_, callback) => callback(null, stat));
+  replace("read", fontDescriptor, (fd, target, offset, length, position, callback) => {
+    const start = position ?? descriptors.get(fd);
+    const chunk = bytes.subarray(start, start + length);
+    target.set(chunk, offset);
+    if (position === null) descriptors.set(fd, start + chunk.length);
+    callback(null, chunk.length);
+  });
+  replace("close", fontDescriptor, (fd, callback) => {
+    descriptors.delete(fd);
+    callback(null);
+  });
+}
+
 self.onmessage = async ({ data: task }) => {
   self.onmessage = null;
   try {
     const options = JSON.parse(task.options);
-    const rasterPDF = options.tool === "redact-pdf" || options.tool === "ocr-pdf";
-    const exportImages = options.tool === "pdf-to-images";
+    const directImage = new Map([["pdf-to-jpg", "jpeg"], ["pdf-to-png", "png"], ["pdf-to-tiff", "tiff"]]).get(options.tool);
+    const imageExport = options.tool === "pdf-to-images" || directImage !== undefined;
+    const tiff = imageExport && (directImage ?? options.export?.Kind) === "tiff";
+    const goPDFContent = ["redact-pdf", "ocr-pdf", "pdf-to-html", "pdf-to-markdown", "pdf-to-rtf", "pdf-to-epub"].includes(options.tool) || tiff;
+    const exportImages = imageExport && !tiff;
     const exportText = options.tool === "pdf-to-txt" || options.tool === "search-pdf";
     let pdfium;
-    if (exportImages || exportText || rasterPDF) {
+    if (exportImages || exportText || goPDFContent) {
       const response = await fetch("./__PDFIUM_WASM__");
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       if (!exportImages || typeof OffscreenCanvas !== "undefined") {
@@ -16,7 +63,7 @@ self.onmessage = async ({ data: task }) => {
             ? await WebAssembly.compileStreaming(response)
             : await WebAssembly.compile(await response.arrayBuffer());
           const pdf = await browserPDFium(module, { useCanvas: exportImages });
-          if (rasterPDF) {
+          if (goPDFContent) {
             const count = task.inputs.length === 1 ? pdf.open(task.inputs[0]) : 0;
             if (!count) {
               self.postMessage({ error: "invalidPDF" });
@@ -26,7 +73,7 @@ self.onmessage = async ({ data: task }) => {
           } else {
             try {
               const reply = exportImages
-                ? await exportPDFImages(pdf, task.inputs, options.export)
+                ? await exportPDFImages(pdf, task.inputs, directImage ? { ...options.export, Kind: directImage } : options.export)
                 : extractPDFText(pdf, task.inputs, options.tool === "search-pdf");
               self.postMessage(reply, [reply.result]);
             } catch (error) {
@@ -50,7 +97,7 @@ self.onmessage = async ({ data: task }) => {
     go.exit = (code) => {
       if (code !== 0) self.postMessage({ error: "engineCrashed" });
     };
-    const url = "./__ENGINE_WASM__";
+    const url = task.conversion ? "./__CONVERSION_WASM__" : "./__ENGINE_WASM__";
     async function binary(name) {
       const response = await fetch("./" + name);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -81,9 +128,11 @@ self.onmessage = async ({ data: task }) => {
 
     const [response, font] = await Promise.all([
       fetch(url),
-      options.tool === "add-watermark" && !options.watermark?.Image ? binary("__WATERMARK_FONT__") : undefined,
+      task.conversion || (options.tool === "add-watermark" && !options.watermark?.Image)
+        ? binary("__DOCUMENT_FONT__") : undefined,
     ]);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    if (task.conversion) mountFont(font);
     const { instance } = response.headers.get("Content-Type")?.split(";")[0] === "application/wasm"
       ? await WebAssembly.instantiateStreaming(response, go.importObject)
       : await WebAssembly.instantiate(await response.arrayBuffer(), go.importObject);

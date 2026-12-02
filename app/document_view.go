@@ -46,21 +46,42 @@ func (e *editor) previewStatus(p *previewSession) core.Node {
 				Children: []core.Node{
 					core.Text{Class: mutedClass, Role: core.RoleStatus, ContentFunc: func() string { return err(cx) },
 						Style: core.Style{TextAlign: core.TextAlignCenter}},
-					e.editButton(locales.RetryPreview, func() { e.loadPreview(p.file) }),
+					e.editButton(locales.RetryPreview, p.restart),
 				}}
+		}
+		if p.output != nil {
+			return emptyWorkspace(cx, locales.PreviewLoading)
 		}
 		return emptyWorkspace(cx, locales.ReadingPDF)
 	})
 }
 
 func (e *editor) documentPreview(cx *core.Scope, p *previewSession) core.Node {
+	page := e.current.Get
+	position := func() int { return slices.Index(e.order.Get(), e.current.Get()) }
+	total := func() int { return len(e.order.Get()) }
+	step := func(delta int) {
+		order := e.order.GetUntracked()
+		index := slices.Index(order, e.current.GetUntracked()) + delta
+		if index >= 0 && index < len(order) {
+			e.current.Set(order[index])
+		}
+	}
+	if p.output != nil {
+		page = p.page.Get
+		position = func() int { return p.page.Get() - 1 }
+		total = p.pageCount.Get
+		step = func(delta int) {
+			p.page.Set(min(p.pageCount.GetUntracked(), max(1, p.page.GetUntracked()+delta)))
+		}
+	}
 	size := core.NewSignal(cx, core.Size{})
 	target := core.NewMemo(cx, func() previewRequest {
 		box := size.Get()
 		if box.Width <= 0 || box.Height <= 0 {
 			return previewRequest{}
 		}
-		return previewRequest{page: e.current.Get(), side: previewSide(box)}
+		return previewRequest{page: page(), side: previewSide(box)}
 	})
 	frame := core.NewMemo(cx, func() renderedPage { return p.frame(target.Get()) })
 	cx.Effect(func() {
@@ -72,20 +93,12 @@ func (e *editor) documentPreview(cx *core.Scope, p *previewSession) core.Node {
 	})
 	cx.Cleanup(func() { p.setFocus(previewRequest{}) })
 
-	position := func() int { return slices.Index(e.order.Get(), e.current.Get()) }
-	step := func(delta int) {
-		order := e.order.GetUntracked()
-		index := slices.Index(order, e.current.GetUntracked()) + delta
-		if index >= 0 && index < len(order) {
-			e.current.Set(order[index])
-		}
-	}
-	prev := ui.IconButton{Icon: lucide.ChevronLeft, Size: 40, IconSize: 18,
+	prev := ui.IconButton{Icon: lucide.ChevronLeft, Size: 40, IconSize: 18, TestID: "preview-previous-page",
 		LabelFunc: func() string { return locales.PreviousPage(cx) },
 		Disabled:  func() bool { return position() <= 0 }, OnPress: func() { step(-1) }}
-	next := ui.IconButton{Icon: lucide.ChevronRight, Size: 40, IconSize: 18,
+	next := ui.IconButton{Icon: lucide.ChevronRight, Size: 40, IconSize: 18, TestID: "preview-next-page",
 		LabelFunc: func() string { return locales.NextPage(cx) },
-		Disabled:  func() bool { return position() >= len(e.order.Get())-1 }, OnPress: func() { step(1) }}
+		Disabled:  func() bool { return position() >= total()-1 }, OnPress: func() { step(1) }}
 
 	return core.View{Style: fill, Children: []core.Node{
 		core.View{TestID: "preview-canvas", Class: "bg-slate-200 dark:bg-slate-950",
@@ -108,7 +121,7 @@ func (e *editor) documentPreview(cx *core.Scope, p *previewSession) core.Node {
 				}
 				picture := core.Image{
 					TestID: "document-preview", Source: *detail.image, Placeholder: placeholder, ResizeMode: core.Contain,
-					LabelFunc: func() string { return locales.Page(cx, e.current.Get()) },
+					LabelFunc: func() string { return locales.Page(cx, page()) },
 					StyleFunc: func() core.Style {
 						angle := 0
 						if e.tool == request.RotatePDF && e.selected.Get()[e.current.Get()] {
@@ -142,7 +155,7 @@ func (e *editor) documentPreview(cx *core.Scope, p *previewSession) core.Node {
 			Children: []core.Node{
 				prev,
 				core.Text{TestID: "preview-position", Role: core.RoleStatus, ContentFunc: func() string {
-					return locales.PreviewPosition(cx, position()+1, len(e.order.Get()))
+					return locales.PreviewPosition(cx, position()+1, total())
 				}, Style: core.Style{FontSize: 13, TextAlign: core.TextAlignCenter}},
 				next,
 			}},

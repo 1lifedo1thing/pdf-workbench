@@ -9,7 +9,6 @@ import (
 	"io"
 	"syscall/js"
 
-	"pdfworkbench/internal/document"
 	"pdfworkbench/internal/document/failure"
 	"pdfworkbench/internal/document/request"
 )
@@ -26,20 +25,25 @@ func main() {
 	data := js.Global().Get("Uint8Array").New(len(result))
 	js.CopyBytesToJS(data, result)
 	buffer := data.Get("buffer")
+	warnings := make([]any, len(info.Warnings))
+	for i, warning := range info.Warnings {
+		warnings[i] = string(warning)
+	}
 	js.Global().Call("postMessage", map[string]any{
 		"result": buffer, "name": info.Format.Name, "mime": info.Format.MIME,
 		"originalBytes": float64(info.OriginalBytes), "outputBytes": float64(info.OutputBytes), "originalUsed": info.OriginalUsed, "partial": info.Partial,
+		"warnings": warnings,
 	}, []any{buffer})
 }
 
-func generate(options string, buffers, pdfium, font js.Value) ([]byte, document.Result, error) {
+func generate(options string, buffers, pdfium, font js.Value) ([]byte, request.Result, error) {
 	var task request.Task
 	if err := json.Unmarshal([]byte(options), &task); err != nil {
-		return nil, document.Result{}, failure.InvalidOptions
+		return nil, request.Result{}, failure.InvalidOptions
 	}
 	count := buffers.Length()
 	if err := task.Tool.CheckInputs(count); err != nil {
-		return nil, document.Result{}, err
+		return nil, request.Result{}, err
 	}
 
 	inputs := make([]io.ReadSeeker, 0, count)
@@ -58,9 +62,9 @@ func generate(options string, buffers, pdfium, font js.Value) ([]byte, document.
 	task.Progress = func(done, total int) {
 		js.Global().Call("postMessage", map[string]any{"done": done, "total": total})
 	}
-	result, err := document.Generate(context.Background(), task, &out, func() error { out.Reset(); return nil }, copyBuffer(pdfium))
+	result, err := runTask(context.Background(), task, &out, copyBuffer(pdfium))
 	if err != nil {
-		return nil, document.Result{}, err
+		return nil, request.Result{}, err
 	}
 	return out.Bytes(), result, nil
 }

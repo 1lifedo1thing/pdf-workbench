@@ -4,97 +4,129 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Merge, split, extract, delete, rotate, and reorder PDF pages in a browser or native app. Your files stay on your device.">
-  <title>PDF Workbench · Organize PDFs on your device</title>
+  <meta name="description" content="Learn to organize PDFs, convert local documents, preview results, and use PDF Workbench offline.">
+  <title>PDF Workbench · Organize and convert PDFs</title>
   <link rel="alternate" hreflang="zh-Hans" href="../">
   <link rel="icon" type="image/png" sizes="16x16" href="../brand-mark.png">
   <script src="../theme.js"></script>
   <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
-  <header class="header wrap">
-    <a class="brand" href="./">
-      <img class="brand-mark" src="../brand-mark.svg" width="32" height="32" alt="">
-      <span>PDF Workbench</span>
-    </a>
-    <nav aria-label="Site navigation">
-      <a href="./docs/">Docs</a>
-      <a href="https://github.com/hanxi/pdf-workbench/releases">Downloads</a>
-      <a class="nav-try" href="../app/?lang=en">Open app</a>
-      <a href="../" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
-    </nav>
-    <details class="theme-control" hidden>
-      <summary>Theme</summary>
-      <div class="theme-options" role="group" aria-label="Site theme">
-        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
-        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
-        <button type="button" data-theme-choice="system" aria-pressed="true">Follow system</button>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container topbar">
+      <a class="wordmark" href="../en/">
+        <img src="../brand-mark.svg" width="34" height="34" alt="">
+        <span>PDF Workbench</span>
+      </a>
+      <nav class="site-nav" aria-label="Site navigation">
+        <a href="../en/" aria-current="page">Home</a>
+        <a href="../en/docs/">Docs</a>
+        <a href="https://github.com/hanxi/pdf-workbench/releases">Downloads</a>
+        <a href="../app/?lang=en">Open app</a>
+      </nav>
+      <div class="site-controls">
+        <a class="language-link" href="../" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
+        <details class="theme-control" hidden>
+          <summary aria-label="Change website theme" title="Change website theme"></summary>
+          <div class="theme-options" role="group" aria-label="Change website theme">
+            <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+            <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+            <button type="button" data-theme-choice="system" aria-pressed="true">Follow system</button>
+          </div>
+        </details>
       </div>
-    </details>
+    </div>
   </header>
 
-  <main>
-    <section class="hero wrap" aria-labelledby="heading">
+  <main id="main">
+    <section class="container hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <h1 id="heading">PDF tools.<br><span>On your device.</span></h1>
-        <p>Merge PDFs or split, extract, delete, rotate, and reorder pages. Use your browser or a native app. Your files stay on your device.</p>
+        <h1 id="hero-title">Edit and<span>convert PDFs</span></h1>
+        <p>Organize PDF pages and convert Office documents, text, and images. Your browser handles each file locally, from selection to export.</p>
         <div class="actions">
-          <a class="button primary" href="../app/?lang=en">Open Workbench</a>
-          <a class="button secondary" href="./docs/">User guide</a>
+          <a class="action action-main" href="../app/?lang=en">Open Workbench</a>
+          <a class="action action-light" href="../en/docs/">Read the guide</a>
         </div>
       </div>
-      <figure class="workbench-preview">
-        <div class="preview-window">
-          <div class="window-bar">
-            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span>PDF Workbench</span>
-            <span class="window-label">Example</span>
-          </div>
-          <div class="preview-body">
-            <div class="preview-heading">
-              <div>
-                <h2>Merge PDFs</h2>
-                <p>Export pages in list order</p>
-              </div>
-              <span class="file-count">2 files</span>
-            </div>
-            <ol class="preview-files">
-              <li><span class="file-glyph" aria-hidden="true"></span><strong>B.pdf</strong><span>Page B</span></li>
-              <li><span class="file-glyph" aria-hidden="true"></span><strong>A.pdf</strong><span>Page A</span></li>
-            </ol>
-            <div class="preview-output">
-              <span class="output-icon" aria-hidden="true"></span>
-              <div><strong>merged.pdf</strong><p>Page B, Page A</p></div>
-              <a href="./docs/#merge">Try the samples</a>
-            </div>
-          </div>
-        </div>
-        <figcaption>Reorder files and keep the page order within each PDF.</figcaption>
+      <figure class="hero-preview">
+        <a href="../en/docs/#screenshots">
+          <img src="../docs/screenshots/en-desktop.png" width="1440" height="900" fetchpriority="high" alt="Desktop PDF Workbench with Favorites and grouped tools alongside a converted PDF">
+        </a>
+        <figcaption>DOCX to PDF result preview on desktop</figcaption>
       </figure>
     </section>
 
-    <section class="highlights wrap" aria-label="Ways to use PDF Workbench">
-      <article>
-        <h2>Organize PDF pages</h2>
-        <p>Use page previews to make changes and export a PDF or ZIP.</p>
-        <a href="./docs/#pages">Page tools guide</a>
-      </article>
-      <article>
-        <h2>Work offline</h2>
-        <p>The browser prepares offline files after your first visit. Once ready, reopen the app anytime.</p>
-        <a href="./docs/#offline">Offline use</a>
-      </article>
-      <article>
-        <h2>Install a native app</h2>
-        <p>The Windows, macOS, Linux, Android, and iOS apps include the PDF engine.</p>
-        <a href="https://github.com/hanxi/pdf-workbench/releases">Browse downloads</a>
-      </article>
+    <section class="container use-cases" aria-labelledby="use-title">
+      <h2 class="section-title" id="use-title">What you can do</h2>
+      <div class="use-grid">
+        <article class="use-case">
+          <h3>Organize pages</h3>
+          <p>Merge, split, or reorder PDFs. Check the page order with thumbnails before saving.</p>
+          <a href="../en/docs/#pages">Page tools</a>
+        </article>
+        <article class="use-case">
+          <h3>Convert documents</h3>
+          <p>Turn Office files, OpenDocument files, webpages, and images into PDFs or export selectable PDF text.</p>
+          <a href="../en/docs/#document-conversion">Supported formats</a>
+        </article>
+        <article class="use-case">
+          <h3>Work offline</h3>
+          <p>Prepare the app’s offline resources on your first visit. Reopen the workbench later without a connection.</p>
+          <a href="../en/docs/#offline">Offline use</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="workflow" aria-labelledby="workflow-title">
+      <div class="container workflow-inner">
+        <div class="workflow-copy">
+          <h2 class="section-title" id="workflow-title">Preview before you save</h2>
+          <ol>
+            <li>Choose a tool and open a local document.</li>
+            <li>Generate the result and check its pages and layout warnings.</li>
+            <li>Save the file or return to your input to make changes.</li>
+          </ol>
+          <a href="../en/docs/#screenshots">See all three layouts</a>
+        </div>
+        <div class="device-pair">
+          <figure>
+            <img src="../docs/screenshots/en-tablet.png" width="820" height="1180" loading="lazy" decoding="async" alt="Portrait tablet showing the DOCX to PDF result">
+            <figcaption>Tablet</figcaption>
+          </figure>
+          <figure>
+            <img src="../docs/screenshots/en-phone.png" width="390" height="844" loading="lazy" decoding="async" alt="Phone showing the PDF preview and Save PDF button">
+            <figcaption>Phone</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="container download-band" aria-labelledby="download-title">
+      <div>
+        <h2 class="section-title" id="download-title">Download or self-host</h2>
+        <p>Get the Windows x64 EXE, Android arm64 APK, or static Web ZIP from the release page.</p>
+      </div>
+      <div class="actions">
+        <a class="action action-main" href="https://github.com/hanxi/pdf-workbench/releases">Browse releases</a>
+        <a class="action action-light" href="../en/docs/#deploy">Hosting guide</a>
+      </div>
     </section>
   </main>
 
-  <footer class="footer wrap">
-    <a href="https://github.com/hanxi/pdf-workbench">GitHub</a>
-    <a href="../LICENSE.txt">MIT License</a>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="wordmark" href="../en/">
+        <img src="../brand-mark.svg" width="34" height="34" alt="">
+        <span>PDF Workbench</span>
+      </a>
+      <nav class="footer-links" aria-label="Related links">
+        <a href="../en/docs/#screenshots">Screenshots</a>
+        <a href="../docs/tools.json">Tool catalog</a>
+        <a href="../LICENSE.txt">MIT License</a>
+        <a href="https://github.com/hanxi/pdf-workbench">GitHub</a>
+      </nav>
+    </div>
   </footer>
 </body>
 </html>

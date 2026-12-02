@@ -11,12 +11,7 @@ import (
 	"pdfworkbench/internal/document/request"
 )
 
-type Result struct {
-	Format                     request.Format
-	OriginalBytes, OutputBytes int64
-	OriginalUsed               bool
-	Partial                    bool
-}
+type Result = request.Result
 
 type countedOutput struct {
 	io.Writer
@@ -33,8 +28,34 @@ func (w *countedOutput) Write(p []byte) (int, error) {
 // reset replaces a generated output with the original when optimization cannot
 // produce a smaller file. The caller owns the destination and its cleanup.
 func Generate(ctx context.Context, task request.Task, dst io.Writer, reset func() error, module []byte) (Result, error) {
+	if kind, ok := task.Tool.Conversion(); ok {
+		if err := ctx.Err(); err != nil {
+			return Result{}, err
+		}
+		if kind == "" && len(task.Inputs) == 1 && task.Inputs[0] != nil {
+			if err := rewindInputs(ctx, task.Inputs); err != nil {
+				return Result{}, err
+			}
+			var head [12]byte
+			n, _ := io.ReadFull(task.Inputs[0], head[:])
+			if task.UseImageConversion(head[:n]) {
+				return Result{Format: task.Tool.Format()}, Run(ctx, task, dst)
+			}
+		}
+		return generateConversion(ctx, task, dst)
+	}
 	result := Result{Format: task.Tool.Format()}
+	if kind, ok := task.Tool.TextExportKind(); ok {
+		return result, exportTextDocument(ctx, task, kind, dst, module)
+	}
+	if _, imageExport := task.Tool.ImageExportKind(); imageExport {
+		format, err := ExportImages(ctx, task, dst, module)
+		result.Format = format
+		return result, err
+	}
 	switch task.Tool {
+	case request.PreviewImage:
+		return result, previewImage(ctx, task, dst)
 	case request.EmbeddedImages:
 		if err := task.Tool.CheckInputs(len(task.Inputs)); err != nil {
 			return result, err
@@ -53,10 +74,6 @@ func Generate(ctx context.Context, task request.Task, dst io.Writer, reset func(
 		return result, recognizePDF(ctx, task, dst, module)
 	case request.RedactPDF:
 		return result, redactPDF(ctx, task, dst, module)
-	case request.PDFToImages:
-		format, err := ExportImages(ctx, task, dst, module)
-		result.Format = format
-		return result, err
 	}
 	if task.Tool != request.CompressPDF {
 		return result, Run(ctx, task, dst)

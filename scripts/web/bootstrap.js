@@ -3,7 +3,8 @@
   const resource = (name) => new URL(name, base);
   const pdfium = resource("__PDFIUM_WASM__");
   const engines = [
-    resource("__ENGINE_WASM__"), resource("__PREVIEW_WASM__"), pdfium, resource("__WATERMARK_FONT__"),
+    resource("__ENGINE_WASM__"), resource("__PREVIEW_WASM__"), pdfium, resource("__DOCUMENT_FONT__"),
+    resource("__CONVERSION_WASM__"),
     resource("__OCR_WASM__"), resource("__OCR_ENG__"), resource("__OCR_CHI__"),
   ];
   const workerURL = resource("__PDF_WORKER__");
@@ -92,7 +93,7 @@
       };
     },
 
-    generate(inputs, options, report) {
+    generate(inputs, options, conversion, report) {
       let worker;
       let stopped = false;
       function stop() {
@@ -118,7 +119,7 @@
         };
         worker.onerror = fail;
         worker.onmessageerror = fail;
-        worker.postMessage({ inputs, options }, inputs);
+        worker.postMessage({ inputs, options, conversion }, inputs);
       } catch {
         // Return the cleanup function before invoking the Go callback.
         queueMicrotask(fail);

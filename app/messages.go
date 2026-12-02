@@ -42,6 +42,12 @@ func failureMessage(err error) message {
 		return locales.InvalidPDF
 	case failure.InvalidImage:
 		return locales.InvalidImage
+	case failure.InvalidDocument:
+		return locales.InvalidDocument
+	case failure.UnsupportedFormat:
+		return locales.UnsupportedDocumentFormat
+	case failure.DocumentTooLarge:
+		return locales.DocumentTooLarge
 	case failure.ImageTooLarge:
 		return locales.ImageTooLarge
 	case failure.UnsupportedText:

@@ -18,11 +18,15 @@ func (e *editor) workspace(compact bool, openPreview func()) core.Node {
 		switch {
 		case !hasFiles.Get():
 			content = e.fileIntake(compact)
+		case e.showResult.Get() && e.resultPreview.Get() != nil:
+			content = e.resultWorkspace(compact)
+		case e.isConversion():
+			content = e.conversionWorkspace(compact)
 		case e.standaloneUtility():
 			content = e.utilityWorkspace(compact)
 		case compact && e.tool == request.SearchPDF:
 			content = core.View{Style: fill, Children: []core.Node{e.documentFile(true), core.Scroll{Style: fill.Merge(core.Style{Padding: core.All(12)}), Children: []core.Node{e.searchPanel(openPreview)}}}}
-		case e.tool == request.ImagesToPDF:
+		case e.isImageImport():
 			content = e.imageWorkspace(compact)
 		case e.tool == request.MergePDF:
 			content = e.fileQueue(compact, openPreview)
@@ -46,10 +50,12 @@ func (e *editor) fileIntake(compact bool) core.Node {
 	cx := e.cx
 	headingLabel, action := message(locales.InputFilesHeading), message(locales.PickPDF)
 	var hint message
-	if e.tool == request.MergePDF {
+	if e.isConversion() {
+		action = locales.PickDocument
+	} else if e.tool == request.MergePDF {
 		hint = locales.ChooseFiles
 		action = locales.AddPDF
-	} else if e.tool == request.ImagesToPDF {
+	} else if e.isImageImport() {
 		hint, action = locales.ChooseImages, locales.AddImages
 	}
 	if compact {
@@ -76,6 +82,10 @@ func (e *editor) fileIntake(compact bool) core.Node {
 
 func (e *editor) documentFile(compact bool) core.Node {
 	cx := e.cx
+	replace := message(locales.ReplacePDF)
+	if e.isConversion() {
+		replace = locales.PickDocument
+	}
 	fileName := func() string {
 		files := e.files.Get()
 		if len(files) == 0 {
@@ -87,8 +97,8 @@ func (e *editor) documentFile(compact bool) core.Node {
 		return core.View{TestID: "document-file", Style: core.Style{Padding: core.Edges{Left: 12, Right: 12, Top: 8, Bottom: 8}, Gap: 6},
 			Children: []core.Node{
 				ui.FormSection{Children: []core.Node{ui.FormRow{
-					TitleFunc: fileName, TitleMaxLines: 1, DetailFunc: func() string { return locales.ReplacePDF(cx) },
-					LabelFunc: func() string { return locales.ReplacePDF(cx) }, Icon: lucide.FileText, MinHeight: 52,
+					TitleFunc: fileName, TitleMaxLines: 1, DetailFunc: func() string { return replace(cx) },
+					LabelFunc: func() string { return replace(cx) }, Icon: lucide.FileText, MinHeight: 52,
 					TestID: "pick-pdf", OnPress: e.pick, Disabled: func() bool { return e.active.Get() != idle },
 				}}},
 				statusText(cx, e.fileStatus),

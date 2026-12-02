@@ -41,7 +41,11 @@ type renderedPage struct {
 type previewSession struct {
 	editor       *editor
 	file         core.File
+	output       *output
+	page         *core.Signal[int]
+	pageCount    *core.Signal[int]
 	stop         context.CancelFunc
+	closed       chan struct{}
 	requests     chan previewRequest
 	ready        *core.Signal[bool]
 	failure      *core.Signal[message]
@@ -56,10 +60,11 @@ type previewSession struct {
 	detailAge    []previewRequest
 }
 
-func newPreviewSession(e *editor, file core.File) *previewSession {
+func newPreviewSession(e *editor, file core.File, output *output) *previewSession {
 	ctx, stop := context.WithCancel(e.lifetime)
 	p := &previewSession{
-		editor: e, file: file, stop: stop, requests: make(chan previewRequest, 1),
+		editor: e, file: file, output: output, stop: stop, closed: make(chan struct{}), requests: make(chan previewRequest, 1),
+		page: core.NewSignal(e.cx, 1), pageCount: core.NewSignal(e.cx, 0),
 		ready: core.NewSignal(e.cx, false), failure: core.NewSignalFunc[message](e.cx, nil, nil),
 		revision: core.NewSignal(e.cx, 0), thumbnails: make(map[int]renderedPage), details: make(map[previewRequest]renderedPage),
 	}
@@ -68,13 +73,26 @@ func newPreviewSession(e *editor, file core.File) *previewSession {
 }
 
 func (p *previewSession) run(ctx context.Context) {
-	source, count, err := openPreview(ctx, p.file)
+	defer close(p.closed)
+	var source previewSource
+	var count int
+	var err error
+	if p.output != nil {
+		source, count, err = openResultPreview(ctx, p.editor, p.output)
+	} else {
+		source, count, err = openPreview(ctx, p.file)
+	}
 	if err != nil {
 		p.post(ctx, func() { p.failure.Set(failureMessage(err)) })
 		return
 	}
 	defer source.Close()
 	p.post(ctx, func() {
+		if p.output != nil {
+			p.pageCount.Set(count)
+			p.ready.Set(true)
+			return
+		}
 		if e := p.editor; len(e.order.GetUntracked()) != count {
 			order := make([]int, count)
 			for i := range order {
@@ -124,10 +142,25 @@ func (p *previewSession) run(ctx context.Context) {
 func (p *previewSession) post(ctx context.Context, fn func()) {
 	if ctx.Err() == nil {
 		p.editor.cx.Post(func() {
-			if p.editor.preview.GetUntracked() == p && ctx.Err() == nil {
+			if p.active() && ctx.Err() == nil {
 				fn()
 			}
 		})
+	}
+}
+
+func (p *previewSession) active() bool {
+	if p.output != nil {
+		return p.editor.resultPreview.GetUntracked() == p
+	}
+	return p.editor.preview.GetUntracked() == p
+}
+
+func (p *previewSession) restart() {
+	if p.output != nil {
+		p.editor.loadResultPreview(p.output)
+	} else {
+		p.editor.loadPreview(p.file)
 	}
 }
 
@@ -155,11 +188,11 @@ func (p *previewSession) requestDetail(req previewRequest) {
 }
 
 func (p *previewSession) next() {
-	if p.pending.page != 0 || p.editor.preview.GetUntracked() != p {
+	if p.pending.page != 0 || !p.active() {
 		return
 	}
 	if req := p.focus; req.page > 0 {
-		if _, cached := p.thumbnails[req.page]; !cached {
+		if _, cached := p.thumbnails[req.page]; !cached && p.output == nil {
 			p.request(previewRequest{req.page, thumbnailSidePixels})
 			return
 		}
@@ -183,7 +216,7 @@ func (p *previewSession) request(req previewRequest) {
 
 func (p *previewSession) retryDetail(req previewRequest) {
 	if p.details[req].stopped || p.thumbnails[req.page].stopped {
-		p.editor.loadPreview(p.file)
+		p.restart()
 		return
 	}
 	delete(p.details, req)
@@ -196,7 +229,7 @@ func (p *previewSession) retryDetail(req previewRequest) {
 
 func (p *previewSession) retry(page int) {
 	if p.thumbnails[page].stopped {
-		p.editor.loadPreview(p.file)
+		p.restart()
 		return
 	}
 	delete(p.thumbnails, page)

@@ -140,14 +140,14 @@ cropDescription: "Trim each edge with a page preview."
 metadataTitle: "Edit PDF Metadata"
 metadataDescription: "Set or clear the title, author, subject and keywords."
 imagesImportTitle: "Images to PDF"
-imagesImportDescription: "Arrange JPEG and PNG images into one PDF."
+imagesImportDescription: "Combine JPEG, PNG, WebP, or TIFF images into one PDF."
 imagesExportTitle: "PDF to Images"
-imagesExportDescription: "Export pages as PNG or JPEG at the chosen resolution."
+imagesExportDescription: "Export pages as PNG, JPEG, or TIFF at the chosen resolution."
 addImages: "Add images"
-chooseImages: "Select PNG or JPEG images. You can add more in batches."
+chooseImages: "Select images. You can add more in batches."
 imagePickerBatch: "This batch is full. Use Add images to add more."
 imageOrder: "Images appear in this order in the PDF."
-invalidImage: "The image is damaged or uses an unsupported format. Choose a PNG or JPEG image."
+invalidImage: "The image is damaged or its format is unsupported by this tool."
 imageTooLarge: "The image exceeds the size limit. Choose a smaller image or lower the export DPI."
 unsupportedText: "The watermark includes characters the bundled font cannot display."
 compressMode: "Compression mode"
@@ -268,3 +268,56 @@ ocrDefaultPages: "By default, OCR runs on pages without text. Select pages to ch
 processedPages: "Processed {done} of {total} pages"
 ocrUnavailable: The bundled OCR resources could not be loaded.
 ocrNoResult: No text was recognized on the target pages.
+convertToPdfTitle: Convert to PDF
+pdfConverterTitle: PDF Converter
+docxToPdfTitle: DOCX to PDF
+xlsxToPdfTitle: XLSX to PDF
+txtToPdfTitle: TXT to PDF
+markdownToPdfTitle: Markdown to PDF
+webpageToPdfTitle: HTML to PDF
+emlToPdfTitle: EML to PDF
+epubToPdfTitle: EPUB to PDF
+convertToPdfDescription: Convert and preview a local document.
+pickDocument: Choose a document
+conversionSheet: Worksheet name (XLSX, blank for all visible sheets)
+conversionProgress: "Conversion progress {done} / {total}"
+conversionPreviewPrompt: Generate a PDF to preview it here.
+conversionLayoutWarning: Some formatting and embedded objects may look different in the PDF.
+conversionFormulaWarning: Some cells have no saved result. The PDF displays their formulas.
+conversionImageWarning: Some image references could not be opened from the local document.
+conversionGlyphWarning: The bundled font lacks some characters in this document.
+invalidDocument: Could not read this document. Check that the file is valid and intact.
+unsupportedDocumentFormat: This file format is unsupported by this tool.
+documentTooLarge: This document exceeds the conversion size or layout limit.
+jpgToPdfTitle: JPG to PDF
+pdfToJpgTitle: PDF to JPG
+pngToPdfTitle: PNG to PDF
+pdfToPngTitle: PDF to PNG
+webpToPdfTitle: WebP to PDF
+tiffToPdfTitle: TIFF to PDF
+pdfToTiffTitle: PDF to TIFF
+odtToPdfTitle: ODT to PDF
+odsToPdfTitle: ODS to PDF
+odpToPdfTitle: ODP to PDF
+odgToPdfTitle: ODG to PDF
+pptxToPdfTitle: PPTX to PDF
+rtfToPdfTitle: RTF to PDF
+pdfToHtmlTitle: PDF to HTML
+pdfToMarkdownTitle: PDF to Markdown
+pdfToRtfTitle: PDF to RTF
+pdfToEpubTitle: PDF to EPUB
+generateDocument: Generate document
+saveDocument: Save document
+exportTextDocumentDescription: Export the PDF’s selectable text in page order.
+favoriteTools: Favorites
+addFavorite: Add to favorites
+removeFavorite: Remove from favorites
+organizeTools: Organize pages
+importTools: Import to PDF
+exportTools: Convert from PDF
+editTools: Edit and optimize
+layoutTools: Page layout
+securityTools: Security
+inspectTools: Inspect and search
+resultPreview: Result preview
+backToInput: Back to input

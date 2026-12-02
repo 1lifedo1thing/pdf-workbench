@@ -39,6 +39,7 @@ const (
 	AnnotatePDF    Tool = "annotate-pdf"
 	RedactPDF      Tool = "redact-pdf"
 	OCRPDF         Tool = "ocr-pdf"
+	PreviewImage   Tool = "preview-image"
 )
 
 // Task uses one-based original page numbers. A split point is the last
@@ -65,6 +66,8 @@ type Task struct {
 	Fields        map[string]string                   `json:"fields,omitempty"`
 	Regions       []Region                            `json:"regions,omitempty"`
 	OCRLanguage   string                              `json:"ocrLanguage,omitempty"`
+	Conversion    *Conversion                         `json:"conversion,omitempty"`
+	PreviewSide   int                                 `json:"previewSide,omitempty"`
 	Progress      func(done, total int)               `json:"-"`
 	WatermarkFont []byte                              `json:"-"`
 }
@@ -131,6 +134,27 @@ type Format struct {
 }
 
 func (t Tool) Format() Format {
+	if _, ok := t.Conversion(); ok {
+		return Format{"converted.pdf", "application/pdf"}
+	}
+	if _, ok := t.ImageImportKind(); ok {
+		return Format{"images.pdf", "application/pdf"}
+	}
+	if _, ok := t.ImageExportKind(); ok {
+		return Format{"pages.zip", "application/zip"}
+	}
+	switch t {
+	case PreviewImage:
+		return Format{"preview.jpg", "image/jpeg"}
+	case "pdf-to-html":
+		return Format{"document.html", "text/html;charset=utf-8"}
+	case "pdf-to-markdown":
+		return Format{"document.md", "text/markdown;charset=utf-8"}
+	case "pdf-to-rtf":
+		return Format{"document.rtf", "application/rtf"}
+	case "pdf-to-epub":
+		return Format{"document.epub", "application/epub+zip"}
+	}
 	var name string
 	switch t {
 	case MergePDF:
@@ -155,10 +179,6 @@ func (t Tool) Format() Format {
 		name = "cropped"
 	case MetadataPDF:
 		name = "document-info"
-	case ImagesToPDF:
-		name = "images"
-	case PDFToImages:
-		return Format{"pages.zip", "application/zip"}
 	case EmbeddedImages:
 		return Format{"embedded-images.zip", "application/zip"}
 	case PDFToText:
@@ -190,22 +210,30 @@ func (t Tool) Format() Format {
 }
 
 func (t Tool) CheckInputs(n int) error {
+	if _, ok := t.Conversion(); ok && n == 1 {
+		return nil
+	}
+	if _, ok := t.ImageImportKind(); ok && n >= 1 {
+		return nil
+	}
+	if _, ok := t.ImageExportKind(); ok && n == 1 {
+		return nil
+	}
+	if _, ok := t.TextExportKind(); ok && n == 1 {
+		return nil
+	}
 	if t == MergePDF {
 		return limits.CheckCount(n)
 	}
 	switch t {
-	case SplitPDF, ExtractPDF, DeletePDF, RotatePDF, ReorderPDF, CompressPDF, NumberPDF, CropPDF, MetadataPDF, PDFToImages,
+	case SplitPDF, ExtractPDF, DeletePDF, RotatePDF, ReorderPDF, CompressPDF, NumberPDF, CropPDF, MetadataPDF,
 		ProtectPDF, UnlockPDF, InfoPDF, EmbeddedImages, PDFToText, SearchPDF, ResizePDF, NUpPDF, BookletPDF, HalvePDF,
-		FormFields, FillPDF, AnnotatePDF, RedactPDF, OCRPDF:
+		FormFields, FillPDF, AnnotatePDF, RedactPDF, OCRPDF, PreviewImage:
 		if n == 1 {
 			return nil
 		}
 	case WatermarkPDF:
 		if n == 1 || n == 2 {
-			return nil
-		}
-	case ImagesToPDF:
-		if n >= 1 {
 			return nil
 		}
 	}

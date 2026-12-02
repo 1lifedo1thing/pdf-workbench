@@ -16,7 +16,7 @@ import (
 )
 
 func (e *editor) standaloneUtility() bool {
-	return e.tool == request.ProtectPDF || e.tool == request.UnlockPDF || e.tool == request.InfoPDF
+	return e.tool == request.ProtectPDF || e.tool == request.UnlockPDF || e.tool == request.InfoPDF || e.isConversion()
 }
 
 func (e *editor) utilityWorkspace(compact bool) core.Node {

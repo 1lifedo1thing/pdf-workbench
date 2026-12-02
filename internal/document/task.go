@@ -21,8 +21,9 @@ import (
 func Run(ctx context.Context, task request.Task, dst io.Writer) (err error) {
 	defer fault.Catch(&err)
 	count := len(task.Inputs)
+	_, imageImport := task.Tool.ImageImportKind()
 	if len(task.ImageInputs) > 0 {
-		if task.Tool != request.ImagesToPDF || count != 0 {
+		if !imageImport || count != 0 {
 			return failure.InvalidOptions
 		}
 		count = len(task.ImageInputs)
@@ -42,12 +43,15 @@ func Run(ctx context.Context, task request.Task, dst io.Writer) (err error) {
 
 	conf := model.NewDefaultConfiguration()
 	conf.Offline = true
-	if task.Tool == request.ImagesToPDF {
+	if imageImport {
 		return importImages(ctx, task, conf, dst)
 	}
-	if task.Tool == request.PDFToImages {
+	if _, imageExport := task.Tool.ImageExportKind(); imageExport {
 		_, err := ExportImages(ctx, task, dst, nil)
 		return err
+	}
+	if kind, textExport := task.Tool.TextExportKind(); textExport {
+		return exportTextDocument(ctx, task, kind, dst, nil)
 	}
 	switch task.Tool {
 	case request.ProtectPDF, request.UnlockPDF:

@@ -7,8 +7,9 @@ Web、桌面和移动端共用根目录 Go 模块。nsgo 提供共享界面、�
 | `app/` | nsgo 入口和版本清单。Go 构建标签选择 Web Worker 或原生执行方式。 |
 | `internal/document/request/` | 定义工具、输入、页面选项和输出格式。页面标识使用原始页码。 |
 | `internal/document/` | 通过 pdfcpu 执行合并和页面操作，支持上下文取消。拆分只解析源 PDF 一次，逐段写入 ZIP。 |
+| `internal/conversion/` | 识别本地文档的容器和内容，调用各格式的 Go 库，并将排版结果写入 PDF。 |
 | `internal/preview/` | 按请求渲染 PDF 页面，关闭源文档时释放 PDFium 实例及 WASM 内存。 |
-| `internal/catalog/` | 内嵌功能目录。应用显示其中可用的工具，文档站提供同一份覆盖清单。 |
+| `internal/catalog/` | 内嵌功能目录。应用使用目录顺序显示可用工具和已接入的转换预览，文档站公开验收状态。 |
 | `cmd/pdf-worker/` | Web 导出任务的 Go WASM 入口。 |
 | `cmd/pdf-preview/` | Web 缩略图 Worker 的 Go WASM 入口。 |
 | `scripts/` | Web 打包与发布入口。 |
@@ -16,7 +17,11 @@ Web、桌面和移动端共用根目录 Go 模块。nsgo 提供共享界面、�
 
 ## Web
 
-落地页、文档和应用分别位于 `/`、`/docs/` 和 `/app/`，资源和导航地址均为相对路径。界面渲染后，Service Worker 缓存应用资源，并异步下载带内容哈希的导出引擎、预览引擎和水印字体。采用文字水印时，导出 Worker 才读取字体。导出时，应用创建任务 Worker，通过可转移的 ArrayBuffer 发送有序输入并接收输出。任务完成、失败或取消后，应用回收任务 Worker。
+落地页、文档和应用分别位于 `/`、`/docs/` 和 `/app/`，资源和导航地址均为相对路径。界面渲染后，Service Worker 缓存应用资源，并异步下载带内容哈希的 PDF 引擎、预览引擎、文档转换模块、共用字体和 OCR 资源。应用按任务选择对应模块，通过可转移的 ArrayBuffer 发送有序输入并接收输出。文字水印和文档导入共用一份 TrueType 字体。任务完成、失败或取消后，应用回收任务 Worker。
+
+文档导入的统一入口和各格式入口共用转换接口。应用在生成成功后显示结果预览和本地化的校验提示。图片 ZIP 只读取当前预览页，文档预览用本地转换模块排版已经生成的内容。源文件的页序和结果预览的页码各自保存在当前工作区。
+
+工具在宽屏和窄屏共用功能分组，收藏状态保存在应用的本地设置中。收藏更新后，工具移到列表顶部的收藏组。
 
 应用在读取文件时并行启动预览 Worker。支持所需 WASM 和 Worker Canvas 特性的浏览器直接运行 go-pdfium 提供的 PDFium WASM，从转移来的文件缓冲区按需读取，并用 Canvas 编码 JPEG。兼容路径使用 wazero 解释执行同一份 PDFium 模块，再由 Go 编码 JPEG。PDF 转图片复用浏览器 Worker 中的 PDFium 和 Canvas 逐页渲染、编码，多页输出使用 ZIP Store。兼容路径通过 PDFium WASM 和 Go 编码。更换文件或退出工具时，应用结束预览 Worker。文件选择和保存由 nsgo 提供，PDF 数据只在应用与其 Worker 间流转。
 

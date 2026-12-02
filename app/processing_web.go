@@ -59,6 +59,13 @@ func generate(ctx, _ context.Context, _ string, files []core.File, task request.
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
+	if kind, conversion := task.Tool.Conversion(); conversion && kind == "" && len(inputs) == 1 {
+		buffer := inputs[0].(js.Value)
+		head := js.Global().Get("Uint8Array").New(buffer, 0, min(12, buffer.Get("byteLength").Int()))
+		var data [12]byte
+		n := js.CopyBytesToGo(data[:], head)
+		task.UseImageConversion(data[:n])
+	}
 
 	done := make(chan js.Value, 1)
 	callback := js.FuncOf(func(_ js.Value, args []js.Value) any {
@@ -76,7 +83,8 @@ func generate(ctx, _ context.Context, _ string, files []core.File, task request.
 	if err != nil {
 		return nil, err
 	}
-	stop := bridge.Call("generate", inputs, string(options), callback)
+	_, conversion := task.Tool.Conversion()
+	stop := bridge.Call("generate", inputs, string(options), conversion, callback)
 	defer callback.Release()
 	defer stop.Invoke()
 
@@ -88,9 +96,16 @@ func generate(ctx, _ context.Context, _ string, files []core.File, task request.
 			return nil, failure.Code(err.String())
 		}
 		original := message.Get("originalUsed").Bool()
+		var warnings []request.ConversionWarning
+		if data := message.Get("warnings"); data.Type() == js.TypeObject {
+			for i := range data.Length() {
+				warnings = append(warnings, request.ConversionWarning(data.Index(i).String()))
+			}
+		}
 		return &output{
 			originalUsed: original, partial: message.Get("partial").Truthy(), originalBytes: int64(message.Get("originalBytes").Float()), outputBytes: int64(message.Get("outputBytes").Float()),
-			save: core.SaveOptions{Name: downloadName(message.Get("name").String(), original, files), MIME: message.Get("mime").String(), Data: bufferBytes(message.Get("result"))},
+			warnings: warnings,
+			save:     core.SaveOptions{Name: downloadName(message.Get("name").String(), original, files), MIME: message.Get("mime").String(), Data: bufferBytes(message.Get("result"))},
 		}, nil
 	}
 }
@@ -139,6 +154,14 @@ func bufferBytes(buffer js.Value) []byte {
 	data := make([]byte, buf.Length())
 	js.CopyBytesToGo(data, buf)
 	return data
+}
+
+func renderResultImage(ctx context.Context, file core.File, side int) ([]byte, error) {
+	out, err := generate(ctx, ctx, "", []core.File{file}, request.Task{Tool: request.PreviewImage, PreviewSide: side})
+	if err != nil {
+		return nil, err
+	}
+	return out.save.Data, nil
 }
 
 type webPreview struct {

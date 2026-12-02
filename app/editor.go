@@ -23,6 +23,7 @@ type output struct {
 	originalBytes, outputBytes int64
 	originalUsed               bool
 	partial                    bool
+	warnings                   []request.ConversionWarning
 	save                       core.SaveOptions
 	cleanup                    func()
 }
@@ -55,6 +56,8 @@ type editor struct {
 	pageStatus     *core.Signal[message]
 	result         *core.Signal[*output]
 	preview        *core.Signal[*previewSession]
+	resultPreview  *core.Signal[*previewSession]
+	showResult     *core.Signal[bool]
 	mergeIndex     *core.Signal[int]
 	current        *core.Signal[int]
 	order          *core.Signal[[]int]
@@ -79,6 +82,8 @@ func newEditor(cx *core.Scope, tool request.Tool) *editor {
 		pageStatus:    core.NewSignalFunc[message](cx, nil, nil),
 		result:        core.NewSignal[*output](cx, nil),
 		preview:       core.NewSignal[*previewSession](cx, nil),
+		resultPreview: core.NewSignal[*previewSession](cx, nil),
+		showResult:    core.NewSignal(cx, false),
 		mergeIndex:    core.NewSignal(cx, -1),
 		current:       core.NewSignal(cx, 0),
 		order:         core.NewSignalFunc[[]int](cx, nil, nil),
@@ -97,10 +102,10 @@ func newEditor(cx *core.Scope, tool request.Tool) *editor {
 		if e.cancelJob != nil {
 			e.cancelJob()
 		}
-		e.result.GetUntracked().discard()
 		if p := e.preview.GetUntracked(); p != nil {
 			p.stop()
 		}
+		e.discardResult()
 		release(e.files.GetUntracked())
 		release([]core.File{e.watermarkFile.GetUntracked()})
 	})
@@ -167,28 +172,54 @@ func (e *editor) loadAnalysis(file core.File) {
 }
 
 func (e *editor) clearResult() {
-	e.result.GetUntracked().discard()
+	e.discardResult()
+	e.resultPreview.Set(nil)
+	e.showResult.Set(false)
 	e.result.Set(nil)
 	e.status.Set(nil)
+}
+
+func (e *editor) discardResult() {
+	p := e.resultPreview.GetUntracked()
+	if p != nil {
+		p.stop()
+	}
+	out := e.result.GetUntracked()
+	if out == nil {
+		return
+	}
+	if p == nil || out.save.Path == "" {
+		out.discard()
+		return
+	}
+	// Windows can keep the output path busy until the preview closes it.
+	go func() {
+		<-p.closed
+		out.discard()
+	}()
 }
 
 func (e *editor) pick() {
 	if e.active.GetUntracked() != idle {
 		return
 	}
-	multiple := e.tool == request.MergePDF || e.tool == request.ImagesToPDF
+	kind, imageImport := e.tool.ImageImportKind()
+	multiple := e.tool == request.MergePDF || imageImport
 	limit := 1
-	switch e.tool {
-	case request.MergePDF:
+	switch {
+	case e.tool == request.MergePDF:
 		limit = limits.MaxFiles + 1
-	case request.ImagesToPDF:
+	case imageImport:
 		limit = 0
 	}
 	e.fileStatus.Set(nil)
 	e.active.Set(picking)
 	types := []string{"application/pdf", ".pdf"}
-	if e.tool == request.ImagesToPDF {
-		types = imageFileTypes
+	if imageImport {
+		types = importImageTypes(kind)
+	}
+	if _, conversion := e.tool.Conversion(); conversion {
+		types = nil // Identify by content, including files with missing extensions.
 	}
 	e.cx.PickFiles(core.PickFilesOptions{Multiple: multiple, Limit: limit, Types: types}, func(picked []core.File, err error) {
 		if e.lifetime.Err() != nil {
@@ -216,7 +247,7 @@ func (e *editor) pick() {
 		}
 		e.clearResult()
 		e.files.Set(next)
-		if e.tool == request.ImagesToPDF && len(picked) == core.MaxPicked {
+		if imageImport && len(picked) == core.MaxPicked {
 			e.fileStatus.Set(locales.ImagePickerBatch)
 		}
 		if !multiple {
@@ -229,6 +260,9 @@ func (e *editor) pick() {
 			e.fields.Set(nil)
 			if e.tool == request.ProtectPDF || e.tool == request.UnlockPDF {
 				e.updateOptions(func(o *toolOptions) { o.password, o.confirmPassword = "", "" })
+			}
+			if _, conversion := e.tool.Conversion(); conversion {
+				e.updateOptions(func(o *toolOptions) { o.sheet = "" })
 			}
 			if !e.standaloneUtility() {
 				e.loadPreview(next[0])
@@ -249,7 +283,7 @@ func (e *editor) loadPreview(file core.File) {
 	if old != nil {
 		old.stop()
 	}
-	e.preview.Set(newPreviewSession(e, file))
+	e.preview.Set(newPreviewSession(e, file, nil))
 }
 
 func (e *editor) setSelected(next map[int]bool) {
@@ -296,7 +330,7 @@ func (e *editor) canGenerate() bool {
 	if e.tool == request.MergePDF {
 		return len(e.files.Get()) >= limits.MinFiles
 	}
-	if e.tool == request.ImagesToPDF {
+	if e.isImageImport() {
 		return len(e.files.Get()) > 0
 	}
 	if e.standaloneUtility() {
@@ -336,6 +370,10 @@ func (e *editor) startJob() {
 	}
 	files := e.files.GetUntracked()
 	e.applyToolOptions(&task)
+	_, conversion := e.tool.Conversion()
+	if conversion {
+		task.Conversion = &request.Conversion{Name: files[0].Name, Sheet: e.options.GetUntracked().sheet}
+	}
 	if task.Password != "" {
 		e.updateOptions(func(o *toolOptions) { o.password, o.confirmPassword = "", "" })
 	}
@@ -353,7 +391,11 @@ func (e *editor) startJob() {
 	task.Progress = func(done, total int) {
 		e.cx.Post(func() {
 			if job.Err() == nil && e.active.GetUntracked() == generating {
-				e.status.Set(func(cx *core.Scope) string { return locales.ProcessedPages(cx, fmt.Sprint(done), fmt.Sprint(total)) })
+				text := locales.ProcessedPages
+				if conversion {
+					text = locales.ConversionProgress
+				}
+				e.status.Set(func(cx *core.Scope) string { return text(cx, fmt.Sprint(done), fmt.Sprint(total)) })
 			}
 		})
 	}
@@ -376,6 +418,9 @@ func (e *editor) startJob() {
 				e.status.Set(failureMessage(err))
 			default:
 				e.result.Set(next)
+				if e.previewsOutput() {
+					e.loadResultPreview(next)
+				}
 				if e.tool == request.CompressPDF {
 					complete = next.compressionStatus()
 				} else if next.partial {
@@ -412,9 +457,11 @@ func (e *editor) toolTitle() message { return toolCopyByID[e.tool].title }
 func (e *editor) pickButton(compact bool) ui.Button {
 	pick := button(e.cx, func(cx *core.Scope) string {
 		switch {
+		case e.isConversion():
+			return locales.PickDocument(cx)
 		case e.tool == request.MergePDF:
 			return locales.AddPDF(cx)
-		case e.tool == request.ImagesToPDF:
+		case e.isImageImport():
 			return locales.AddImages(cx)
 		case len(e.files.Get()) == 0:
 			return locales.PickPDF(cx)
@@ -537,12 +584,16 @@ func (e *editor) resultControls(compact bool) core.Node {
 		generateText, cancelText = locales.MergePDF, locales.CancelMerge
 	case request.SplitPDF:
 		generateText, saveText = locales.GenerateZIP, locales.SaveZIP
-	case request.PDFToImages:
-		generateText = locales.GenerateImages
 	case request.EmbeddedImages:
 		generateText, saveText = locales.GenerateZIP, locales.SaveZIP
 	case request.PDFToText:
 		generateText, saveText = locales.ExtractText, locales.SaveText
+	}
+	if _, imageExport := e.tool.ImageExportKind(); imageExport {
+		generateText = locales.GenerateImages
+	}
+	if _, textExport := e.tool.TextExportKind(); textExport {
+		generateText, saveText = locales.GenerateDocument, locales.SaveDocument
 	}
 	defaultSave := saveText
 	saveText = func(cx *core.Scope) string {
@@ -564,6 +615,14 @@ func (e *editor) resultControls(compact bool) core.Node {
 	save := button(cx, saveText, true, e.save)
 	save.Disabled = func() bool { return e.active.Get() != idle }
 	save.TestID = "save-result"
+	preview := core.Show{
+		When: func() bool { return e.resultPreview.Get() != nil && !e.showResult.Get() },
+		Then: func(*core.Scope) core.Node {
+			control := button(cx, locales.ResultPreview, true, func() { e.showResult.Set(true) })
+			control.TestID = "show-result-preview"
+			return control
+		},
+	}
 	cancel := button(cx, cancelText, true, func() {
 		if e.cancelJob != nil {
 			e.cancelJob()
@@ -582,6 +641,7 @@ func (e *editor) resultControls(compact bool) core.Node {
 			Children: []core.Node{
 				core.View{Style: core.Style{FlexGrow: 1, FlexShrink: 1, FlexBasis: core.Pt(0), MinWidth: core.Pt(0)},
 					Children: []core.Node{statusText(cx, e.status)}},
+				preview,
 				core.Dynamic(func(_ *core.Scope) core.Node {
 					switch {
 					case e.active.Get() == generating:
@@ -597,8 +657,17 @@ func (e *editor) resultControls(compact bool) core.Node {
 	return core.View{Style: core.Style{Gap: 10, AlignItems: core.AlignStart},
 		Children: []core.Node{
 			heading(cx, locales.ResultHeading, 2),
-			core.Show{When: func() bool { return e.active.Get() == generating }, Then: func(_ *core.Scope) core.Node { return cancel }, Else: func(_ *core.Scope) core.Node { return run }},
+			core.Dynamic(func(_ *core.Scope) core.Node {
+				if e.active.Get() == generating {
+					return cancel
+				}
+				if !e.showResult.Get() {
+					return run
+				}
+				return nil
+			}),
 			core.Show{When: func() bool { return e.result.Get() != nil }, Then: func(_ *core.Scope) core.Node { return save }},
+			preview,
 			statusText(cx, e.status),
 		}}
 }

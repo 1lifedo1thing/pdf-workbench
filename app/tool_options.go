@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/nsgo-dev/nsgo/core"
@@ -12,6 +13,39 @@ import (
 )
 
 var imageFileTypes = []string{"image/jpeg", "image/png", ".jpg", ".jpeg", ".png"}
+
+func importImageTypes(kind string) []string {
+	switch kind {
+	case "jpeg":
+		return []string{"image/jpeg", ".jpg", ".jpeg"}
+	case "png":
+		return []string{"image/png", ".png"}
+	case "webp":
+		return []string{"image/webp", ".webp"}
+	case "tiff":
+		return []string{"image/tiff", ".tif", ".tiff"}
+	default:
+		return append(slices.Clone(imageFileTypes), "image/webp", "image/tiff", ".webp", ".tif", ".tiff")
+	}
+}
+
+func (e *editor) isImageImport() bool {
+	_, ok := e.tool.ImageImportKind()
+	return ok
+}
+
+func (e *editor) settingsTool() request.Tool {
+	if e.isImageImport() {
+		return request.ImagesToPDF
+	}
+	if _, ok := e.tool.ImageExportKind(); ok {
+		return request.PDFToImages
+	}
+	if _, ok := e.tool.TextExportKind(); ok {
+		return request.PDFToText
+	}
+	return e.tool
+}
 
 type metadataEdit struct {
 	mode string
@@ -27,6 +61,7 @@ type toolOptions struct {
 	importImg                             request.ImageImport
 	exportImg                             request.ImageExport
 	password, confirmPassword             string
+	sheet                                 string
 	layout                                request.Layout
 	regionKind, note, search, ocrLanguage string
 }
@@ -43,7 +78,7 @@ func defaultToolOptions() toolOptions {
 }
 
 func (e *editor) hasToolSettings() bool {
-	switch e.tool {
+	switch e.settingsTool() {
 	case request.CompressPDF, request.WatermarkPDF, request.NumberPDF, request.CropPDF, request.MetadataPDF, request.ImagesToPDF, request.PDFToImages,
 		request.ProtectPDF, request.UnlockPDF, request.EmbeddedImages, request.PDFToText, request.SearchPDF, request.ResizePDF,
 		request.NUpPDF, request.BookletPDF, request.HalvePDF, request.FillPDF, request.AnnotatePDF, request.RedactPDF, request.OCRPDF:
@@ -93,7 +128,7 @@ func (e *editor) toolOptionsReady() bool {
 
 func (e *editor) applyToolOptions(task *request.Task) {
 	o := e.options.GetUntracked()
-	switch e.tool {
+	switch e.settingsTool() {
 	case request.ProtectPDF, request.UnlockPDF:
 		task.Password = o.password
 	case request.ResizePDF, request.NUpPDF, request.BookletPDF, request.HalvePDF:
@@ -128,6 +163,9 @@ func (e *editor) applyToolOptions(task *request.Task) {
 	case request.ImagesToPDF:
 		task.Import = &o.importImg
 	case request.PDFToImages:
+		if kind, _ := e.tool.ImageExportKind(); kind != "" {
+			o.exportImg.Kind = kind
+		}
 		task.Export = &o.exportImg
 	}
 }
@@ -201,7 +239,7 @@ func (e *editor) optionText(id string, label message, maxLength int, get func(to
 
 func (e *editor) toolSettings() core.Node {
 	var fields []core.Node
-	switch e.tool {
+	switch e.settingsTool() {
 	case request.CompressPDF:
 		fields = append(fields, toolSelect(e, "compression-mode", locales.CompressMode,
 			func(o toolOptions) bool { return o.lossless }, func(o *toolOptions, v bool) { o.lossless = v },
@@ -232,6 +270,10 @@ func (e *editor) toolSettings() core.Node {
 	case request.MetadataPDF:
 		fields = append(fields, e.informationPanel(), heading(e.cx, locales.MetadataTitle, 2))
 		fields = append(fields, e.metadataSettings()...)
+	case request.PDFToText:
+		if e.tool != request.PDFToText {
+			fields = append(fields, e.utilityHint(locales.ExportTextDocumentDescription))
+		}
 	case request.ImagesToPDF:
 		fields = append(fields,
 			toolSelect(e, "paper-size", locales.PaperSize,
@@ -240,10 +282,12 @@ func (e *editor) toolSettings() core.Node {
 			toolNumber(e, "paper-margin", locales.PaperMargin, 0, 100, 0.1,
 				func(o toolOptions) float64 { return o.importImg.Margin }, func(o *toolOptions, v float64) { o.importImg.Margin = v }))
 	case request.PDFToImages:
-		fields = append(fields,
-			toolSelect(e, "image-format", locales.ImageFormat,
+		if kind, _ := e.tool.ImageExportKind(); kind == "" {
+			fields = append(fields, toolSelect(e, "image-format", locales.ImageFormat,
 				func(o toolOptions) string { return o.exportImg.Kind }, func(o *toolOptions, v string) { o.exportImg.Kind = v },
-				option("png", fixedLabel("PNG")), option("jpeg", fixedLabel("JPEG"))),
+				option("png", fixedLabel("PNG")), option("jpeg", fixedLabel("JPEG")), option("tiff", fixedLabel("TIFF"))))
+		}
+		fields = append(fields,
 			toolSelect(e, "image-dpi", locales.ImageDPI,
 				func(o toolOptions) int { return o.exportImg.DPI }, func(o *toolOptions, v int) { o.exportImg.DPI = v },
 				option(72, fixedLabel("72 DPI")), option(150, fixedLabel("150 DPI")), option(300, fixedLabel("300 DPI"))))

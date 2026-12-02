@@ -10,7 +10,7 @@ import (
 	"golang.org/x/image/font/sfnt"
 )
 
-//go:embed fonts/NotoSansSC-Regular.otf
+//go:embed fonts/WorkbenchSansSC-Regular.ttf
 var watermarkFontData []byte
 
 var watermarkFont = sync.OnceValues(func() (*sfnt.Font, error) {

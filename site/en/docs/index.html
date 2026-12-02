@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Learn to organize PDFs, work offline, install a native app, and host PDF Workbench.">
+  <meta name="description" content="Learn to organize PDFs, convert local documents, preview results, and use PDF Workbench offline.">
   <title>Documentation · PDF Workbench</title>
   <link rel="alternate" hreflang="zh-Hans" href="../../docs/">
   <link rel="icon" type="image/png" sizes="16x16" href="../../brand-mark.png">
@@ -12,132 +12,237 @@
   <link rel="stylesheet" href="../../styles.css">
 </head>
 <body>
-  <header class="header wrap">
-    <a class="brand" href="../">
-      <img class="brand-mark" src="../../brand-mark.svg" width="32" height="32" alt="">
-      <span>PDF Workbench</span>
-    </a>
-    <nav aria-label="Site navigation">
-      <a href="./" aria-current="page">Docs</a>
-      <a href="https://github.com/hanxi/pdf-workbench/releases">Downloads</a>
-      <a class="nav-try" href="../../app/?lang=en">Open app</a>
-      <a href="../../docs/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
-    </nav>
-    <details class="theme-control" hidden>
-      <summary>Theme</summary>
-      <div class="theme-options" role="group" aria-label="Site theme">
-        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
-        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
-        <button type="button" data-theme-choice="system" aria-pressed="true">Follow system</button>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container topbar">
+      <a class="wordmark" href="../../en/">
+        <img src="../../brand-mark.svg" width="34" height="34" alt="">
+        <span>PDF Workbench</span>
+      </a>
+      <nav class="site-nav" aria-label="Site navigation">
+        <a href="../../en/">Home</a>
+        <a href="../../en/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/hanxi/pdf-workbench/releases">Downloads</a>
+        <a href="../../app/?lang=en">Open app</a>
+      </nav>
+      <div class="site-controls">
+        <a class="language-link" href="../../docs/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
+        <details class="theme-control" hidden>
+          <summary aria-label="Change website theme" title="Change website theme"></summary>
+          <div class="theme-options" role="group" aria-label="Change website theme">
+            <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+            <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+            <button type="button" data-theme-choice="system" aria-pressed="true">Follow system</button>
+          </div>
+        </details>
       </div>
-    </details>
+    </div>
   </header>
 
-  <main class="docs-layout wrap">
-    <aside class="docs-sidebar">
-      <nav aria-label="On this page">
-        <p class="toc-heading">On this page</p>
-        <a href="#merge">Merge PDFs</a>
-        <a href="#pages">Organize pages</a>
-        <a href="#edit-and-convert">Edit, compress, and convert</a>
-        <a href="#more-tools">Security, layout, and OCR</a>
-        <a href="#offline">Offline use</a>
-        <a href="#native">Native apps</a>
-        <a href="#deploy">Static hosting</a>
-        <a href="#troubleshoot">Troubleshooting</a>
-      </nav>
-    </aside>
+  <main id="main">
+    <section class="guide-banner" aria-labelledby="guide-title">
+      <div class="container">
+        <h1 id="guide-title">PDF Workbench user guide</h1>
+        <p>Choose a tool, open a document, and check the result before saving. Find supported formats, offline setup, and hosting instructions here.</p>
+        <div class="actions">
+          <a class="action action-main" href="../../app/?lang=en">Open Workbench</a>
+          <a class="action action-light" href="#document-conversion">Supported formats</a>
+        </div>
+      </div>
+    </section>
 
-    <article class="guide">
-      <h1>Documentation</h1>
-      <p class="guide-intro">Learn to organize, edit, and convert PDFs, work offline, and host PDF Workbench on your own server.</p>
+    <div class="container guide-layout">
+      <aside class="toc">
+        <nav aria-label="On this page">
+          <h2>On this page</h2>
+          <a href="#tool-groups">Tool groups and favorites</a>
+          <a href="#document-conversion">Convert documents</a>
+          <a href="#screenshots">Interface screenshots</a>
+          <a href="#merge">Merge PDFs</a>
+          <a href="#pages">Organize pages</a>
+          <a href="#edit-and-convert">Editing, compression, and images</a>
+          <a href="#more-tools">Security, layout, and OCR</a>
+          <a href="#offline">Offline use</a>
+          <a href="#native">Native apps</a>
+          <a href="#deploy">Static hosting</a>
+          <a href="#troubleshoot">Troubleshooting</a>
+        </nav>
+      </aside>
+      <article class="guide">
+      <section id="tool-groups">
+        <h2>Tool groups and favorites</h2>
+        <p>Find tools by page organization, import, export, editing, layout, security, or inspection. On desktop, select a group heading to expand or collapse it.</p>
+        <p>Select the outlined star beside a tool title to pin it in Favorites. A filled star marks a favorite. Select it again to remove the tool. The app stores favorites on your device or in your browser.</p>
+      </section>
+
+      <section id="document-conversion">
+        <h2>Convert documents</h2>
+        <ol>
+          <li>Open Convert to PDF or choose a specific format tool, then select a local file.</li>
+          <li>For XLSX, enter an exact worksheet name or leave the field blank to include all visible sheets.</li>
+          <li>Generate the result. Check the preview and any layout warnings before saving.</li>
+        </ol>
+        <div class="format-list">
+          <div>
+            <h3>Office and OpenDocument</h3>
+            <p>DOCX, XLSX, PPTX, ODT, ODS, ODP, and ODG. XLSX uses saved cell values and shows the formula when a result is missing. ODP and ODG reflow readable content.</p>
+          </div>
+          <div>
+            <h3>Text and webpages</h3>
+            <p>TXT, Markdown, HTML, RTF, EML, and EPUB. To include local stylesheets and images, put them in a ZIP with <code>index.html</code> at its root.</p>
+          </div>
+          <div>
+            <h3>Images</h3>
+            <p>Add JPEG, PNG, WebP, or TIFF in batches. Export PDF pages as JPEG, PNG, or TIFF at 72, 150, or 300 DPI. Multiple exported pages save as a ZIP.</p>
+          </div>
+          <div>
+            <h3>From PDF to text formats</h3>
+            <p>HTML, Markdown, RTF, EPUB, and TXT export selectable text in page order. Use OCR on scanned pages first.</p>
+          </div>
+        </div>
+        <p>Browse pages of an exported image ZIP before saving. Back to input returns to your settings, and Result preview reopens the generated file.</p>
+        <p class="notice">Planned formats include DOC, PPT, XLS, PUB, HEIC, SVG, OFD, UDF, and PostScript, plus PDF export to DOCX, PPTX, XLSX, ODT, ODS, ODP, and SVG.</p>
+      </section>
+
+      <section id="screenshots">
+        <h2>Interface screenshots</h2>
+        <p>The same DOCX conversion result at three viewport sizes. Select a screenshot to view it at full size.</p>
+        <div class="screenshot-grid">
+          <figure class="screenshot-desktop">
+            <a href="../../docs/screenshots/en-desktop.png">
+              <img src="../../docs/screenshots/en-desktop.png" width="1440" height="900" loading="lazy" decoding="async" alt="Desktop workspace showing Favorites and grouped tools alongside the PDF preview and save controls">
+            </a>
+            <figcaption>Desktop · 1440 × 900</figcaption>
+          </figure>
+          <figure>
+            <a href="../../docs/screenshots/en-tablet.png">
+              <img src="../../docs/screenshots/en-tablet.png" width="820" height="1180" loading="lazy" decoding="async" alt="Portrait tablet showing the result toolbar, PDF preview, and Save PDF button">
+            </a>
+            <figcaption>Tablet · 820 × 1180</figcaption>
+          </figure>
+          <figure>
+            <a href="../../docs/screenshots/en-phone.png">
+              <img src="../../docs/screenshots/en-phone.png" width="390" height="844" loading="lazy" decoding="async" alt="Phone screen with the DOCX to PDF result preview and Save PDF button">
+            </a>
+            <figcaption>Phone · 390 × 844</figcaption>
+          </figure>
+        </div>
+      </section>
 
       <section id="merge">
         <h2>Merge PDFs</h2>
         <ol>
-          <li>Open the app, select Merge PDFs, and choose Add PDFs. Select 2 to 32 files.</li>
-          <li>Choose Move up to reorder a file, or Remove to take it out of the list. The app keeps the page order within each PDF.</li>
-          <li>Choose Merge PDFs. When it finishes, choose Save PDF to export <code>merged.pdf</code>.</li>
+          <li>Open Merge PDFs and add 2 to 32 PDFs.</li>
+          <li>Move files up or down, or remove them. The original page order within each file stays intact.</li>
+          <li>Choose Merge PDFs, then save <code>merged.pdf</code>.</li>
         </ol>
-        <div class="callout">
-          <p>Try <a href="../../samples/A.pdf" download>A.pdf</a> and <a href="../../samples/B.pdf" download>B.pdf</a>. Move B above A to get Page B followed by Page A.</p>
+        <p>Try the two samples below. Move B above A to get Page B followed by Page A.</p>
+        <div class="actions samples">
+          <a class="action action-light" href="../../samples/A.pdf" download>A.pdf</a>
+          <a class="action action-light" href="../../samples/B.pdf" download>B.pdf</a>
         </div>
       </section>
 
       <section id="pages">
         <h2>Organize pages</h2>
-        <p>Choose a tool from the app home screen and open a PDF. The thumbnails show the original page numbers.</p>
         <ul>
-          <li>To split a PDF, add a split point after the last page of each part or choose Split into single pages. The ZIP contains numbered PDFs in page order.</li>
-          <li>For extraction and deletion, select multiple pages. Extraction keeps the original order. Deletion must leave at least one page.</li>
-          <li>To rotate pages, select them and choose a clockwise angle. The thumbnails update immediately.</li>
-          <li>To reorder, drag a page by its handle or use Move up and Move down. On touch screens, hold the handle before dragging.</li>
+          <li>To split a PDF, add a split point after the last page of each part or split it into single pages. The ZIP preserves page order.</li>
+          <li>Extract or delete multiple pages. Extraction keeps the original order, and deletion must keep at least one page.</li>
+          <li>Rotate selected pages 90°, 180°, or 270° clockwise and review the result in the preview.</li>
+          <li>Drag the handle to reorder a page. On touch screens, hold the handle before dragging. Move up and Move down are also available.</li>
         </ul>
-        <p>Generate the result, then save the PDF or ZIP.</p>
       </section>
 
       <section id="edit-and-convert">
-        <h2>Edit, compress, and convert</h2>
+        <h2>Editing, compression, and images</h2>
         <ul>
-          <li><strong>Compress</strong>. Balanced mode shrinks compatible embedded JPEGs. Lossless mode optimizes the PDF structure. Compare sizes after generating and save the original if the size does not decrease.</li>
-          <li><strong>Watermark and number pages</strong>. Use English or Chinese text, a PNG or JPEG watermark, or sequential page numbers. Select individual pages to limit where the change applies.</li>
-          <li><strong>Crop</strong>. Enter margins in millimeters and use the preview outline to check the visible area. The PDF still contains content outside that area.</li>
-          <li><strong>Document information</strong>. Keep, set, or clear the title, author, subject, and keywords independently.</li>
-          <li><strong>Convert images</strong>. Add PNG or JPEG images in batches and arrange them to make a PDF. Export PDF pages at 72, 150, or 300 DPI as a single image or a ZIP of images.</li>
+          <li><strong>Compress.</strong> Balanced mode can shrink embedded JPEGs. Lossless mode optimizes the PDF structure. Check the size comparison after generation.</li>
+          <li><strong>Watermark and number pages.</strong> Add Chinese or English text, a PNG or JPEG watermark, or page numbers to all or selected pages.</li>
+          <li><strong>Crop.</strong> Adjust the margins in millimeters and use the preview outline to check the visible area. The cropped PDF retains content outside that area.</li>
+          <li><strong>Document information.</strong> Keep, set, or clear the title, author, subject, and keywords.</li>
         </ul>
+        <p>Image imports support batches. Export formats and resolutions are listed under Convert documents.</p>
       </section>
 
       <section id="more-tools">
-        <h2>Document security, print layout, and OCR</h2>
+        <h2>Security, layout, and OCR</h2>
         <ul>
           <li>Protect or unlock a PDF with a known password. Document Information shows page dimensions, fonts, and encryption status.</li>
-          <li>Export embedded images as a ZIP or export the page text as UTF-8. Search the current PDF and jump to a matching page.</li>
+          <li>Extract embedded images, export page text, or search for text and jump to a matching page.</li>
           <li>Resize pages, arrange two or four pages per sheet, create booklets, or split scanned spreads in half.</li>
-          <li>Fill existing AcroForm fields or place notes, rectangles, and highlights in the preview.</li>
-          <li>Permanent redaction rebuilds the document from page images. Exported files contain no source text layer, vector objects, interactive forms, or attachments.</li>
-          <li>OCR recognizes printed Simplified Chinese, English, and mixed pages. The bundled models can create searchable PDFs offline.</li>
+          <li>Fill existing AcroForm fields or place notes, rectangles, and highlights.</li>
+          <li>Permanent redaction rebuilds each page from the processed pixels. The result contains page images.</li>
+          <li>OCR adds a searchable text layer to scans in Simplified Chinese, English, or both. The models are bundled with the app.</li>
         </ul>
       </section>
 
       <section id="offline">
         <h2>Offline use</h2>
-        <p>Open the app over HTTPS or on localhost. On the first visit, the interface appears while the browser downloads and caches the preview and export engines in the background. Dedicated workers generate thumbnails and exports.</p>
-        <p>When you see “Ready to use offline,” bookmark the app so you can reopen it without a connection. Re-select your PDFs after you close the tab. If you clear the site’s data, open the app online again to download the offline files.</p>
+        <ol>
+          <li>Open the app online over HTTPS or on localhost.</li>
+          <li>Wait for “Ready to use offline.” The browser caches preview, PDF, conversion, font, and OCR resources.</li>
+          <li>Bookmark the app. If you reopen it offline, select your files again.</li>
+        </ol>
+        <p>If you clear site data, open the app online to prepare the resources again. After an update, close all app tabs and reopen it.</p>
       </section>
 
       <section id="native">
         <h2>Native apps</h2>
-        <p>The download page offers a Windows x64 EXE and a debug-signed Android arm64 APK. Both work offline. Build Linux and Apple apps from source.</p>
+        <p>The release page provides a Windows x64 EXE and debug-signed Android arm64 APK. The conversion tools build for both platforms, and offline runtime testing is pending. Build Linux and Apple apps from source.</p>
         <p><a href="https://github.com/hanxi/pdf-workbench/releases">Download apps and SHA-256 checksums</a></p>
       </section>
 
       <section id="deploy">
         <h2>Static hosting</h2>
-        <p>Extract the Web ZIP or run <code>make web</code> from the source checkout. Publish the contents of <code>dist/web/</code> at the site root or under <code>/pdf-workbench/</code>. Serve WASM files as <code>application/wasm</code>.</p>
-        <p>To start Compose, run the following command in the repository and open <a href="http://127.0.0.1:8080/en/">127.0.0.1:8080/en/</a>. Caddy can serve the Brotli and gzip variants created at build time.</p>
+        <p>Extract the Web ZIP or run <code>make web</code>. Publish the contents of <code>dist/web/</code> at the site root or a subpath. Serve WASM as <code>application/wasm</code>.</p>
+        <p>Start Compose in the repository root, then open the <a href="http://127.0.0.1:8080/app/?lang=en">local app</a>. Caddy can serve the precompressed Brotli and gzip files.</p>
         <pre><code>docker compose up --build -d</code></pre>
-        <p>For GitHub Pages, select GitHub Actions as the deployment source. The <code>main</code> workflow publishes the same static files as the Web ZIP.</p>
+        <p>On GitHub Pages, set the deployment source to GitHub Actions. The workflow for <code>main</code> publishes the static files from the Web ZIP.</p>
       </section>
 
       <section id="troubleshoot">
         <h2>Troubleshooting</h2>
-        <dl>
-          <dt>A PDF is damaged or password-protected</dt>
-          <dd>Replace the damaged file with a readable copy, or use the original password to unlock the PDF before adding it again.</dd>
-          <dt>More than 32 PDFs are selected for a merge</dt>
-          <dd>Select fewer files or merge them in batches of up to 32 files.</dd>
-          <dt>The connection drops during the first offline download</dt>
-          <dd>Keep the app open. It retries when the connection returns. You can also reload while online and wait for the ready message.</dd>
-        </dl>
+        <details class="faq">
+          <summary>A PDF is damaged or password-protected</summary>
+          <p>Use a readable copy or unlock the document with its password before adding it again.</p>
+        </details>
+        <details class="faq">
+          <summary>More than 32 PDFs are selected</summary>
+          <p>Reduce the selection or merge the files in batches of up to 32.</p>
+        </details>
+        <details class="faq">
+          <summary>The first offline download is interrupted</summary>
+          <p>Keep the app open so it can retry when the connection returns, or reload while online and wait for the ready message.</p>
+        </details>
+        <details class="faq">
+          <summary>The result generates but the preview fails</summary>
+          <p>You can still save the generated file. Retry the preview or go back to adjust your input.</p>
+        </details>
       </section>
-    </article>
+
+      <section aria-label="More information">
+        <div class="actions">
+          <a class="action action-light" href="../../docs/engine-notices.txt">Third-party notices</a>
+          <a class="action action-light" href="https://github.com/hanxi/pdf-workbench/blob/main/docs/platforms.md">Platform verification</a>
+        </div>
+      </section>
+      </article>
+    </div>
   </main>
 
-  <footer class="footer wrap">
-    <a href="../../docs/tools.json">Feature roadmap (Chinese)</a>
-    <a href="../../docs/engine-notices.txt">PDF engine notices</a>
-    <a href="https://github.com/hanxi/pdf-workbench/blob/main/docs/platforms.md">Platform verification (Chinese)</a>
-    <a href="https://github.com/hanxi/pdf-workbench">GitHub</a>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="wordmark" href="../../en/">
+        <img src="../../brand-mark.svg" width="34" height="34" alt="">
+        <span>PDF Workbench</span>
+      </a>
+      <nav class="footer-links" aria-label="Related links">
+        <a href="../../en/docs/#screenshots">Screenshots</a>
+        <a href="../../docs/tools.json">Tool catalog</a>
+        <a href="../../LICENSE.txt">MIT License</a>
+        <a href="https://github.com/hanxi/pdf-workbench">GitHub</a>
+      </nav>
+    </div>
   </footer>
 </body>
 </html>

@@ -69,7 +69,7 @@ def worker_notices(modules):
         "PDF engine and preview third-party notices\n",
         "\nPDFium\n",
         Path("internal/preview/LICENSE-PDFIUM.txt").read_text(encoding="utf-8"),
-        "\nNoto Sans CJK SC (watermark font subset)\n",
+        "\nPDF Workbench Sans SC (derived from Noto Sans CJK SC)\n",
         Path("internal/document/fonts/OFL-NotoSansSC.txt").read_text(encoding="utf-8"),
         "\nOCR engine and language models\n",
         Path("internal/ocr/assets/LICENSE-OCR.txt").read_text(encoding="utf-8"),
@@ -109,17 +109,18 @@ def assemble(nsgo, staging, output):
         return name
 
     engine = package_wasm("pdf-engine.wasm", (staging / "engine.wasm").read_bytes())
+    conversion = package_wasm("document-conversion.wasm", (staging / "conversion.wasm").read_bytes())
     preview = package_wasm("pdf-preview.wasm", (staging / "preview.wasm").read_bytes())
     pdfium = package_wasm("pdfium.wasm", limit_pdfium_memory((staging / "pdfium.wasm").read_bytes()))
-    font = write_hashed(app, "watermark.otf", Path("internal/document/fonts/NotoSansSC-Regular.otf").read_bytes())
+    font = write_hashed(app, "document-font.ttf", Path("internal/document/fonts/WorkbenchSansSC-Regular.ttf").read_bytes())
     ocr_assets = Path("internal/ocr/assets")
     ocr = package_wasm("ocr.wasm", (ocr_assets / "ocr.wasm").read_bytes())
     eng = write_hashed(app, "ocr-eng.traineddata", (ocr_assets / "eng.traineddata").read_bytes())
     chi = write_hashed(app, "ocr-chi-sim.traineddata", (ocr_assets / "chi_sim.traineddata").read_bytes())
-    resources_to_cache = (engine, preview, pdfium, font, ocr, eng, chi)
+    resources_to_cache = (engine, conversion, preview, pdfium, font, ocr, eng, chi)
     resources = {
-        "__WASM_EXEC__": config["exec"], "__ENGINE_WASM__": engine,
-        "__PREVIEW_WASM__": preview, "__PDFIUM_WASM__": pdfium, "__WATERMARK_FONT__": font,
+        "__WASM_EXEC__": config["exec"], "__ENGINE_WASM__": engine, "__CONVERSION_WASM__": conversion,
+        "__PREVIEW_WASM__": preview, "__PDFIUM_WASM__": pdfium, "__DOCUMENT_FONT__": font,
         "__OCR_WASM__": ocr, "__OCR_ENG__": eng, "__OCR_CHI__": chi,
     }
 
@@ -165,7 +166,7 @@ def assemble(nsgo, staging, output):
     # Measured baseline from the previous UI build.
     if ui_brotli > 4_656_233:
         raise ValueError(f"UI Brotli exceeds the previous 4.5 MiB build: {ui_brotli} bytes")
-    for name in (config["wasm"], engine, preview, pdfium, ocr):
+    for name in (config["wasm"], engine, conversion, preview, pdfium, ocr):
         sizes = [(app / (name + suffix)).stat().st_size for suffix in ("", ".br", ".gz")]
         print(f"{name}: {sizes[0]:,} B raw, {sizes[1]:,} B Brotli, {sizes[2]:,} B gzip")
 

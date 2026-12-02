@@ -8,7 +8,6 @@ import (
 	"github.com/nsgo-dev/nsgo/ui"
 
 	"pdfworkbench/app/locales"
-	"pdfworkbench/internal/catalog"
 	"pdfworkbench/internal/document/request"
 )
 
@@ -35,6 +34,7 @@ type toolChange struct {
 func Root(cx *core.Scope) core.Node {
 	chooseLanguage := prepareLanguage(cx)
 	chooseAppearance := prepareAppearance(cx)
+	menu := newToolMenu(cx)
 	tab := core.NewSignal(cx, toolsTab)
 	showSettings := func() { tab.Set(settingsTab) }
 	settingsOpen := func() bool { return tab.Get() == settingsTab }
@@ -107,7 +107,7 @@ func Root(cx *core.Scope) core.Node {
 	return core.View{Style: fill, Children: []core.Node{
 		core.Dynamic(func(view *core.Scope) core.Node {
 			if wide.Get() {
-				return desktopWorkbench(view, current.Get, busy, choose, settingsOpen, showSettings,
+				return desktopWorkbench(view, menu, current.Get, busy, choose, settingsOpen, showSettings,
 					core.Func(func(page *core.Scope) core.Node { return settings(page, false) }))
 			}
 			toolStack := func(_ *core.Scope) core.Node {
@@ -119,7 +119,7 @@ func Root(cx *core.Scope) core.Node {
 						gear := ui.IconButton{Icon: lucide.Settings, Size: 36, LabelFunc: func() string { return locales.SettingsTitle(page) },
 							TestID: "editor-settings", OnPress: showSettings}
 						return mobilePage(page, e.toolTitle(),
-							ui.NavHeader{OnBack: goBack, BackLabel: locales.AllTools(page), Trailing: []core.Node{gear}},
+							ui.NavHeader{OnBack: goBack, BackLabel: locales.AllTools(page), Trailing: []core.Node{menu.favoriteButton(page, e.tool), gear}},
 							core.Screen{TestID: "editor-screen", NoPopOnBack: true, NoPopOnSwipe: true, OnBackPress: goBack,
 								Children: []core.Node{e.workspace(true, func() { nav.Push(previewPage) })}})
 					case previewPage:
@@ -128,7 +128,7 @@ func Root(cx *core.Scope) core.Node {
 							core.Screen{TestID: "preview-screen", Children: []core.Node{e.documentPane()}})
 					default:
 						return mobilePage(page, locales.AppName, ui.NavHeader{},
-							core.Screen{TestID: "tools-screen", Children: []core.Node{toolsIndex(page, choose)}})
+							core.Screen{TestID: "tools-screen", Children: []core.Node{toolsIndex(page, menu, choose)}})
 					}
 				})
 			}
@@ -183,37 +183,43 @@ func mobilePage(cx *core.Scope, title message, header ui.NavHeader, p core.Scree
 	return ui.NavPage(cx, p, header)
 }
 
-func toolsIndex(cx *core.Scope, choose func(request.Tool)) core.Node {
-	var rows []core.Node
-	for _, item := range catalog.Available() {
-		id := request.Tool(item.ID)
-		tool := toolCopyByID[id]
-		rows = append(rows, ui.FormRow{
-			TitleFunc: func() string { return tool.title(cx) }, DetailFunc: func() string { return tool.description(cx) },
-			Icon: tool.icon, TileSize: 30, MinHeight: 56, TestID: string(id), OnPress: func() { choose(id) },
-		})
-	}
+func toolsIndex(cx *core.Scope, menu toolMenu, choose func(request.Tool)) core.Node {
 	return core.Scroll{TestID: "tools-index", Style: fill, Children: []core.Node{
-		core.View{Style: core.Style{Gap: 12, Padding: core.All(16)}, Children: []core.Node{
-			ui.FormSection{TitleFunc: func() string { return locales.ToolsHeading(cx) }, Children: rows},
-		}},
+		core.Dynamic(func(_ *core.Scope) core.Node {
+			var sections []core.Node
+			for _, section := range menu.sections() {
+				var rows []core.Node
+				for _, id := range section.tools {
+					tool := toolCopyByID[id]
+					rows = append(rows, ui.FormRow{
+						TitleFunc: func() string { return tool.title(cx) }, DetailFunc: func() string { return tool.description(cx) },
+						Icon: tool.icon, TileSize: 30, MinHeight: 56, TestID: string(id), OnPress: func() { choose(id) },
+					})
+				}
+				sections = append(sections, ui.FormSection{TitleFunc: func() string { return section.title(cx) }, Children: rows})
+			}
+			return core.View{Style: core.Style{Gap: 12, Padding: core.All(16)}, Children: sections}
+		}),
 	}}
 }
 
-func desktopWorkbench(cx *core.Scope, current func() *editor, busy func() bool, choose func(request.Tool), settingsOpen func() bool, showSettings func(), settings core.Node) core.Node {
+func desktopWorkbench(cx *core.Scope, menu toolMenu, current func() *editor, busy func() bool, choose func(request.Tool), settingsOpen func() bool, showSettings func(), settings core.Node) core.Node {
 	open := core.NewSignal(cx, true)
 	cx.OnKey("mod+,", showSettings)
 	cx.OnKey("mod+b", func() { open.Set(!open.GetUntracked()) })
 	sidebar := ui.Sidebar{
 		TestID: "tool-sidebar",
 		SectionsFunc: func() []ui.SidebarSection {
-			var items []ui.SidebarItem
-			for _, item := range catalog.Available() {
-				id := request.Tool(item.ID)
-				tool := toolCopyByID[id]
-				items = append(items, ui.SidebarItem{ID: item.ID, Text: tool.title(cx), Icon: tool.icon, TestID: item.ID})
+			var sections []ui.SidebarSection
+			for _, section := range menu.sections() {
+				var items []ui.SidebarItem
+				for _, id := range section.tools {
+					tool := toolCopyByID[id]
+					items = append(items, ui.SidebarItem{ID: string(id), Text: tool.title(cx), Icon: tool.icon, TestID: string(id)})
+				}
+				sections = append(sections, ui.SidebarSection{Title: section.title(cx), Items: items, Collapsible: true})
 			}
-			return []ui.SidebarSection{{Title: locales.ToolsHeading(cx), Items: items}}
+			return sections
 		},
 		Selected: func() string {
 			if settingsOpen() {
@@ -246,7 +252,14 @@ func desktopWorkbench(cx *core.Scope, current func() *editor, busy func() bool, 
 				return e.toolTitle()(cx)
 			}
 			return locales.AppName(cx)
-		}, Role: core.RoleHeader, MaxLines: 1, Style: ui.TypeTitle, StyleFunc: ui.Colored(colors.Text)}},
+		}, Role: core.RoleHeader, MaxLines: 1, Style: ui.TypeTitle, StyleFunc: ui.Colored(colors.Text)},
+			core.Dynamic(func(view *core.Scope) core.Node {
+				if e := current(); e != nil && !settingsOpen() {
+					return menu.favoriteButton(view, e.tool)
+				}
+				return nil
+			}),
+		},
 		Content: []core.Node{
 			core.View{Style: fill, StyleFunc: func() core.Style {
 				if settingsOpen() {

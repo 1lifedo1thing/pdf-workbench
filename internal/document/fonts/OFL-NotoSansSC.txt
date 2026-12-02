@@ -1,7 +1,10 @@
 Noto Sans CJK SC Regular, Version 2.004
 Copyright 2014–2021 Adobe (http://www.adobe.com/).
 Source: https://github.com/notofonts/noto-cjk/tree/Sans2.004
-The bundled font is a subset of Noto Sans CJK SC Regular for PDF watermarks.
+PDF Workbench Sans SC Regular is a TrueType conversion of the bundled
+Noto Sans CJK SC subset. It preserves the original Unicode coverage and is
+shared by document conversion and PDF watermarks. The conversion script is
+scripts/convert-noto-font.py.
 
 This Font Software is licensed under the SIL Open Font License,
 Version 1.1.

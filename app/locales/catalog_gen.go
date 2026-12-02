@@ -68,6 +68,7 @@ var Parameters = map[string][]string{
 	"CompressionSizes":    {"before", "after", "percent"},
 	"CompressionOriginal": {"size"},
 	"ProcessedPages":      {"done", "total"},
+	"ConversionProgress":  {"done", "total"},
 }
 
 // Translation is a language's messages another package supplies:
@@ -100,6 +101,7 @@ type Translation struct {
 	CompressionSizes    func(before string, after string, percent string) string
 	CompressionOriginal func(size string) string
 	ProcessedPages      func(done string, total string) string
+	ConversionProgress  func(done string, total string) string
 }
 
 var supplied = map[string]Translation{}
@@ -352,6 +354,58 @@ const (
 	textOcrDefaultPages
 	textOcrUnavailable
 	textOcrNoResult
+	textConvertToPdfTitle
+	textPdfConverterTitle
+	textDocxToPdfTitle
+	textXlsxToPdfTitle
+	textTxtToPdfTitle
+	textMarkdownToPdfTitle
+	textWebpageToPdfTitle
+	textEmlToPdfTitle
+	textEpubToPdfTitle
+	textConvertToPdfDescription
+	textPickDocument
+	textConversionSheet
+	textConversionPreviewPrompt
+	textConversionLayoutWarning
+	textConversionFormulaWarning
+	textConversionImageWarning
+	textConversionGlyphWarning
+	textInvalidDocument
+	textUnsupportedDocumentFormat
+	textDocumentTooLarge
+	textJpgToPdfTitle
+	textPdfToJpgTitle
+	textPngToPdfTitle
+	textPdfToPngTitle
+	textWebpToPdfTitle
+	textTiffToPdfTitle
+	textPdfToTiffTitle
+	textOdtToPdfTitle
+	textOdsToPdfTitle
+	textOdpToPdfTitle
+	textOdgToPdfTitle
+	textPptxToPdfTitle
+	textRtfToPdfTitle
+	textPdfToHtmlTitle
+	textPdfToMarkdownTitle
+	textPdfToRtfTitle
+	textPdfToEpubTitle
+	textGenerateDocument
+	textSaveDocument
+	textExportTextDocumentDescription
+	textFavoriteTools
+	textAddFavorite
+	textRemoveFavorite
+	textOrganizeTools
+	textImportTools
+	textExportTools
+	textEditTools
+	textLayoutTools
+	textSecurityTools
+	textInspectTools
+	textResultPreview
+	textBackToInput
 	numTexts
 )
 
@@ -604,6 +658,58 @@ var keyOfText = [numTexts]string{
 	"ocrDefaultPages",
 	"ocrUnavailable",
 	"ocrNoResult",
+	"convertToPdfTitle",
+	"pdfConverterTitle",
+	"docxToPdfTitle",
+	"xlsxToPdfTitle",
+	"txtToPdfTitle",
+	"markdownToPdfTitle",
+	"webpageToPdfTitle",
+	"emlToPdfTitle",
+	"epubToPdfTitle",
+	"convertToPdfDescription",
+	"pickDocument",
+	"conversionSheet",
+	"conversionPreviewPrompt",
+	"conversionLayoutWarning",
+	"conversionFormulaWarning",
+	"conversionImageWarning",
+	"conversionGlyphWarning",
+	"invalidDocument",
+	"unsupportedDocumentFormat",
+	"documentTooLarge",
+	"jpgToPdfTitle",
+	"pdfToJpgTitle",
+	"pngToPdfTitle",
+	"pdfToPngTitle",
+	"webpToPdfTitle",
+	"tiffToPdfTitle",
+	"pdfToTiffTitle",
+	"odtToPdfTitle",
+	"odsToPdfTitle",
+	"odpToPdfTitle",
+	"odgToPdfTitle",
+	"pptxToPdfTitle",
+	"rtfToPdfTitle",
+	"pdfToHtmlTitle",
+	"pdfToMarkdownTitle",
+	"pdfToRtfTitle",
+	"pdfToEpubTitle",
+	"generateDocument",
+	"saveDocument",
+	"exportTextDocumentDescription",
+	"favoriteTools",
+	"addFavorite",
+	"removeFavorite",
+	"organizeTools",
+	"importTools",
+	"exportTools",
+	"editTools",
+	"layoutTools",
+	"securityTools",
+	"inspectTools",
+	"resultPreview",
+	"backToInput",
 }
 
 // textsZhHans are the messages without arguments in zh-Hans.
@@ -729,14 +835,14 @@ var textsZhHans = i18n.NewTexts(""+
 	"编辑 PDF 文档信息"+
 	"设置或清空标题、作者、主题和关键词。"+
 	"图片转 PDF"+
-	"将 JPEG 和 PNG 图片按顺序合成一份 PDF。"+
+	"将 JPEG、PNG、WebP 或 TIFF 图片按顺序合成一份 PDF。"+
 	"PDF 转图片"+
-	"以指定分辨率将页面导出为 PNG 或 JPEG。"+
+	"以指定分辨率将页面导出为 PNG、JPEG 或 TIFF。"+
 	"添加图片"+
-	"选择 PNG 或 JPEG 图片，可分批添加。"+
+	"选择图片，可分批添加。"+
 	"本批已达到文件选择器上限，点击「添加图片」可继续。"+
 	"图片将按这个顺序写入 PDF。"+
-	"图片已损坏或格式不受支持。请选择 PNG 或 JPEG 图片。"+
+	"图片已损坏或此工具不支持该格式。"+
 	"图片超过尺寸限制。请选择较小的图片，或降低导出分辨率。"+
 	"水印含有内置字体无法显示的字符。"+
 	"压缩方式"+
@@ -853,7 +959,59 @@ var textsZhHans = i18n.NewTexts(""+
 	"英文"+
 	"默认识别没有文字层的页面。可以勾选指定页面。"+
 	"无法加载随应用提供的 OCR 资源。"+
-	"目标页面没有识别出文字。",
+	"目标页面没有识别出文字。"+
+	"转换为 PDF"+
+	"PDF 转换器"+
+	"DOCX 转 PDF"+
+	"XLSX 转 PDF"+
+	"TXT 转 PDF"+
+	"Markdown 转 PDF"+
+	"HTML 转 PDF"+
+	"EML 转 PDF"+
+	"EPUB 转 PDF"+
+	"转换并预览本地文档。"+
+	"选择文档"+
+	"工作表名称（XLSX，留空转换所有可见工作表）"+
+	"生成 PDF 后可在此处预览。"+
+	"PDF 中的部分版式和嵌入对象可能与源文件不同。"+
+	"部分单元格没有保存计算结果，PDF 中显示相应公式。"+
+	"无法从本地文档读取部分引用图片。"+
+	"应用内置字体缺少此文档中的部分字形。"+
+	"无法读取文档，请确认文件有效且完整。"+
+	"此工具暂不支持该文件格式。"+
+	"文档超出转换的体积或版面限制。"+
+	"JPG 转 PDF"+
+	"PDF 转 JPG"+
+	"PNG 转 PDF"+
+	"PDF 转 PNG"+
+	"WebP 转 PDF"+
+	"TIFF 转 PDF"+
+	"PDF 转 TIFF"+
+	"ODT 转 PDF"+
+	"ODS 转 PDF"+
+	"ODP 转 PDF"+
+	"ODG 转 PDF"+
+	"PPTX 转 PDF"+
+	"RTF 转 PDF"+
+	"PDF 转 HTML"+
+	"PDF 转 Markdown"+
+	"PDF 转 RTF"+
+	"PDF 转 EPUB"+
+	"生成文档"+
+	"保存文档"+
+	"按页序导出 PDF 中的可选文字。"+
+	"收藏"+
+	"添加收藏"+
+	"取消收藏"+
+	"页面整理"+
+	"转入 PDF"+
+	"从 PDF 转换"+
+	"编辑与优化"+
+	"页面排版"+
+	"安全与隐私"+
+	"查看与搜索"+
+	"结果预览"+
+	"返回输入",
 	[]uint16{
 		12,
 		9,
@@ -976,14 +1134,14 @@ var textsZhHans = i18n.NewTexts(""+
 		23,
 		54,
 		13,
-		51,
+		65,
 		13,
-		52,
+		59,
 		12,
-		47,
+		33,
 		75,
 		37,
-		71,
+		48,
 		81,
 		48,
 		12,
@@ -1101,6 +1259,58 @@ var textsZhHans = i18n.NewTexts(""+
 		66,
 		44,
 		36,
+		13,
+		13,
+		12,
+		12,
+		11,
+		16,
+		12,
+		11,
+		12,
+		30,
+		12,
+		61,
+		35,
+		64,
+		70,
+		48,
+		54,
+		54,
+		39,
+		45,
+		11,
+		11,
+		11,
+		11,
+		12,
+		12,
+		12,
+		11,
+		11,
+		11,
+		11,
+		12,
+		11,
+		12,
+		16,
+		11,
+		12,
+		12,
+		12,
+		41,
+		6,
+		12,
+		12,
+		12,
+		10,
+		14,
+		15,
+		12,
+		15,
+		15,
+		12,
+		12,
 	})
 
 // textsEn are the messages without arguments in en.
@@ -1226,14 +1436,14 @@ var textsEn = i18n.NewTexts(""+
 	"Edit PDF Metadata"+
 	"Set or clear the title, author, subject and keywords."+
 	"Images to PDF"+
-	"Arrange JPEG and PNG images into one PDF."+
+	"Combine JPEG, PNG, WebP, or TIFF images into one PDF."+
 	"PDF to Images"+
-	"Export pages as PNG or JPEG at the chosen resolution."+
+	"Export pages as PNG, JPEG, or TIFF at the chosen resolution."+
 	"Add images"+
-	"Select PNG or JPEG images. You can add more in batches."+
+	"Select images. You can add more in batches."+
 	"This batch is full. Use Add images to add more."+
 	"Images appear in this order in the PDF."+
-	"The image is damaged or uses an unsupported format. Choose a PNG or JPEG image."+
+	"The image is damaged or its format is unsupported by this tool."+
 	"The image exceeds the size limit. Choose a smaller image or lower the export DPI."+
 	"The watermark includes characters the bundled font cannot display."+
 	"Compression mode"+
@@ -1350,7 +1560,59 @@ var textsEn = i18n.NewTexts(""+
 	"English"+
 	"By default, OCR runs on pages without text. Select pages to choose where OCR runs."+
 	"The bundled OCR resources could not be loaded."+
-	"No text was recognized on the target pages.",
+	"No text was recognized on the target pages."+
+	"Convert to PDF"+
+	"PDF Converter"+
+	"DOCX to PDF"+
+	"XLSX to PDF"+
+	"TXT to PDF"+
+	"Markdown to PDF"+
+	"HTML to PDF"+
+	"EML to PDF"+
+	"EPUB to PDF"+
+	"Convert and preview a local document."+
+	"Choose a document"+
+	"Worksheet name (XLSX, blank for all visible sheets)"+
+	"Generate a PDF to preview it here."+
+	"Some formatting and embedded objects may look different in the PDF."+
+	"Some cells have no saved result. The PDF displays their formulas."+
+	"Some image references could not be opened from the local document."+
+	"The bundled font lacks some characters in this document."+
+	"Could not read this document. Check that the file is valid and intact."+
+	"This file format is unsupported by this tool."+
+	"This document exceeds the conversion size or layout limit."+
+	"JPG to PDF"+
+	"PDF to JPG"+
+	"PNG to PDF"+
+	"PDF to PNG"+
+	"WebP to PDF"+
+	"TIFF to PDF"+
+	"PDF to TIFF"+
+	"ODT to PDF"+
+	"ODS to PDF"+
+	"ODP to PDF"+
+	"ODG to PDF"+
+	"PPTX to PDF"+
+	"RTF to PDF"+
+	"PDF to HTML"+
+	"PDF to Markdown"+
+	"PDF to RTF"+
+	"PDF to EPUB"+
+	"Generate document"+
+	"Save document"+
+	"Export the PDF’s selectable text in page order."+
+	"Favorites"+
+	"Add to favorites"+
+	"Remove from favorites"+
+	"Organize pages"+
+	"Import to PDF"+
+	"Convert from PDF"+
+	"Edit and optimize"+
+	"Page layout"+
+	"Security"+
+	"Inspect and search"+
+	"Result preview"+
+	"Back to input",
 	[]uint16{
 		13,
 		10,
@@ -1473,14 +1735,14 @@ var textsEn = i18n.NewTexts(""+
 		17,
 		53,
 		13,
-		41,
-		13,
 		53,
+		13,
+		60,
 		10,
-		55,
+		43,
 		47,
 		39,
-		79,
+		63,
 		81,
 		66,
 		16,
@@ -1598,6 +1860,58 @@ var textsEn = i18n.NewTexts(""+
 		82,
 		46,
 		43,
+		14,
+		13,
+		11,
+		11,
+		10,
+		15,
+		11,
+		10,
+		11,
+		37,
+		17,
+		51,
+		34,
+		67,
+		65,
+		66,
+		56,
+		70,
+		45,
+		58,
+		10,
+		10,
+		10,
+		10,
+		11,
+		11,
+		11,
+		10,
+		10,
+		10,
+		10,
+		11,
+		10,
+		11,
+		15,
+		10,
+		11,
+		17,
+		13,
+		49,
+		9,
+		16,
+		21,
+		14,
+		13,
+		16,
+		17,
+		11,
+		8,
+		18,
+		14,
+		13,
 	})
 
 // texts returns the messages without arguments in lang, nil for a
@@ -1725,6 +2039,9 @@ func Supply(lang string, t Translation) {
 	}
 	if t.ProcessedPages != nil {
 		s.ProcessedPages = t.ProcessedPages
+	}
+	if t.ConversionProgress != nil {
+		s.ConversionProgress = t.ConversionProgress
 	}
 	supplied[lang] = s
 	Catalog.Add(lang)
@@ -3077,7 +3394,7 @@ func ImagesImportTitle(cx *core.Scope) string { return For(cx).ImagesImportTitle
 // ImagesImportTitle is the package's ImagesImportTitle in the language of msgs.
 func (msgs Messages) ImagesImportTitle() string { return msgs.text(textImagesImportTitle) }
 
-// ImagesImportDescription says "将 JPEG 和 PNG 图片按顺序合成一份 PDF。"
+// ImagesImportDescription says "将 JPEG、PNG、WebP 或 TIFF 图片按顺序合成一份 PDF。"
 // in the language the app shows under cx.
 func ImagesImportDescription(cx *core.Scope) string { return For(cx).ImagesImportDescription() }
 
@@ -3091,7 +3408,7 @@ func ImagesExportTitle(cx *core.Scope) string { return For(cx).ImagesExportTitle
 // ImagesExportTitle is the package's ImagesExportTitle in the language of msgs.
 func (msgs Messages) ImagesExportTitle() string { return msgs.text(textImagesExportTitle) }
 
-// ImagesExportDescription says "以指定分辨率将页面导出为 PNG 或 JPEG。"
+// ImagesExportDescription says "以指定分辨率将页面导出为 PNG、JPEG 或 TIFF。"
 // in the language the app shows under cx.
 func ImagesExportDescription(cx *core.Scope) string { return For(cx).ImagesExportDescription() }
 
@@ -3105,7 +3422,7 @@ func AddImages(cx *core.Scope) string { return For(cx).AddImages() }
 // AddImages is the package's AddImages in the language of msgs.
 func (msgs Messages) AddImages() string { return msgs.text(textAddImages) }
 
-// ChooseImages says "选择 PNG 或 JPEG 图片，可分批添加。"
+// ChooseImages says "选择图片，可分批添加。"
 // in the language the app shows under cx.
 func ChooseImages(cx *core.Scope) string { return For(cx).ChooseImages() }
 
@@ -3126,7 +3443,7 @@ func ImageOrder(cx *core.Scope) string { return For(cx).ImageOrder() }
 // ImageOrder is the package's ImageOrder in the language of msgs.
 func (msgs Messages) ImageOrder() string { return msgs.text(textImageOrder) }
 
-// InvalidImage says "图片已损坏或格式不受支持。请选择 PNG 或 JPEG 图片。"
+// InvalidImage says "图片已损坏或此工具不支持该格式。"
 // in the language the app shows under cx.
 func InvalidImage(cx *core.Scope) string { return For(cx).InvalidImage() }
 
@@ -4025,3 +4342,399 @@ func OcrNoResult(cx *core.Scope) string { return For(cx).OcrNoResult() }
 
 // OcrNoResult is the package's OcrNoResult in the language of msgs.
 func (msgs Messages) OcrNoResult() string { return msgs.text(textOcrNoResult) }
+
+// ConvertToPdfTitle says "转换为 PDF"
+// in the language the app shows under cx.
+func ConvertToPdfTitle(cx *core.Scope) string { return For(cx).ConvertToPdfTitle() }
+
+// ConvertToPdfTitle is the package's ConvertToPdfTitle in the language of msgs.
+func (msgs Messages) ConvertToPdfTitle() string { return msgs.text(textConvertToPdfTitle) }
+
+// PdfConverterTitle says "PDF 转换器"
+// in the language the app shows under cx.
+func PdfConverterTitle(cx *core.Scope) string { return For(cx).PdfConverterTitle() }
+
+// PdfConverterTitle is the package's PdfConverterTitle in the language of msgs.
+func (msgs Messages) PdfConverterTitle() string { return msgs.text(textPdfConverterTitle) }
+
+// DocxToPdfTitle says "DOCX 转 PDF"
+// in the language the app shows under cx.
+func DocxToPdfTitle(cx *core.Scope) string { return For(cx).DocxToPdfTitle() }
+
+// DocxToPdfTitle is the package's DocxToPdfTitle in the language of msgs.
+func (msgs Messages) DocxToPdfTitle() string { return msgs.text(textDocxToPdfTitle) }
+
+// XlsxToPdfTitle says "XLSX 转 PDF"
+// in the language the app shows under cx.
+func XlsxToPdfTitle(cx *core.Scope) string { return For(cx).XlsxToPdfTitle() }
+
+// XlsxToPdfTitle is the package's XlsxToPdfTitle in the language of msgs.
+func (msgs Messages) XlsxToPdfTitle() string { return msgs.text(textXlsxToPdfTitle) }
+
+// TxtToPdfTitle says "TXT 转 PDF"
+// in the language the app shows under cx.
+func TxtToPdfTitle(cx *core.Scope) string { return For(cx).TxtToPdfTitle() }
+
+// TxtToPdfTitle is the package's TxtToPdfTitle in the language of msgs.
+func (msgs Messages) TxtToPdfTitle() string { return msgs.text(textTxtToPdfTitle) }
+
+// MarkdownToPdfTitle says "Markdown 转 PDF"
+// in the language the app shows under cx.
+func MarkdownToPdfTitle(cx *core.Scope) string { return For(cx).MarkdownToPdfTitle() }
+
+// MarkdownToPdfTitle is the package's MarkdownToPdfTitle in the language of msgs.
+func (msgs Messages) MarkdownToPdfTitle() string { return msgs.text(textMarkdownToPdfTitle) }
+
+// WebpageToPdfTitle says "HTML 转 PDF"
+// in the language the app shows under cx.
+func WebpageToPdfTitle(cx *core.Scope) string { return For(cx).WebpageToPdfTitle() }
+
+// WebpageToPdfTitle is the package's WebpageToPdfTitle in the language of msgs.
+func (msgs Messages) WebpageToPdfTitle() string { return msgs.text(textWebpageToPdfTitle) }
+
+// EmlToPdfTitle says "EML 转 PDF"
+// in the language the app shows under cx.
+func EmlToPdfTitle(cx *core.Scope) string { return For(cx).EmlToPdfTitle() }
+
+// EmlToPdfTitle is the package's EmlToPdfTitle in the language of msgs.
+func (msgs Messages) EmlToPdfTitle() string { return msgs.text(textEmlToPdfTitle) }
+
+// EpubToPdfTitle says "EPUB 转 PDF"
+// in the language the app shows under cx.
+func EpubToPdfTitle(cx *core.Scope) string { return For(cx).EpubToPdfTitle() }
+
+// EpubToPdfTitle is the package's EpubToPdfTitle in the language of msgs.
+func (msgs Messages) EpubToPdfTitle() string { return msgs.text(textEpubToPdfTitle) }
+
+// ConvertToPdfDescription says "转换并预览本地文档。"
+// in the language the app shows under cx.
+func ConvertToPdfDescription(cx *core.Scope) string { return For(cx).ConvertToPdfDescription() }
+
+// ConvertToPdfDescription is the package's ConvertToPdfDescription in the language of msgs.
+func (msgs Messages) ConvertToPdfDescription() string { return msgs.text(textConvertToPdfDescription) }
+
+// PickDocument says "选择文档"
+// in the language the app shows under cx.
+func PickDocument(cx *core.Scope) string { return For(cx).PickDocument() }
+
+// PickDocument is the package's PickDocument in the language of msgs.
+func (msgs Messages) PickDocument() string { return msgs.text(textPickDocument) }
+
+// ConversionSheet says "工作表名称（XLSX，留空转换所有可见工作表）"
+// in the language the app shows under cx.
+func ConversionSheet(cx *core.Scope) string { return For(cx).ConversionSheet() }
+
+// ConversionSheet is the package's ConversionSheet in the language of msgs.
+func (msgs Messages) ConversionSheet() string { return msgs.text(textConversionSheet) }
+
+// ConversionProgress says "转换进度 {done} / {total}"
+// in the language the app shows under cx.
+func ConversionProgress(cx *core.Scope, done string, total string) string {
+	return For(cx).ConversionProgress(done, total)
+}
+
+// ConversionProgress is the package's ConversionProgress in the language of msgs.
+func (msgs Messages) ConversionProgress(done string, total string) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.ConversionProgress(done, total))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].ConversionProgress; f != nil {
+			return f(done, total)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "转换进度 " + msgs.arg(done) + " / " + msgs.arg(total)
+		case "en":
+			return "Conversion progress " + done + " / " + total
+		}
+	}
+}
+
+// ConversionPreviewPrompt says "生成 PDF 后可在此处预览。"
+// in the language the app shows under cx.
+func ConversionPreviewPrompt(cx *core.Scope) string { return For(cx).ConversionPreviewPrompt() }
+
+// ConversionPreviewPrompt is the package's ConversionPreviewPrompt in the language of msgs.
+func (msgs Messages) ConversionPreviewPrompt() string { return msgs.text(textConversionPreviewPrompt) }
+
+// ConversionLayoutWarning says "PDF 中的部分版式和嵌入对象可能与源文件不同。"
+// in the language the app shows under cx.
+func ConversionLayoutWarning(cx *core.Scope) string { return For(cx).ConversionLayoutWarning() }
+
+// ConversionLayoutWarning is the package's ConversionLayoutWarning in the language of msgs.
+func (msgs Messages) ConversionLayoutWarning() string { return msgs.text(textConversionLayoutWarning) }
+
+// ConversionFormulaWarning says "部分单元格没有保存计算结果，PDF 中显示相应公式。"
+// in the language the app shows under cx.
+func ConversionFormulaWarning(cx *core.Scope) string { return For(cx).ConversionFormulaWarning() }
+
+// ConversionFormulaWarning is the package's ConversionFormulaWarning in the language of msgs.
+func (msgs Messages) ConversionFormulaWarning() string {
+	return msgs.text(textConversionFormulaWarning)
+}
+
+// ConversionImageWarning says "无法从本地文档读取部分引用图片。"
+// in the language the app shows under cx.
+func ConversionImageWarning(cx *core.Scope) string { return For(cx).ConversionImageWarning() }
+
+// ConversionImageWarning is the package's ConversionImageWarning in the language of msgs.
+func (msgs Messages) ConversionImageWarning() string { return msgs.text(textConversionImageWarning) }
+
+// ConversionGlyphWarning says "应用内置字体缺少此文档中的部分字形。"
+// in the language the app shows under cx.
+func ConversionGlyphWarning(cx *core.Scope) string { return For(cx).ConversionGlyphWarning() }
+
+// ConversionGlyphWarning is the package's ConversionGlyphWarning in the language of msgs.
+func (msgs Messages) ConversionGlyphWarning() string { return msgs.text(textConversionGlyphWarning) }
+
+// InvalidDocument says "无法读取文档，请确认文件有效且完整。"
+// in the language the app shows under cx.
+func InvalidDocument(cx *core.Scope) string { return For(cx).InvalidDocument() }
+
+// InvalidDocument is the package's InvalidDocument in the language of msgs.
+func (msgs Messages) InvalidDocument() string { return msgs.text(textInvalidDocument) }
+
+// UnsupportedDocumentFormat says "此工具暂不支持该文件格式。"
+// in the language the app shows under cx.
+func UnsupportedDocumentFormat(cx *core.Scope) string { return For(cx).UnsupportedDocumentFormat() }
+
+// UnsupportedDocumentFormat is the package's UnsupportedDocumentFormat in the language of msgs.
+func (msgs Messages) UnsupportedDocumentFormat() string {
+	return msgs.text(textUnsupportedDocumentFormat)
+}
+
+// DocumentTooLarge says "文档超出转换的体积或版面限制。"
+// in the language the app shows under cx.
+func DocumentTooLarge(cx *core.Scope) string { return For(cx).DocumentTooLarge() }
+
+// DocumentTooLarge is the package's DocumentTooLarge in the language of msgs.
+func (msgs Messages) DocumentTooLarge() string { return msgs.text(textDocumentTooLarge) }
+
+// JpgToPdfTitle says "JPG 转 PDF"
+// in the language the app shows under cx.
+func JpgToPdfTitle(cx *core.Scope) string { return For(cx).JpgToPdfTitle() }
+
+// JpgToPdfTitle is the package's JpgToPdfTitle in the language of msgs.
+func (msgs Messages) JpgToPdfTitle() string { return msgs.text(textJpgToPdfTitle) }
+
+// PdfToJpgTitle says "PDF 转 JPG"
+// in the language the app shows under cx.
+func PdfToJpgTitle(cx *core.Scope) string { return For(cx).PdfToJpgTitle() }
+
+// PdfToJpgTitle is the package's PdfToJpgTitle in the language of msgs.
+func (msgs Messages) PdfToJpgTitle() string { return msgs.text(textPdfToJpgTitle) }
+
+// PngToPdfTitle says "PNG 转 PDF"
+// in the language the app shows under cx.
+func PngToPdfTitle(cx *core.Scope) string { return For(cx).PngToPdfTitle() }
+
+// PngToPdfTitle is the package's PngToPdfTitle in the language of msgs.
+func (msgs Messages) PngToPdfTitle() string { return msgs.text(textPngToPdfTitle) }
+
+// PdfToPngTitle says "PDF 转 PNG"
+// in the language the app shows under cx.
+func PdfToPngTitle(cx *core.Scope) string { return For(cx).PdfToPngTitle() }
+
+// PdfToPngTitle is the package's PdfToPngTitle in the language of msgs.
+func (msgs Messages) PdfToPngTitle() string { return msgs.text(textPdfToPngTitle) }
+
+// WebpToPdfTitle says "WebP 转 PDF"
+// in the language the app shows under cx.
+func WebpToPdfTitle(cx *core.Scope) string { return For(cx).WebpToPdfTitle() }
+
+// WebpToPdfTitle is the package's WebpToPdfTitle in the language of msgs.
+func (msgs Messages) WebpToPdfTitle() string { return msgs.text(textWebpToPdfTitle) }
+
+// TiffToPdfTitle says "TIFF 转 PDF"
+// in the language the app shows under cx.
+func TiffToPdfTitle(cx *core.Scope) string { return For(cx).TiffToPdfTitle() }
+
+// TiffToPdfTitle is the package's TiffToPdfTitle in the language of msgs.
+func (msgs Messages) TiffToPdfTitle() string { return msgs.text(textTiffToPdfTitle) }
+
+// PdfToTiffTitle says "PDF 转 TIFF"
+// in the language the app shows under cx.
+func PdfToTiffTitle(cx *core.Scope) string { return For(cx).PdfToTiffTitle() }
+
+// PdfToTiffTitle is the package's PdfToTiffTitle in the language of msgs.
+func (msgs Messages) PdfToTiffTitle() string { return msgs.text(textPdfToTiffTitle) }
+
+// OdtToPdfTitle says "ODT 转 PDF"
+// in the language the app shows under cx.
+func OdtToPdfTitle(cx *core.Scope) string { return For(cx).OdtToPdfTitle() }
+
+// OdtToPdfTitle is the package's OdtToPdfTitle in the language of msgs.
+func (msgs Messages) OdtToPdfTitle() string { return msgs.text(textOdtToPdfTitle) }
+
+// OdsToPdfTitle says "ODS 转 PDF"
+// in the language the app shows under cx.
+func OdsToPdfTitle(cx *core.Scope) string { return For(cx).OdsToPdfTitle() }
+
+// OdsToPdfTitle is the package's OdsToPdfTitle in the language of msgs.
+func (msgs Messages) OdsToPdfTitle() string { return msgs.text(textOdsToPdfTitle) }
+
+// OdpToPdfTitle says "ODP 转 PDF"
+// in the language the app shows under cx.
+func OdpToPdfTitle(cx *core.Scope) string { return For(cx).OdpToPdfTitle() }
+
+// OdpToPdfTitle is the package's OdpToPdfTitle in the language of msgs.
+func (msgs Messages) OdpToPdfTitle() string { return msgs.text(textOdpToPdfTitle) }
+
+// OdgToPdfTitle says "ODG 转 PDF"
+// in the language the app shows under cx.
+func OdgToPdfTitle(cx *core.Scope) string { return For(cx).OdgToPdfTitle() }
+
+// OdgToPdfTitle is the package's OdgToPdfTitle in the language of msgs.
+func (msgs Messages) OdgToPdfTitle() string { return msgs.text(textOdgToPdfTitle) }
+
+// PptxToPdfTitle says "PPTX 转 PDF"
+// in the language the app shows under cx.
+func PptxToPdfTitle(cx *core.Scope) string { return For(cx).PptxToPdfTitle() }
+
+// PptxToPdfTitle is the package's PptxToPdfTitle in the language of msgs.
+func (msgs Messages) PptxToPdfTitle() string { return msgs.text(textPptxToPdfTitle) }
+
+// RtfToPdfTitle says "RTF 转 PDF"
+// in the language the app shows under cx.
+func RtfToPdfTitle(cx *core.Scope) string { return For(cx).RtfToPdfTitle() }
+
+// RtfToPdfTitle is the package's RtfToPdfTitle in the language of msgs.
+func (msgs Messages) RtfToPdfTitle() string { return msgs.text(textRtfToPdfTitle) }
+
+// PdfToHtmlTitle says "PDF 转 HTML"
+// in the language the app shows under cx.
+func PdfToHtmlTitle(cx *core.Scope) string { return For(cx).PdfToHtmlTitle() }
+
+// PdfToHtmlTitle is the package's PdfToHtmlTitle in the language of msgs.
+func (msgs Messages) PdfToHtmlTitle() string { return msgs.text(textPdfToHtmlTitle) }
+
+// PdfToMarkdownTitle says "PDF 转 Markdown"
+// in the language the app shows under cx.
+func PdfToMarkdownTitle(cx *core.Scope) string { return For(cx).PdfToMarkdownTitle() }
+
+// PdfToMarkdownTitle is the package's PdfToMarkdownTitle in the language of msgs.
+func (msgs Messages) PdfToMarkdownTitle() string { return msgs.text(textPdfToMarkdownTitle) }
+
+// PdfToRtfTitle says "PDF 转 RTF"
+// in the language the app shows under cx.
+func PdfToRtfTitle(cx *core.Scope) string { return For(cx).PdfToRtfTitle() }
+
+// PdfToRtfTitle is the package's PdfToRtfTitle in the language of msgs.
+func (msgs Messages) PdfToRtfTitle() string { return msgs.text(textPdfToRtfTitle) }
+
+// PdfToEpubTitle says "PDF 转 EPUB"
+// in the language the app shows under cx.
+func PdfToEpubTitle(cx *core.Scope) string { return For(cx).PdfToEpubTitle() }
+
+// PdfToEpubTitle is the package's PdfToEpubTitle in the language of msgs.
+func (msgs Messages) PdfToEpubTitle() string { return msgs.text(textPdfToEpubTitle) }
+
+// GenerateDocument says "生成文档"
+// in the language the app shows under cx.
+func GenerateDocument(cx *core.Scope) string { return For(cx).GenerateDocument() }
+
+// GenerateDocument is the package's GenerateDocument in the language of msgs.
+func (msgs Messages) GenerateDocument() string { return msgs.text(textGenerateDocument) }
+
+// SaveDocument says "保存文档"
+// in the language the app shows under cx.
+func SaveDocument(cx *core.Scope) string { return For(cx).SaveDocument() }
+
+// SaveDocument is the package's SaveDocument in the language of msgs.
+func (msgs Messages) SaveDocument() string { return msgs.text(textSaveDocument) }
+
+// ExportTextDocumentDescription says "按页序导出 PDF 中的可选文字。"
+// in the language the app shows under cx.
+func ExportTextDocumentDescription(cx *core.Scope) string {
+	return For(cx).ExportTextDocumentDescription()
+}
+
+// ExportTextDocumentDescription is the package's ExportTextDocumentDescription in the language of msgs.
+func (msgs Messages) ExportTextDocumentDescription() string {
+	return msgs.text(textExportTextDocumentDescription)
+}
+
+// FavoriteTools says "收藏"
+// in the language the app shows under cx.
+func FavoriteTools(cx *core.Scope) string { return For(cx).FavoriteTools() }
+
+// FavoriteTools is the package's FavoriteTools in the language of msgs.
+func (msgs Messages) FavoriteTools() string { return msgs.text(textFavoriteTools) }
+
+// AddFavorite says "添加收藏"
+// in the language the app shows under cx.
+func AddFavorite(cx *core.Scope) string { return For(cx).AddFavorite() }
+
+// AddFavorite is the package's AddFavorite in the language of msgs.
+func (msgs Messages) AddFavorite() string { return msgs.text(textAddFavorite) }
+
+// RemoveFavorite says "取消收藏"
+// in the language the app shows under cx.
+func RemoveFavorite(cx *core.Scope) string { return For(cx).RemoveFavorite() }
+
+// RemoveFavorite is the package's RemoveFavorite in the language of msgs.
+func (msgs Messages) RemoveFavorite() string { return msgs.text(textRemoveFavorite) }
+
+// OrganizeTools says "页面整理"
+// in the language the app shows under cx.
+func OrganizeTools(cx *core.Scope) string { return For(cx).OrganizeTools() }
+
+// OrganizeTools is the package's OrganizeTools in the language of msgs.
+func (msgs Messages) OrganizeTools() string { return msgs.text(textOrganizeTools) }
+
+// ImportTools says "转入 PDF"
+// in the language the app shows under cx.
+func ImportTools(cx *core.Scope) string { return For(cx).ImportTools() }
+
+// ImportTools is the package's ImportTools in the language of msgs.
+func (msgs Messages) ImportTools() string { return msgs.text(textImportTools) }
+
+// ExportTools says "从 PDF 转换"
+// in the language the app shows under cx.
+func ExportTools(cx *core.Scope) string { return For(cx).ExportTools() }
+
+// ExportTools is the package's ExportTools in the language of msgs.
+func (msgs Messages) ExportTools() string { return msgs.text(textExportTools) }
+
+// EditTools says "编辑与优化"
+// in the language the app shows under cx.
+func EditTools(cx *core.Scope) string { return For(cx).EditTools() }
+
+// EditTools is the package's EditTools in the language of msgs.
+func (msgs Messages) EditTools() string { return msgs.text(textEditTools) }
+
+// LayoutTools says "页面排版"
+// in the language the app shows under cx.
+func LayoutTools(cx *core.Scope) string { return For(cx).LayoutTools() }
+
+// LayoutTools is the package's LayoutTools in the language of msgs.
+func (msgs Messages) LayoutTools() string { return msgs.text(textLayoutTools) }
+
+// SecurityTools says "安全与隐私"
+// in the language the app shows under cx.
+func SecurityTools(cx *core.Scope) string { return For(cx).SecurityTools() }
+
+// SecurityTools is the package's SecurityTools in the language of msgs.
+func (msgs Messages) SecurityTools() string { return msgs.text(textSecurityTools) }
+
+// InspectTools says "查看与搜索"
+// in the language the app shows under cx.
+func InspectTools(cx *core.Scope) string { return For(cx).InspectTools() }
+
+// InspectTools is the package's InspectTools in the language of msgs.
+func (msgs Messages) InspectTools() string { return msgs.text(textInspectTools) }
+
+// ResultPreview says "结果预览"
+// in the language the app shows under cx.
+func ResultPreview(cx *core.Scope) string { return For(cx).ResultPreview() }
+
+// ResultPreview is the package's ResultPreview in the language of msgs.
+func (msgs Messages) ResultPreview() string { return msgs.text(textResultPreview) }
+
+// BackToInput says "返回输入"
+// in the language the app shows under cx.
+func BackToInput(cx *core.Scope) string { return For(cx).BackToInput() }
+
+// BackToInput is the package's BackToInput in the language of msgs.
+func (msgs Messages) BackToInput() string { return msgs.text(textBackToInput) }

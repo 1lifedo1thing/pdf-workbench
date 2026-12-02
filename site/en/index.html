@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Merge PDFs, reorder documents, and save a new PDF in a browser or native app. Your files stay on your device.">
+  <title>PDF Workbench · Merge PDFs on your device</title>
+  <link rel="alternate" hreflang="zh-Hans" href="../">
+  <link rel="icon" type="image/png" href="../brand-mark.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="header wrap">
+    <a class="brand" href="./">
+      <img class="brand-mark" src="../brand-mark.png" width="32" height="32" alt="">
+      <span>PDF Workbench</span>
+    </a>
+    <nav aria-label="Site navigation">
+      <a href="./docs/">Docs</a>
+      <a href="https://github.com/hanxi/pdf-workbench/releases">Downloads</a>
+      <a class="nav-try" href="../app/?lang=en">Open app</a>
+      <a href="../" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
+    </nav>
+    <details class="theme-control" hidden>
+      <summary>Theme</summary>
+      <div class="theme-options" role="group" aria-label="Site theme">
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        <button type="button" data-theme-choice="system" aria-pressed="true">Follow system</button>
+      </div>
+    </details>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="heading">
+      <div class="hero-copy">
+        <h1 id="heading">Merge PDFs.<br><span>Keep files local.</span></h1>
+        <p>Pick PDFs, reorder them, and save a new document. The browser merges the files on your device.</p>
+        <div class="actions">
+          <a class="button primary" href="../app/?lang=en">Start merging</a>
+          <a class="button secondary" href="./docs/">Read the guide</a>
+        </div>
+      </div>
+      <figure class="diagram" aria-label="With B.pdf before A.pdf, merged.pdf contains Page B followed by Page A">
+        <div class="sample-inputs" aria-hidden="true">
+          <div class="sample-file"><span class="file-icon"></span><b>B.pdf</b></div>
+          <div class="sample-file"><span class="file-icon file-icon-a"></span><b>A.pdf</b></div>
+        </div>
+        <div class="diagram-join" aria-hidden="true"></div>
+        <div class="sample-output" aria-hidden="true">
+          <div class="page page-back"><b>Page A</b><i></i><i></i></div>
+          <div class="page page-front"><small>PDF</small><b>Page B</b><i></i><i></i><i></i></div>
+          <span class="sample-filename">merged.pdf</span>
+        </div>
+        <figcaption>Example · B.pdf before A.pdf</figcaption>
+      </figure>
+    </section>
+
+    <section class="details" aria-label="Ways to use PDF Workbench">
+      <article>
+        <h2>Merge limits</h2>
+        <p>Choose 2 to 32 PDFs with a combined size of up to 64 MiB. Use Move up to set the output order.</p>
+      </article>
+      <article>
+        <h2>Use it offline</h2>
+        <p>The browser prepares offline files when you first open the app. Once you see “Ready to use offline,” you can reopen the app without a connection.</p>
+      </article>
+      <article>
+        <h2>Native apps</h2>
+        <p>The Windows, macOS, Linux, Android, and iOS apps include the merge engine and use your system’s file picker and save dialog.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <a href="https://github.com/hanxi/pdf-workbench">GitHub</a>
+    <a href="../LICENSE.txt">MIT License</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Learn to merge PDFs, work offline, install a native app, and host PDF Workbench.">
+  <title>Documentation · PDF Workbench</title>
+  <link rel="alternate" hreflang="zh-Hans" href="../../docs/">
+  <link rel="icon" type="image/png" href="../../brand-mark.png">
+  <script src="../../theme.js"></script>
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <header class="header wrap">
+    <a class="brand" href="../">
+      <img class="brand-mark" src="../../brand-mark.png" width="32" height="32" alt="">
+      <span>PDF Workbench</span>
+    </a>
+    <nav aria-label="Site navigation">
+      <a href="./" aria-current="page">Docs</a>
+      <a href="https://github.com/hanxi/pdf-workbench/releases">Downloads</a>
+      <a class="nav-try" href="../../app/?lang=en">Open app</a>
+      <a href="../../docs/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
+    </nav>
+    <details class="theme-control" hidden>
+      <summary>Theme</summary>
+      <div class="theme-options" role="group" aria-label="Site theme">
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        <button type="button" data-theme-choice="system" aria-pressed="true">Follow system</button>
+      </div>
+    </details>
+  </header>
+
+  <main class="docs-layout wrap">
+    <aside>
+      <nav aria-label="On this page">
+        <a href="#merge">Merge PDFs</a>
+        <a href="#offline">Offline use</a>
+        <a href="#native">Native apps</a>
+        <a href="#deploy">Static hosting</a>
+        <a href="#troubleshoot">Troubleshooting</a>
+      </nav>
+    </aside>
+
+    <article class="guide">
+      <h1>Documentation</h1>
+
+      <section id="merge">
+        <h2>Merge PDFs</h2>
+        <ol>
+          <li>Open the app and choose Add PDFs. Select 2 to 32 files, up to 64 MiB in total.</li>
+          <li>Choose Move up to reorder a file, or Remove to take it out of the list. The app keeps the page order within each PDF.</li>
+          <li>Choose Merge PDFs. When it finishes, choose Save PDF to export <code>merged.pdf</code>.</li>
+        </ol>
+        <div class="callout">
+          <p>Try <a href="../../samples/A.pdf" download>A.pdf</a> and <a href="../../samples/B.pdf" download>B.pdf</a>. Move B above A to get Page B followed by Page A.</p>
+        </div>
+      </section>
+
+      <section id="offline">
+        <h2>Offline use</h2>
+        <p>Open the app over HTTPS or on localhost. On the first visit, the interface appears while the browser downloads and caches the PDF engine in the background. A dedicated worker starts when you choose to merge.</p>
+        <p>When you see “Ready to use offline,” bookmark the app so you can reopen it without a connection. Re-select your PDFs after you close the tab. If you clear the site’s data, open the app online again to download the offline files.</p>
+      </section>
+
+      <section id="native">
+        <h2>Native apps</h2>
+        <p>Download the package for your platform. Each app includes the same PDF engine and works offline.</p>
+        <ul>
+          <li>Linux x64 requires GTK 4.10 or newer with GtkFileDialog.</li>
+          <li>Windows x64 and macOS arm64 have standalone app packages.</li>
+          <li>Android arm64 has a debug-signed APK. The iOS package runs in a simulator. Running on a device requires developer signing and a provisioning profile.</li>
+        </ul>
+        <p><a href="https://github.com/hanxi/pdf-workbench/releases">Download apps and SHA-256 checksums</a></p>
+      </section>
+
+      <section id="deploy">
+        <h2>Static hosting</h2>
+        <p>Extract the Web ZIP or run <code>make web</code> from the source checkout. Publish the contents of <code>dist/web/</code> at the site root or under <code>/pdf-workbench/</code>. Serve WASM files as <code>application/wasm</code>.</p>
+        <p>To start Compose, run the following command in the repository and open <a href="http://127.0.0.1:8080/en/">127.0.0.1:8080/en/</a>. Caddy can serve the Brotli and gzip variants created at build time.</p>
+        <pre><code>docker compose up --build -d</code></pre>
+        <p>For GitHub Pages, select GitHub Actions as the deployment source. The <code>main</code> workflow publishes the same static files as the Web ZIP.</p>
+      </section>
+
+      <section id="troubleshoot">
+        <h2>Troubleshooting</h2>
+        <dl>
+          <dt>A PDF is damaged or password-protected</dt>
+          <dd>Replace the damaged file with a readable copy, or use the original password to unlock the PDF before adding it again.</dd>
+          <dt>The selection exceeds the file or size limit</dt>
+          <dd>Select fewer files or merge them in batches. Each batch must stay within 64 MiB.</dd>
+          <dt>The connection drops during the first offline download</dt>
+          <dd>Keep the app open. It retries when the connection returns. You can also reload while online and wait for the ready message.</dd>
+        </dl>
+      </section>
+    </article>
+  </main>
+
+  <footer class="footer wrap">
+    <a href="../../docs/tools.json">Feature roadmap (Chinese)</a>
+    <a href="../../docs/engine-notices.txt">PDF engine notices</a>
+    <a href="https://github.com/hanxi/pdf-workbench/blob/main/docs/platforms.md">Platform verification (Chinese)</a>
+    <a href="https://github.com/hanxi/pdf-workbench">GitHub</a>
+  </footer>
+</body>
+</html>

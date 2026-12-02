@@ -2,7 +2,9 @@
 
 在浏览器或原生客户端中合并 PDF。每次可选择 2 至 32 个文件，总大小最多 64 MiB。按需要上移或移除文件，合并后保存为一份新 PDF。所选文件在当前设备上处理。
 
-[在线体验](https://hanxi.cc/pdf-workbench/app/) · [项目首页](https://hanxi.cc/pdf-workbench/) · [使用文档](https://hanxi.cc/pdf-workbench/docs/) · [下载客户端](https://github.com/hanxi/pdf-workbench/releases)
+[在线体验](https://hanxi.cc/pdf-workbench/app/?lang=zh-Hans) · [项目首页](https://hanxi.cc/pdf-workbench/) · [使用文档](https://hanxi.cc/pdf-workbench/docs/) · [English docs](https://hanxi.cc/pdf-workbench/en/docs/) · [下载客户端](https://github.com/hanxi/pdf-workbench/releases)
+
+首页、文档站和应用支持简体中文与英文。网站可从导航栏切换语言，应用可使用标题旁的语言按钮切换并保存偏好。
 
 ## Web 版
 

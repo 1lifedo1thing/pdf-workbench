@@ -9,6 +9,7 @@ import (
 	"syscall/js"
 
 	"pdfworkbench/internal/document"
+	"pdfworkbench/internal/document/failure"
 	"pdfworkbench/internal/document/limits"
 )
 
@@ -17,7 +18,7 @@ func main() {
 	js.Global().Delete("pdfInputs")
 	result, err := merge(inputs)
 	if err != nil {
-		js.Global().Call("postMessage", map[string]any{"error": document.UserMessage(err)})
+		js.Global().Call("postMessage", map[string]any{"error": string(failure.Classify(err))})
 		return
 	}
 

@@ -1,0 +1,33 @@
+appName: PDF工作台
+mergeTitle: PDF合并
+chooseFiles: 请选择至少两个 PDF 文件。
+orderFiles: 按列表顺序合并，可上移文件调整顺序。
+addPDF: 添加 PDF
+moveUp: 上移
+remove: 移除
+mergePDF: 合并 PDF
+cancelMerge: 取消合并
+merging: 正在合并…
+cancelling: 正在取消…
+mergeCancelled: 合并已取消。
+mergeComplete: 合并完成，可以保存文件。
+savePDF: 保存 PDF
+exportComplete: 文件已导出。
+tooMany: 最多选择 {count, number} 个文件
+tooLarge: PDF 总大小超过 {size, number} MiB
+invalidPDF: 无法合并，请确认 PDF 完整且已解除密码保护
+openFailed: 无法打开 {name}。
+readFailed: 无法读取 {name}。
+readInputFailed: 无法读取所选的 PDF。
+pickFailed: 无法选择文件。请重试。
+saveFailed: 无法保存合并文件。请检查目标位置后重试。
+prepareOutputFailed: 无法创建合并文件。请检查设备的可用空间。
+mergeFailed: 合并失败，请重试。
+engineUnavailable: PDF 引擎未加载，请刷新页面后重试。
+engineStartFailed: PDF 引擎启动失败，请重试。
+engineCrashed: PDF 引擎意外退出，请重试。
+engineLoadFailed: PDF 引擎加载失败，请检查网络后重试。
+offlineUnsupported: 可在当前页面合并。如需离线重开，请使用 HTTPS。
+offlinePreparing: 正在后台下载离线资源…
+offlineReady: 离线资源已就绪。
+offlineFailed: 离线资源尚未就绪，联网后可重试或刷新页面。

@@ -1,9 +1,6 @@
 package limits
 
-import (
-	"errors"
-	"fmt"
-)
+import "pdfworkbench/internal/document/failure"
 
 const (
 	MinFiles = 2
@@ -11,10 +8,10 @@ const (
 	MaxBytes = 64 << 20
 )
 
-var (
-	ErrTooFew  = fmt.Errorf("请至少选择 %d 个 PDF", MinFiles)
-	ErrTooMany = fmt.Errorf("最多选择 %d 个文件", MaxFiles)
-	ErrSize    = errors.New("PDF 总大小超过 64 MiB")
+const (
+	ErrTooFew  = failure.TooFew
+	ErrTooMany = failure.TooMany
+	ErrSize    = failure.TooLarge
 )
 
 func CheckCount(n int) error {

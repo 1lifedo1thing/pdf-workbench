@@ -3,18 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <meta name="description" content="在浏览器或原生客户端中合并 PDF、调整页序并导出。文件始终留在你的设备上。">
   <title>PDF工作台 · 在设备上合并 PDF</title>
+  <link rel="alternate" hreflang="en" href="./en/">
+  <link rel="icon" type="image/png" href="./brand-mark.png">
+  <script src="./theme.js"></script>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <header class="header wrap">
-    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>PDF工作台</a>
+    <a class="brand" href="./">
+      <img class="brand-mark" src="./brand-mark.png" width="32" height="32" alt="">
+      <span>PDF工作台</span>
+    </a>
     <nav aria-label="网站导航">
       <a href="./docs/">文档</a>
       <a href="https://github.com/hanxi/pdf-workbench/releases">下载</a>
-      <a class="nav-try" href="./app/">在线体验</a>
+      <a class="nav-try" href="./app/?lang=zh-Hans">在线体验</a>
+      <a href="./en/" hreflang="en" lang="en">English</a>
     </nav>
+    <details class="theme-control" hidden>
+      <summary>主题</summary>
+      <div class="theme-options" role="group" aria-label="网站主题">
+        <button type="button" data-theme-choice="light" aria-pressed="false">浅色</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">深色</button>
+        <button type="button" data-theme-choice="system" aria-pressed="true">跟随系统</button>
+      </div>
+    </details>
   </header>
 
   <main class="wrap">
@@ -23,7 +39,7 @@
         <h1 id="heading">合并 PDF，<br><span>文件留在本机。</span></h1>
         <p>选取 PDF，按需要调整文件顺序，再保存为一份新文档。浏览器直接完成合并，选取的文件不会上传。</p>
         <div class="actions">
-          <a class="button primary" href="./app/">开始合并</a>
+          <a class="button primary" href="./app/?lang=zh-Hans">开始合并</a>
           <a class="button secondary" href="./docs/">阅读使用指南</a>
         </div>
       </div>

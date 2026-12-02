@@ -23,6 +23,8 @@ Web、桌面和移动端共用根目录 Go 模块。nsgo 提供共享界面、�
 
 ## 扩展路线
 
+应用的简体中文和英文文案放在 `app/locales/`。修改文案后，在 `app/` 运行 `go run github.com/nsgo-dev/nsgo/cmd/nsgo@v0.4.0 i18n` 更新 Go 绑定。英文网站源文件位于 `site/en/`，通过相对链接与对应的简体中文页面互通。
+
 功能目录取自 PDF24 中文工具页，按链接去重，保留同一入口所属的多个类别。`available` 表示已有可用入口，`planned` 表示规划中。[PDF24 工具目录](https://tools.pdf24.org/zh/all-tools)
 
 新增工具时，在 document 层实现可测试的流式操作，再将共享用户流程接入应用与 Worker。OCR、Office 排版、签名验证、电子发票和 PDF/A 需要专用正确性样本。虚拟打印机需要逐平台接入打印系统。

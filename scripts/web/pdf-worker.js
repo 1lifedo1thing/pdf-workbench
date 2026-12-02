@@ -4,7 +4,7 @@ self.onmessage = async ({ data: inputs }) => {
     importScripts("./__WASM_EXEC__");
     const go = new Go();
     go.exit = (code) => {
-      if (code !== 0) self.postMessage({ error: "PDF 引擎意外退出，请重试。" });
+      if (code !== 0) self.postMessage({ error: "engineCrashed" });
     };
     const url = "./__ENGINE_WASM__";
     const response = await fetch(url);
@@ -16,6 +16,6 @@ self.onmessage = async ({ data: inputs }) => {
     await go.run(instance);
   } catch (error) {
     console.error(error);
-    self.postMessage({ error: "PDF 引擎加载失败，请检查网络后重试。" });
+    self.postMessage({ error: "engineLoadFailed" });
   }
 };

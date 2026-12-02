@@ -14,12 +14,12 @@
         if (stopped || running || ready) return;
         running = true;
         if (!navigator.serviceWorker) {
-          report("可在当前页面合并。如需离线重开，请使用 HTTPS。");
+          report("unsupported");
           fetch(engine, { priority: "low" }).then((response) => response.arrayBuffer()).catch(() => {});
           return;
         }
 
-        report("正在后台下载离线资源…");
+        report("preparing");
         try {
           const serviceWorkers = navigator.serviceWorker;
           if (serviceWorkers.controller) {
@@ -47,9 +47,9 @@
           }
           await response.body?.cancel();
           ready = true;
-          if (!stopped) report("离线资源已就绪。");
+          if (!stopped) report("ready");
         } catch {
-          if (!stopped) report("离线资源尚未就绪，联网后可重试或刷新页面。");
+          if (!stopped) report("failed");
         } finally {
           running = false;
         }
@@ -78,7 +78,7 @@
         report(data);
       }
       function fail() {
-        finish({ error: "PDF 引擎启动失败，请重试。" });
+        finish({ error: "engineStartFailed" });
       }
 
       try {

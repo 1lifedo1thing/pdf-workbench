@@ -2,6 +2,7 @@ const scope = self.registration.scope;
 const cachePrefix = "pdf-workbench:" + scope + ":";
 const cacheName = cachePrefix + "__REVISION__";
 const index = new URL("index.html", scope).href;
+const indexURLs = new Set([scope, index]);
 const engine = new URL("__ENGINE_WASM__", scope).href;
 const shell = new Set(__APP_SHELL__.map((path) => new URL(path, scope).href));
 let engineDownload;
@@ -62,7 +63,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-  if (request.mode === "navigate" && (url.pathname === new URL(scope).pathname || url.href === index)) {
+  if (request.mode === "navigate" && indexURLs.has(url.origin + url.pathname)) {
     event.respondWith(serve(request, index));
   } else if (url.href === engine || shell.has(url.href)) {
     event.respondWith(serve(request, url.href));

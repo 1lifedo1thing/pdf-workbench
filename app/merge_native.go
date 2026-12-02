@@ -4,12 +4,12 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"io"
 	"os"
 
 	"github.com/nsgo-dev/nsgo/core"
 
+	"pdfworkbench/app/locales"
 	"pdfworkbench/internal/document"
 )
 
@@ -21,7 +21,7 @@ func release(files []core.File) {
 	}
 }
 
-func prepareOffline(_ *core.Scope, _ func(string)) {}
+func prepareOffline(_ *core.Scope, _ func(message)) {}
 
 func merge(ctx, lifetime context.Context, cache string, files []core.File) (*output, error) {
 	inputs := make([]io.ReadSeeker, 0, len(files))
@@ -31,7 +31,7 @@ func merge(ctx, lifetime context.Context, cache string, files []core.File) (*out
 		}
 		src, err := os.Open(file.Path)
 		if err != nil {
-			return nil, fmt.Errorf("无法打开 %s：%w", file.Name, err)
+			return nil, fileError(locales.OpenFailed, file.Name, err)
 		}
 		defer src.Close()
 		inputs = append(inputs, src)
@@ -39,23 +39,23 @@ func merge(ctx, lifetime context.Context, cache string, files []core.File) (*out
 
 	if cache != "" {
 		if err := os.MkdirAll(cache, 0700); err != nil {
-			return nil, fmt.Errorf("无法创建应用缓存：%w", err)
+			return nil, localizedError{locales.PrepareOutputFailed, err}
 		}
 	}
 	dst, err := os.CreateTemp(cache, "pdfworkbench-*.pdf")
 	if err != nil {
-		return nil, fmt.Errorf("无法创建合并文件：%w", err)
+		return nil, localizedError{locales.PrepareOutputFailed, err}
 	}
 	path := dst.Name()
 	mergeErr := document.Merge(ctx, inputs, dst)
 	closeErr := dst.Close()
 	if mergeErr != nil {
 		os.Remove(path)
-		return nil, fmt.Errorf("%s", document.UserMessage(mergeErr))
+		return nil, mergeErr
 	}
 	if closeErr != nil {
 		os.Remove(path)
-		return nil, fmt.Errorf("无法保存合并文件：%w", closeErr)
+		return nil, localizedError{locales.SaveFailed, closeErr}
 	}
 
 	remove := func() { os.Remove(path) }

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Learn to organize PDFs, convert local documents, preview results, and use PDF Workbench offline.">
-  <title>Documentation · PDF Workbench</title>
+  <meta name="description" content="Learn how PDF Workbench processes files on your device, what it caches for offline use, and how to self-host with the Web ZIP or Docker Compose.">
+  <title>User guide and self-hosting · PDF Workbench</title>
   <link rel="alternate" hreflang="zh-Hans" href="../../docs/">
   <link rel="icon" type="image/png" sizes="16x16" href="../../brand-mark.png">
   <script src="../../theme.js"></script>
@@ -43,10 +43,10 @@
     <section class="guide-banner" aria-labelledby="guide-title">
       <div class="container">
         <h1 id="guide-title">PDF Workbench user guide</h1>
-        <p>Choose a tool, open a document, and check the result before saving. Find supported formats, offline setup, and hosting instructions here.</p>
+        <p>Organize and convert documents on your device. See how your files stay local, how to work offline, and how to host the web app yourself.</p>
         <div class="actions">
           <a class="action action-main" href="../../app/?lang=en">Open Workbench</a>
-          <a class="action action-light" href="#document-conversion">Supported formats</a>
+          <a class="action action-light" href="#deploy">Self-host the web app</a>
         </div>
       </div>
     </section>
@@ -55,6 +55,9 @@
       <aside class="toc">
         <nav aria-label="On this page">
           <h2>On this page</h2>
+          <a href="#privacy">Privacy and local processing</a>
+          <a href="#offline">Offline use</a>
+          <a href="#deploy">Self-hosting</a>
           <a href="#tool-groups">Tool groups and favorites</a>
           <a href="#document-conversion">Convert documents</a>
           <a href="#screenshots">Interface screenshots</a>
@@ -62,13 +65,61 @@
           <a href="#pages">Organize pages</a>
           <a href="#edit-and-convert">Editing, compression, and images</a>
           <a href="#more-tools">Security, layout, and OCR</a>
-          <a href="#offline">Offline use</a>
           <a href="#native">Native apps</a>
-          <a href="#deploy">Static hosting</a>
           <a href="#troubleshoot">Troubleshooting</a>
         </nav>
       </aside>
       <article class="guide">
+      <section id="privacy">
+        <h2>Privacy and local processing</h2>
+        <p>No account is required. The files you open, their thumbnails, and your results stay on your device whether you use the public website, a self-hosted copy, or a native app.</p>
+        <div class="format-list">
+          <div>
+            <h3>Files and results</h3>
+            <p>The web app reads files in your browser and uses WebAssembly to preview, convert, run OCR, and export. Native apps keep generated results in a local app cache before you choose where to save them.</p>
+          </div>
+          <div>
+            <h3>Offline cache</h3>
+            <p>The browser’s offline cache contains app assets such as engines, fonts, and OCR models. Preferences and favorites are stored locally. Select your files again when you reopen the app.</p>
+          </div>
+          <div>
+            <h3>Network requests</h3>
+            <p>The web app downloads static assets from its host. Selecting Check for updates in Settings requests release information from GitHub. Your documents, previews, and results are never uploaded by the app.</p>
+          </div>
+        </div>
+        <p class="notice">Before sharing a PDF, you can clear fields like title and author with Edit PDF Metadata. Use Permanently Redact PDF to remove sensitive page content. Cropping only changes the visible area.</p>
+      </section>
+
+      <section id="offline">
+        <h2>Offline use</h2>
+        <ol>
+          <li>On your first visit, make sure the browser can reach the site over HTTPS or on localhost.</li>
+          <li>Wait for “Ready to use offline.” You can check the status in Settings.</li>
+          <li>Bookmark the app URL. When offline, reopen that address in the same browser and select your files again.</li>
+        </ol>
+        <p>If you clear site data, reconnect to the site to prepare the resources again. After an update, close all app tabs and reopen the app.</p>
+      </section>
+
+      <section id="deploy">
+        <h2>Self-host the serverless web app</h2>
+        <p>The web app only needs static file hosting. The engine runs in your browser without a backend API, database, or file storage service.</p>
+        <ol>
+          <li>Download and extract <code>pdf-workbench-web.zip</code> from the releases page. To build from source, run <code>make web</code> and use the files in <code>dist/web/</code>.</li>
+          <li>Publish all files at the site root or a subpath such as <code>/pdf-workbench/</code>. Configure the static host to serve WASM as <code>application/wasm</code>.</li>
+          <li>Open <code>app/</code> under the published path. Use HTTPS or localhost to enable offline caching.</li>
+        </ol>
+        <p><a href="https://github.com/hanxi/pdf-workbench/releases">Download the Web ZIP</a></p>
+        <h3>Run locally with Python</h3>
+        <p>Run this command in the extracted directory containing <code>index.html</code> and <code>app/</code>. If you built from source, run it from <code>dist/web/</code>.</p>
+        <pre><code>python3 -m http.server 8080 --bind 127.0.0.1</code></pre>
+        <h3>Run locally with Docker Compose</h3>
+        <p>To use Compose, run this command in the repository root. Compose publishes the port on the host’s loopback address by default. Caddy serves precompressed Brotli and gzip files.</p>
+        <pre><code>docker compose up --build -d</code></pre>
+        <p><a href="http://127.0.0.1:8080/app/?lang=en">Open the local app</a></p>
+        <h3>Deploy to GitHub Pages</h3>
+        <p>In the repository settings, set the GitHub Pages deployment source to GitHub Actions. The workflow for <code>main</code> publishes the same static web files.</p>
+      </section>
+
       <section id="tool-groups">
         <h2>Tool groups and favorites</h2>
         <p>Find tools by page organization, import, export, editing, layout, security, or inspection. On desktop, select a group heading to expand or collapse it.</p>
@@ -176,28 +227,10 @@
         </ul>
       </section>
 
-      <section id="offline">
-        <h2>Offline use</h2>
-        <ol>
-          <li>Open the app online over HTTPS or on localhost.</li>
-          <li>Wait for “Ready to use offline.” The browser caches preview, PDF, conversion, font, and OCR resources.</li>
-          <li>Bookmark the app. If you reopen it offline, select your files again.</li>
-        </ol>
-        <p>If you clear site data, open the app online to prepare the resources again. After an update, close all app tabs and reopen it.</p>
-      </section>
-
       <section id="native">
         <h2>Native apps</h2>
         <p>The release page provides a Windows x64 EXE and Android arm64 APK. Uninstall any version signed with the old debug key before installing the new APK. The conversion tools build for both platforms, and offline runtime testing is pending. Build Linux and Apple apps from source.</p>
         <p><a href="https://github.com/hanxi/pdf-workbench/releases">Download apps and SHA-256 checksums</a></p>
-      </section>
-
-      <section id="deploy">
-        <h2>Static hosting</h2>
-        <p>Extract the Web ZIP or run <code>make web</code>. Publish the contents of <code>dist/web/</code> at the site root or a subpath. Serve WASM as <code>application/wasm</code>.</p>
-        <p>Start Compose in the repository root, then open the <a href="http://127.0.0.1:8080/app/?lang=en">local app</a>. Caddy can serve the precompressed Brotli and gzip files.</p>
-        <pre><code>docker compose up --build -d</code></pre>
-        <p>On GitHub Pages, set the deployment source to GitHub Actions. The workflow for <code>main</code> publishes the static files from the Web ZIP.</p>
       </section>
 
       <section id="troubleshoot">

@@ -2,6 +2,8 @@
 
 Web、桌面和移动端共用根目录 Go 模块。nsgo 提供共享界面、文件选择与保存体验，pdfcpu 负责在设备上导出文档，go-pdfium 的 PDFium WASM 后端负责渲染缩略图。
 
+Web 版的无服务器架构由静态站点和浏览器内的 WebAssembly 引擎组成。静态主机只分发页面、脚本和引擎资源，部署不需要应用后端、文件存储服务或数据库。GitHub Pages 和自部署使用同一套 Web 产物。
+
 | 目录 | 职责 |
 |---|---|
 | `app/` | nsgo 入口和版本清单。Go 构建标签选择 Web Worker 或原生执行方式。 |
@@ -25,7 +27,7 @@ Web、桌面和移动端共用根目录 Go 模块。nsgo 提供共享界面、�
 
 应用在读取文件时并行启动预览 Worker。支持所需 WASM 和 Worker Canvas 特性的浏览器直接运行 go-pdfium 提供的 PDFium WASM，从转移来的文件缓冲区按需读取，并用 Canvas 编码 JPEG。兼容路径使用 wazero 解释执行同一份 PDFium 模块，再由 Go 编码 JPEG。PDF 转图片复用浏览器 Worker 中的 PDFium 和 Canvas 逐页渲染、编码，多页输出使用 ZIP Store。兼容路径通过 PDFium WASM 和 Go 编码。更换文件或退出工具时，应用结束预览 Worker。文件选择和保存由 nsgo 提供，PDF 数据只在应用与其 Worker 间流转。
 
-在 HTTPS 或 localhost 上，Service Worker 可从缓存提供 `/app/` 和引擎资源。更新后的 Service Worker 会等待旧页面关闭，然后启用新缓存。私有部署的 Caddy 和发布 ZIP 都使用同一套静态产物。
+在 HTTPS 或 localhost 上，Service Worker 可从缓存提供 `/app/` 和引擎资源。离线缓存只存应用资源，用户要处理的文件需重新选择。更新后的 Service Worker 会等待旧页面关闭，然后启用新缓存。应用设置中的手动更新检查向 GitHub API 请求发布版本信息，文档数据不参与该请求。
 
 ## 原生
 

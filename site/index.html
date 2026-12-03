@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="学习如何整理 PDF、转换本地文档、查看结果和离线使用 PDF工作台。">
-  <title>PDF工作台 · 在设备上整理和转换 PDF</title>
+  <meta name="description" content="开源、可自部署的无服务器 PDF 工具。合并、压缩、转换和 OCR 都在本地完成，文件无需上传，浏览器可离线使用。">
+  <title>PDF工作台 · 可自部署的本地 PDF 工具</title>
   <link rel="alternate" hreflang="en" href="./en/">
   <link rel="icon" type="image/png" sizes="16x16" href="./brand-mark.png">
   <script src="./theme.js"></script>
@@ -42,11 +42,11 @@
   <main id="main">
     <section class="container hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <h1 id="hero-title">整理文档<span>转换为 PDF</span></h1>
-        <p>在浏览器里整理 PDF 页面，转换 Office 文档、文本和图片。文件处理从选择到保存都在当前设备完成。</p>
+        <h1 id="hero-title">本地处理<span>PDF 和文档</span></h1>
+        <p>在浏览器或原生客户端里合并、压缩和转换文档。预览、OCR 和导出都在当前设备完成，文件无需上传。</p>
         <div class="actions">
           <a class="action action-main" href="./app/?lang=zh-Hans">打开工作台</a>
-          <a class="action action-light" href="./docs/">使用文档</a>
+          <a class="action action-light" href="./docs/#deploy">自部署指南</a>
         </div>
       </div>
       <figure class="hero-preview">
@@ -57,8 +57,33 @@
       </figure>
     </section>
 
+    <section class="container principles" aria-labelledby="principles-title">
+      <h2 class="section-title" id="principles-title">文件由你掌控</h2>
+      <div class="use-grid principles-grid">
+        <article class="use-case">
+          <h3>无服务器</h3>
+          <p>Web 版是静态应用。处理引擎在浏览器里运行，无需部署后端或数据库。</p>
+        </article>
+        <article class="use-case">
+          <h3>自部署</h3>
+          <p>把 Web ZIP 放到自己的静态站点，或用 Docker Compose 在本机运行。</p>
+          <a href="./docs/#deploy">部署步骤</a>
+        </article>
+        <article class="use-case">
+          <h3>本地处理</h3>
+          <p>浏览器准备好离线资源后，断网也能重新打开工作台、处理并保存文件。</p>
+          <a href="./docs/#offline">离线使用</a>
+        </article>
+        <article class="use-case">
+          <h3>隐私安全</h3>
+          <p>无需注册账号。原始文件、预览和处理结果都留在设备上。</p>
+          <a href="./docs/#privacy">隐私说明</a>
+        </article>
+      </div>
+    </section>
+
     <section class="container use-cases" aria-labelledby="use-title">
-      <h2 class="section-title" id="use-title">从工作台开始</h2>
+      <h2 class="section-title" id="use-title">常用 PDF 工具</h2>
       <div class="use-grid">
         <article class="use-case">
           <h3>整理页面</h3>
@@ -71,9 +96,9 @@
           <a href="./docs/#document-conversion">支持的格式</a>
         </article>
         <article class="use-case">
-          <h3>离线处理</h3>
-          <p>在首次在线加载后准备离线资源，就绪后可断网重新打开应用。</p>
-          <a href="./docs/#offline">离线使用</a>
+          <h3>保护和识别文档</h3>
+          <p>设置打开密码、永久涂黑敏感内容，或用 OCR 让扫描件可以搜索。</p>
+          <a href="./docs/#more-tools">安全与 OCR</a>
         </article>
       </div>
     </section>
@@ -109,7 +134,7 @@
       </div>
       <div class="actions">
         <a class="action action-main" href="https://github.com/hanxi/pdf-workbench/releases">查看下载</a>
-        <a class="action action-light" href="./docs/#deploy">自托管指南</a>
+        <a class="action action-light" href="./docs/#deploy">自部署指南</a>
       </div>
     </section>
   </main>
@@ -121,6 +146,7 @@
         <span>PDF工作台</span>
       </a>
       <nav class="footer-links" aria-label="相关链接">
+        <a href="./docs/#privacy">隐私说明</a>
         <a href="./docs/#screenshots">界面截图</a>
         <a href="./docs/tools.json">功能清单</a>
         <a href="./LICENSE.txt">MIT 许可证</a>

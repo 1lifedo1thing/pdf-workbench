@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="学习如何整理 PDF、转换本地文档、查看结果和离线使用 PDF工作台。">
-  <title>使用文档 · PDF工作台</title>
+  <meta name="description" content="了解 PDF工作台如何在本地处理文档、缓存哪些资源，以及如何使用 Web ZIP 或 Docker Compose 自部署和离线运行。">
+  <title>使用与自部署指南 · PDF工作台</title>
   <link rel="alternate" hreflang="en" href="../en/docs/">
   <link rel="icon" type="image/png" sizes="16x16" href="../brand-mark.png">
   <script src="../theme.js"></script>
@@ -43,10 +43,10 @@
     <section class="guide-banner" aria-labelledby="guide-title">
       <div class="container">
         <h1 id="guide-title">PDF工作台使用指南</h1>
-        <p>从选择工具、打开文档到检查结果。也可以查看支持的转换格式、离线准备和部署说明。</p>
+        <p>在设备上整理和转换文档。了解文件如何留在本地，以及如何准备离线资源和自部署 Web 版。</p>
         <div class="actions">
           <a class="action action-main" href="../app/?lang=zh-Hans">打开工作台</a>
-          <a class="action action-light" href="#document-conversion">查看支持格式</a>
+          <a class="action action-light" href="#deploy">自部署 Web 版</a>
         </div>
       </div>
     </section>
@@ -55,6 +55,9 @@
       <aside class="toc">
         <nav aria-label="此页内容">
           <h2>此页内容</h2>
+          <a href="#privacy">隐私与本地处理</a>
+          <a href="#offline">离线使用</a>
+          <a href="#deploy">无服务器自部署</a>
           <a href="#tool-groups">工具分组和收藏</a>
           <a href="#document-conversion">文档转换</a>
           <a href="#screenshots">界面截图</a>
@@ -62,13 +65,61 @@
           <a href="#pages">整理页面</a>
           <a href="#edit-and-convert">编辑、压缩和图片</a>
           <a href="#more-tools">安全、排版和 OCR</a>
-          <a href="#offline">离线使用</a>
           <a href="#native">原生客户端</a>
-          <a href="#deploy">静态部署</a>
           <a href="#troubleshoot">常见问题</a>
         </nav>
       </aside>
       <article class="guide">
+      <section id="privacy">
+        <h2>隐私与本地处理</h2>
+        <p>无需注册账号。你打开的文件、生成的缩略图和导出结果都在当前设备上处理，无论使用公开网站、自部署站点还是原生客户端。</p>
+        <div class="format-list">
+          <div>
+            <h3>文件与结果</h3>
+            <p>Web 版在浏览器中读取本地文件，由 WebAssembly 引擎预览、转换、识别和导出。原生客户端将待导出结果暂存到本机应用缓存，再由系统保存对话框保存到你选择的位置。</p>
+          </div>
+          <div>
+            <h3>离线缓存</h3>
+            <p>浏览器的离线缓存只保存应用、引擎、字体和 OCR 模型等资源。偏好与收藏保存在本地。重新打开应用后，需要重新选择文件。</p>
+          </div>
+          <div>
+            <h3>网络请求</h3>
+            <p>Web 版从托管站点下载静态资源。点击设置中的「检查更新」时，应用会向 GitHub 请求版本信息。处理中的文档、预览和结果不会上传。</p>
+          </div>
+        </div>
+        <p class="notice">分享文件前，可用「编辑 PDF 文档信息」清空标题和作者等字段。需要移除页面上的敏感内容时，请使用「永久涂黑 PDF」。裁剪只改变页面可见区域。</p>
+      </section>
+
+      <section id="offline">
+        <h2>离线使用</h2>
+        <ol>
+          <li>首次打开应用时，确保浏览器能通过 HTTPS 或 localhost 访问静态站点。</li>
+          <li>等待「离线资源已就绪」。可在应用设置中查看进度。</li>
+          <li>收藏当前应用地址。断网后用同一浏览器重新打开该地址，再选择要处理的文件。</li>
+        </ol>
+        <p>清除站点数据后，需要重新访问站点以准备资源。更新后可关闭全部应用标签页，再重新打开。</p>
+      </section>
+
+      <section id="deploy">
+        <h2>无服务器自部署</h2>
+        <p>Web 版只需要静态文件托管。处理引擎在浏览器中运行，无需部署后端 API、数据库或文件存储服务。</p>
+        <ol>
+          <li>从发布页下载并解压 <code>pdf-workbench-web.zip</code>。从源码构建时，运行 <code>make web</code> 并使用 <code>dist/web/</code> 内的文件。</li>
+          <li>将全部文件发布到站点根目录或子路径，例如 <code>/pdf-workbench/</code>。静态主机应以 <code>application/wasm</code> 提供 WASM 文件。</li>
+          <li>打开部署路径下的 <code>app/</code>。通过 HTTPS 或 localhost 访问可启用离线缓存。</li>
+        </ol>
+        <p><a href="https://github.com/hanxi/pdf-workbench/releases">下载 Web ZIP</a></p>
+        <h3>用 Python 在本机运行</h3>
+        <p>在解压后包含 <code>index.html</code> 和 <code>app/</code> 的目录中执行以下命令。使用源码构建时，进入 <code>dist/web/</code> 执行。</p>
+        <pre><code>python3 -m http.server 8080 --bind 127.0.0.1</code></pre>
+        <h3>用 Docker Compose 在本机运行</h3>
+        <p>也可以在仓库根目录运行 Compose。默认只在宿主机的回环地址发布端口，由 Caddy 提供 Brotli 和 gzip 预压缩资源。</p>
+        <pre><code>docker compose up --build -d</code></pre>
+        <p><a href="http://127.0.0.1:8080/app/?lang=zh-Hans">打开本地应用</a></p>
+        <h3>部署到 GitHub Pages</h3>
+        <p>在仓库设置中将 GitHub Pages 的部署源选为 GitHub Actions。<code>main</code> 工作流发布同一套 Web 静态文件。</p>
+      </section>
+
       <section id="tool-groups">
         <h2>工具分组和收藏</h2>
         <p>工具按页面整理、转入 PDF、从 PDF 转换、编辑与优化、页面排版、安全与隐私、查看与搜索分组。桌面端可点击分组标题展开或收起。</p>
@@ -176,28 +227,10 @@
         </ul>
       </section>
 
-      <section id="offline">
-        <h2>离线使用</h2>
-        <ol>
-          <li>用 HTTPS 或 localhost 在线打开应用。</li>
-          <li>等待「离线资源已就绪」。浏览器会缓存预览、PDF、转换、字体及 OCR 资源。</li>
-          <li>收藏应用地址。断网重新打开后，重新选择要处理的文件。</li>
-        </ol>
-        <p>清除站点数据后，需要联网重新准备资源。更新后可关闭全部应用标签页，再重新打开。</p>
-      </section>
-
       <section id="native">
         <h2>原生客户端</h2>
         <p>发布页提供 Windows x64 EXE 和 Android arm64 APK。安装新版 APK 前，需要卸载以旧调试密钥签名的版本。新增转换工具在两端通过构建，设备上的离线运行还在验证中。Linux 和 Apple 客户端可从源码构建。</p>
         <p><a href="https://github.com/hanxi/pdf-workbench/releases">下载客户端和 SHA-256 校验文件</a></p>
-      </section>
-
-      <section id="deploy">
-        <h2>静态部署</h2>
-        <p>解压 Web ZIP，或运行 <code>make web</code>，将 <code>dist/web/</code> 发布到站点根目录或子路径。服务器应以 <code>application/wasm</code> 返回 WASM 文件。</p>
-        <p>在仓库根目录启动 Compose 后，打开 <a href="http://127.0.0.1:8080/app/">本地应用</a>。Caddy 可提供 Brotli 和 gzip 预压缩资源。</p>
-        <pre><code>docker compose up --build -d</code></pre>
-        <p>GitHub Pages 的部署源选择 GitHub Actions。<code>main</code> 工作流复用 Web ZIP 的静态文件。</p>
       </section>
 
       <section id="troubleshoot">

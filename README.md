@@ -1,10 +1,17 @@
 # PDF工作台 · PDF Workbench
 
-在浏览器或原生客户端中整理、压缩和裁剪 PDF，也能转换 Office、OpenDocument、文本和图片。文件、缩略图和处理结果均在当前设备上处理。
+PDF工作台是一套开源、可自部署的本地 PDF 工具。在浏览器或原生客户端中整理、压缩和裁剪 PDF，转换 Office、OpenDocument、文本和图片，也能对扫描件做 OCR。
 
 [在线体验](https://hanxi.cc/pdf-workbench/app/?lang=zh-Hans) · [项目首页](https://hanxi.cc/pdf-workbench/) · [使用文档](https://hanxi.cc/pdf-workbench/docs/) · [English docs](https://hanxi.cc/pdf-workbench/en/docs/) · [下载客户端](https://github.com/hanxi/pdf-workbench/releases)
 
 首页、文档站和应用支持简体中文与英文。网站可从导航栏切换语言，应用可使用标题旁的语言按钮切换并保存偏好。
+
+## 无服务器 · 自部署 · 本地处理 · 隐私安全
+
+- **无服务器**。Web 版通过静态站点分发，PDF 处理引擎通过 WebAssembly 在浏览器中运行，无需部署后端 API 或数据库。
+- **自部署**。把 Web ZIP 解压到自己的静态站点，或用 Docker Compose 在本机运行。[自部署说明](#自部署)
+- **本地处理**。预览、转换、OCR 和导出都在当前设备上完成。Web 版在 HTTPS 或 localhost 上准备好离线资源后，可断网重新打开。
+- **隐私安全**。打开的文档、预览和处理结果不会上传到托管站点或云服务，无需注册账号。设置中的手动更新检查只向 GitHub 请求版本信息。[文件、缓存与网络请求](https://hanxi.cc/pdf-workbench/docs/#privacy)
 
 ## Web 版
 
@@ -45,11 +52,13 @@ DOCX 转 PDF 的桌面预览，视口为 1440 × 900。
 
 [平板 820 × 1180](site/docs/screenshots/zh-tablet.png) · [手机 390 × 844](site/docs/screenshots/zh-phone.png) · [中英文截图入口](https://hanxi.cc/pdf-workbench/docs/#screenshots)
 
-## 私有部署
+## 自部署
 
-在仓库根目录执行 `docker compose up --build -d`，然后打开 [本地应用](http://127.0.0.1:8080/app/)。非 root 的 Caddy 容器默认只向宿主机回环地址发布端口。浏览器可协商使用 Brotli 或 gzip 版 WASM，带内容哈希的资源可长期缓存。
+**部署 Web ZIP。** 下载发布页的 `pdf-workbench-web.zip`，将解压后的所有文件放到静态站点根目录或子路径（例如 `/pdf-workbench/`），然后打开该路径下的 `app/`。静态主机应以 `application/wasm` 提供 WASM 文件。通过 HTTPS 访问可启用离线缓存。[发布包](https://github.com/hanxi/pdf-workbench/releases)
 
-从源码打包需要 Go 1.27.3、Make、Python 3 和 Brotli。执行 `make web` 生成 `dist/web/` 和 `dist/pdf-workbench-web.zip`。把静态文件部署在站点根目录或 `/pdf-workbench/` 均可。服务器应将 WASM 作为 `application/wasm` 提供。
+**在本机运行。** 在 Web ZIP 解压后包含 `index.html` 和 `app/` 的目录中执行 `python3 -m http.server 8080 --bind 127.0.0.1`。也可以在仓库根目录执行 `docker compose up --build -d`，由 Caddy 提供预压缩资源。按上述方式启动后，服务只在本机回环地址可访问。[本地应用](http://127.0.0.1:8080/app/)
+
+**从源码打包。** 安装 Go 1.27.3、Make、Python 3 和 Brotli 后执行 `make web`，生成 `dist/web/` 和 `dist/pdf-workbench-web.zip`。[部署步骤](https://hanxi.cc/pdf-workbench/docs/#deploy)
 
 ## 本地客户端
 

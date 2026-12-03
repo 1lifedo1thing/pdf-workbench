@@ -121,6 +121,11 @@ settingsWebsite: Project website
 settingsSource: Source code
 settingsLicense: MIT License
 settingsUpdates: Updates
+clearCache: Clear cache
+clearCacheConfirm: Clearing offline files reloads the app from the server. Save your work before continuing.
+clearCacheReload: Clear and reload
+clearingCache: Clearing offline files…
+clearCacheFailed: Could not clear the cache and reload. Check your connection and try again.
 checkUpdates: Check for updates
 checkingUpdates: Checking GitHub releases…
 upToDate: You have the latest stable version.

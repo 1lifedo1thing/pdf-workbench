@@ -41,7 +41,7 @@ func prepareAppearance(cx *core.Scope) func(core.Appearance) {
 }
 
 func settingsView(cx *core.Scope, compact bool, chooseLanguage func(string), chooseAppearance func(core.Appearance),
-	build releaseBuild, updates *core.Signal[updateResult], check func(), offline *core.Signal[message]) core.Node {
+	build releaseBuild, updates *core.Signal[updateResult], check func(), offline *core.Signal[message], busy func() bool) core.Node {
 	colors := ui.ColorsOf(cx)
 	var presentation base.Presentation
 	if compact {
@@ -112,8 +112,16 @@ func settingsView(cx *core.Scope, compact bool, chooseLanguage func(string), cho
 			return link(locales.ReleaseHistory, lucide.ExternalLink, releasesURL)
 		}},
 	}}
+	row, dialog := webCacheSettings(cx, busy)
+	if row != nil {
+		release.Children = append(release.Children, row)
+	}
+	children := []core.Node{preferences, about, release, statusText(cx, offline)}
+	if dialog != nil {
+		children = append(children, dialog)
+	}
 	return core.Scroll{TestID: "settings-page", Style: fill, StyleFunc: ui.Filled(colors.Background), Children: []core.Node{
 		core.View{Style: core.Style{Width: core.Pct(100), MaxWidth: core.Pt(620), AlignSelf: core.AlignCenter, Gap: 18, Padding: core.All(16)},
-			Children: []core.Node{preferences, about, release, statusText(cx, offline)}},
+			Children: children},
 	}}
 }

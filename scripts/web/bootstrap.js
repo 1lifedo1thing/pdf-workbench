@@ -9,7 +9,41 @@
   ];
   const workerURL = resource("__PDF_WORKER__");
   const previewURL = resource("__PREVIEW_WORKER__");
+  const reloadParam = "_pdfwb_reload";
+  const pageURL = new URL(window.location.href);
+  if (pageURL.searchParams.has(reloadParam)) {
+    pageURL.searchParams.delete(reloadParam);
+    history.replaceState(history.state, "", pageURL);
+  }
   let compiledPDFium;
+  let registeringOffline;
+  let cacheReset;
+
+  async function clearOfflineCache() {
+    const url = new URL(window.location.href);
+    url.searchParams.set(reloadParam, Date.now());
+    // Check that the current page can be downloaded before removing its offline copy.
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch(url, { cache: "reload", signal: controller.signal });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      await response.text();
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    await registeringOffline?.catch(() => {});
+    const registration = await navigator.serviceWorker?.getRegistration(base);
+    if (registration?.scope === base.href) await registration.unregister();
+    if (window.caches) {
+      const prefix = `pdf-workbench:${base.href}:`;
+      const keys = (await caches.keys()).filter((key) => key.startsWith(prefix));
+      await Promise.all(keys.map((key) => caches.delete(key)));
+    }
+    window.location.replace(url);
+    return true;
+  }
 
   function previewModule() {
     if (!compiledPDFium) {
@@ -35,7 +69,7 @@
       let ready = false;
 
       async function cacheEngines() {
-        if (stopped || running || ready) return;
+        if (stopped || running || ready || cacheReset) return;
         running = true;
         if (!navigator.serviceWorker) {
           for (const engine of engines) {
@@ -47,11 +81,12 @@
         report("preparing");
         try {
           const serviceWorkers = navigator.serviceWorker;
+          registeringOffline = serviceWorkers.register(resource("offline.js"), { updateViaCache: "none" });
           if (serviceWorkers.controller) {
             // An existing controller can serve the engine while an update check runs.
-            serviceWorkers.register(resource("offline.js"), { updateViaCache: "none" }).catch(() => {});
+            registeringOffline.catch(() => {});
           } else {
-            const registration = await serviceWorkers.register(resource("offline.js"), { updateViaCache: "none" });
+            const registration = await registeringOffline;
             await new Promise((resolve, reject) => {
               const installing = registration.installing;
               const check = () => {
@@ -91,6 +126,14 @@
         stopped = true;
         window.removeEventListener("online", cacheEngines);
       };
+    },
+
+    clearCache(report) {
+      cacheReset ??= clearOfflineCache().catch(() => {
+        cacheReset = undefined;
+        return false;
+      });
+      cacheReset.then(report);
     },
 
     generate(inputs, options, conversion, report) {

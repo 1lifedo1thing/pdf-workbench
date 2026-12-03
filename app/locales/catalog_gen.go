@@ -224,6 +224,11 @@ const (
 	textSettingsSource
 	textSettingsLicense
 	textSettingsUpdates
+	textClearCache
+	textClearCacheConfirm
+	textClearCacheReload
+	textClearingCache
+	textClearCacheFailed
 	textCheckUpdates
 	textCheckingUpdates
 	textUpToDate
@@ -557,6 +562,11 @@ var keyOfText = [numTexts]string{
 	"settingsSource",
 	"settingsLicense",
 	"settingsUpdates",
+	"clearCache",
+	"clearCacheConfirm",
+	"clearCacheReload",
+	"clearingCache",
+	"clearCacheFailed",
 	"checkUpdates",
 	"checkingUpdates",
 	"upToDate",
@@ -888,6 +898,11 @@ var textsZhHans = i18n.NewTexts(""+
 	"项目源码"+
 	"MIT 许可证"+
 	"更新"+
+	"清理缓存"+
+	"清理离线资源后会从服务器重新载入应用。请先保存当前工作。"+
+	"清理并重新载入"+
+	"正在清理离线资源…"+
+	"无法清理缓存并重新载入。请检查网络连接后重试。"+
 	"检查更新"+
 	"正在检查 GitHub 发布…"+
 	"当前已是最新正式版。"+
@@ -1216,6 +1231,11 @@ var textsZhHans = i18n.NewTexts(""+
 		12,
 		13,
 		6,
+		12,
+		84,
+		21,
+		27,
+		69,
 		12,
 		29,
 		30,
@@ -1547,6 +1567,11 @@ var textsEn = i18n.NewTexts(""+
 	"Source code"+
 	"MIT License"+
 	"Updates"+
+	"Clear cache"+
+	"Clearing offline files reloads the app from the server. Save your work before continuing."+
+	"Clear and reload"+
+	"Clearing offline files…"+
+	"Could not clear the cache and reload. Check your connection and try again."+
 	"Check for updates"+
 	"Checking GitHub releases…"+
 	"You have the latest stable version."+
@@ -1875,6 +1900,11 @@ var textsEn = i18n.NewTexts(""+
 		11,
 		11,
 		7,
+		11,
+		89,
+		16,
+		25,
+		74,
 		17,
 		27,
 		35,
@@ -3436,6 +3466,41 @@ func SettingsUpdates(cx *core.Scope) string { return For(cx).SettingsUpdates() }
 
 // SettingsUpdates is the package's SettingsUpdates in the language of msgs.
 func (msgs Messages) SettingsUpdates() string { return msgs.text(textSettingsUpdates) }
+
+// ClearCache says "清理缓存"
+// in the language the app shows under cx.
+func ClearCache(cx *core.Scope) string { return For(cx).ClearCache() }
+
+// ClearCache is the package's ClearCache in the language of msgs.
+func (msgs Messages) ClearCache() string { return msgs.text(textClearCache) }
+
+// ClearCacheConfirm says "清理离线资源后会从服务器重新载入应用。请先保存当前工作。"
+// in the language the app shows under cx.
+func ClearCacheConfirm(cx *core.Scope) string { return For(cx).ClearCacheConfirm() }
+
+// ClearCacheConfirm is the package's ClearCacheConfirm in the language of msgs.
+func (msgs Messages) ClearCacheConfirm() string { return msgs.text(textClearCacheConfirm) }
+
+// ClearCacheReload says "清理并重新载入"
+// in the language the app shows under cx.
+func ClearCacheReload(cx *core.Scope) string { return For(cx).ClearCacheReload() }
+
+// ClearCacheReload is the package's ClearCacheReload in the language of msgs.
+func (msgs Messages) ClearCacheReload() string { return msgs.text(textClearCacheReload) }
+
+// ClearingCache says "正在清理离线资源…"
+// in the language the app shows under cx.
+func ClearingCache(cx *core.Scope) string { return For(cx).ClearingCache() }
+
+// ClearingCache is the package's ClearingCache in the language of msgs.
+func (msgs Messages) ClearingCache() string { return msgs.text(textClearingCache) }
+
+// ClearCacheFailed says "无法清理缓存并重新载入。请检查网络连接后重试。"
+// in the language the app shows under cx.
+func ClearCacheFailed(cx *core.Scope) string { return For(cx).ClearCacheFailed() }
+
+// ClearCacheFailed is the package's ClearCacheFailed in the language of msgs.
+func (msgs Messages) ClearCacheFailed() string { return msgs.text(textClearCacheFailed) }
 
 // CheckUpdates says "检查更新"
 // in the language the app shows under cx.

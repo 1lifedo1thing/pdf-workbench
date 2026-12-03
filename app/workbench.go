@@ -53,9 +53,6 @@ func Root(cx *core.Scope) core.Node {
 	}
 	offline := core.NewSignalFunc[message](cx, nil, nil)
 	prepareOffline(cx, offline.Set)
-	settings := func(view *core.Scope, compact bool) core.Node {
-		return settingsView(view, compact, chooseLanguage, chooseAppearance, build, updates, check, offline)
-	}
 
 	current := core.NewSignal[*editor](cx, nil)
 	pending := core.NewSignal(cx, toolChange{})
@@ -64,6 +61,9 @@ func Root(cx *core.Scope) core.Node {
 	busy := func() bool {
 		e := current.Get()
 		return e != nil && e.active.Get() != idle
+	}
+	settings := func(view *core.Scope, compact bool) core.Node {
+		return settingsView(view, compact, chooseLanguage, chooseAppearance, build, updates, check, offline, busy)
 	}
 	commit := func(next request.Tool) {
 		// Own the editor from the window scope so it outlives either layout.

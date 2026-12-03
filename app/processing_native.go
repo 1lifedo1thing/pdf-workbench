@@ -32,6 +32,8 @@ func prepareOffline(_ *core.Scope, _ func(message)) {
 	}
 }
 
+func webCacheSettings(_ *core.Scope, _ func() bool) (core.Node, core.Node) { return nil, nil }
+
 func generate(ctx, lifetime context.Context, cache string, files []core.File, task request.Task) (*output, error) {
 	for _, file := range files {
 		if err := ctx.Err(); err != nil {

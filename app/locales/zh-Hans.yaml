@@ -121,6 +121,11 @@ settingsWebsite: 项目主页
 settingsSource: 项目源码
 settingsLicense: MIT 许可证
 settingsUpdates: 更新
+clearCache: 清理缓存
+clearCacheConfirm: 清理离线资源后会从服务器重新载入应用。请先保存当前工作。
+clearCacheReload: 清理并重新载入
+clearingCache: 正在清理离线资源…
+clearCacheFailed: 无法清理缓存并重新载入。请检查网络连接后重试。
 checkUpdates: 检查更新
 checkingUpdates: 正在检查 GitHub 发布…
 upToDate: 当前已是最新正式版。

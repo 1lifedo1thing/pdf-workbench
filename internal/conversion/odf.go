@@ -13,7 +13,7 @@ import (
 	"pdfworkbench/internal/document/request"
 )
 
-func renderODF(ctx context.Context, kind request.DocumentKind, src io.Reader, dst io.Writer, font []byte, warnings map[request.ConversionWarning]bool) error {
+func (c *Converter) renderODF(ctx context.Context, kind request.DocumentKind, src io.Reader, dst io.Writer, warnings map[request.ConversionWarning]bool) error {
 	data, err := io.ReadAll(contextReader{ctx, src})
 	if err != nil {
 		return err
@@ -22,7 +22,7 @@ func renderODF(ctx context.Context, kind request.DocumentKind, src io.Reader, ds
 	if err != nil {
 		return err
 	}
-	l, err := newLayout(ctx, font, warnings)
+	l, err := c.newLayout(ctx, warnings)
 	if err != nil {
 		return err
 	}

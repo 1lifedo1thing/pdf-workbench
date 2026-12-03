@@ -7,6 +7,9 @@ import (
 	"bytes"
 	"errors"
 	"image"
+	"image/color"
+	"image/jpeg"
+	"image/png"
 	"io"
 	"os"
 	"slices"
@@ -194,6 +197,77 @@ func TestConvertDocumentMalformed(t *testing.T) {
 		if len(out) != 0 || !errors.Is(err, item.err) {
 			t.Fatalf("%s: got %d output bytes and %v, want %v", item.tool, len(out), err, item.err)
 		}
+	}
+}
+
+func TestConvertHTMLWithLocalImages(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(0, 0, 24, 16))
+	for y := range 16 {
+		for x := range 24 {
+			pixels.SetRGBA(x, y, color.RGBA{R: byte(x * 10), B: byte(y * 16), A: 255})
+		}
+	}
+	for _, tc := range []struct {
+		name   string
+		encode func(io.Writer, image.Image) error
+	}{
+		{"photo.jpg", func(dst io.Writer, img image.Image) error { return jpeg.Encode(dst, img, nil) }},
+		{"photo.png", png.Encode},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var photo bytes.Buffer
+			if err := tc.encode(&photo, pixels); err != nil {
+				t.Fatal(err)
+			}
+			source := zipFixture(t, map[string]string{
+				"index.html": `<html><body><img src="` + tc.name + `"></body></html>`,
+				tc.name:      photo.String(),
+			})
+			pdf, _, err := importDocument(t, "webpage-to-pdf", "site.zip", "", source)
+			if err != nil {
+				t.Fatal(err)
+			}
+			output := runSample(t, pdf, request.Task{Tool: request.EmbeddedImages})
+			bundle, err := zip.NewReader(bytes.NewReader(output), int64(len(output)))
+			if err != nil || len(bundle.File) != 1 {
+				t.Fatalf("expected one embedded image: %v", err)
+			}
+			data := mustReadArchiveFile(t, bundle, bundle.File[0].Name)
+			got, _, err := image.Decode(bytes.NewReader(data))
+			if err != nil {
+				t.Fatal(err)
+			}
+			want, _, err := image.Decode(bytes.NewReader(photo.Bytes()))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.Bounds() != want.Bounds() {
+				t.Fatalf("embedded image bounds = %v, want %v", got.Bounds(), want.Bounds())
+			}
+			for y := range 16 {
+				for x := range 24 {
+					if color.RGBAModel.Convert(got.At(x, y)) != color.RGBAModel.Convert(want.At(x, y)) {
+						t.Fatalf("embedded pixel (%d, %d) changed", x, y)
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestConcurrentConversionsUseIndependentFontSubsets(t *testing.T) {
+	for _, text := range []string{"First 页面甲", "Second 文档乙"} {
+		t.Run(text, func(t *testing.T) {
+			t.Parallel()
+			pdf, _, err := importDocument(t, "txt-to-pdf", "notes.txt", "", []byte(text))
+			if err != nil {
+				t.Fatal(err)
+			}
+			extracted := runSample(t, pdf, request.Task{Tool: request.PDFToText})
+			if string(extracted) != text {
+				t.Fatalf("converted PDF text = %q, want %q", extracted, text)
+			}
+		})
 	}
 }
 

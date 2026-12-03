@@ -6,7 +6,6 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/xml"
-	"image"
 	_ "image/jpeg"
 	_ "image/png"
 	"io"
@@ -25,8 +24,8 @@ import (
 	"pdfworkbench/internal/document/request"
 )
 
-func renderText(ctx context.Context, kind request.DocumentKind, archive map[string]*zip.File, data []byte, dst io.Writer, font []byte, warnings map[request.ConversionWarning]bool) error {
-	l, err := newLayout(ctx, font, warnings)
+func (c *Converter) renderText(ctx context.Context, kind request.DocumentKind, archive map[string]*zip.File, data []byte, dst io.Writer, warnings map[request.ConversionWarning]bool) error {
+	l, err := c.newLayout(ctx, warnings)
 	if err != nil {
 		return err
 	}
@@ -355,21 +354,6 @@ func (l *layout) markupImage(src string, localImage func(string) ([]byte, error)
 		return err
 	}
 	return l.picture(img)
-}
-
-func decodeLocalImage(data []byte) (image.Image, error) {
-	cfg, _, err := image.DecodeConfig(bytes.NewReader(data))
-	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 {
-		return nil, failure.InvalidImage
-	}
-	if cfg.Width > 16000 || cfg.Height > 16000 || cfg.Width > 16_000_000/cfg.Height {
-		return nil, failure.ImageTooLarge
-	}
-	img, _, err := image.Decode(bytes.NewReader(data))
-	if err != nil {
-		return nil, failure.InvalidImage
-	}
-	return img, nil
 }
 
 func (l *layout) mail(data []byte) error {

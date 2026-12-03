@@ -1,9 +1,12 @@
 package conversion
 
 import (
+	"bytes"
+	"compress/flate"
 	"context"
-	"fmt"
+	"encoding/binary"
 	"image"
+	"image/draw"
 	"io"
 	"strings"
 	"unicode"
@@ -32,11 +35,16 @@ type layout struct {
 	warnings map[request.ConversionWarning]bool
 }
 
-func newLayout(ctx context.Context, font []byte, warnings map[request.ConversionWarning]bool) (*layout, error) {
+func (c *Converter) newLayout(ctx context.Context, warnings map[request.ConversionWarning]bool) (*layout, error) {
+	font, err := c.loadFont()
+	if err != nil {
+		return nil, err
+	}
 	l := &layout{ctx: ctx, width: pageWidth, height: pageHeight, warnings: warnings, widths: make(map[rune]float64)}
 	l.pdf.Start(gopdf.Config{PageSize: gopdf.Rect{W: l.width, H: l.height}})
-	if err := l.pdf.AddTTFFontData("workbench", font); err != nil {
-		return nil, fmt.Errorf("load application font: %w", err)
+	l.pdf.SetCompressLevel(flate.BestSpeed)
+	if err := l.pdf.AddTTFFontFromFontContainer("workbench", font); err != nil {
+		return nil, err
 	}
 	return l, nil
 }
@@ -194,7 +202,51 @@ func (l *layout) paragraphAligned(text string, size, indent float64, align strin
 	return nil
 }
 
-func (l *layout) picture(img image.Image) error {
+type localImage struct {
+	image.Image
+	png []byte
+}
+
+func decodeLocalImage(data []byte) (localImage, error) {
+	cfg, _, err := image.DecodeConfig(bytes.NewReader(data))
+	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 {
+		return localImage{}, failure.InvalidImage
+	}
+	if cfg.Width > 16000 || cfg.Height > 16000 || cfg.Width > 16_000_000/cfg.Height {
+		return localImage{}, failure.ImageTooLarge
+	}
+	img, format, err := image.Decode(bytes.NewReader(data))
+	if err != nil {
+		return localImage{}, failure.InvalidImage
+	}
+	result := localImage{Image: img}
+	if format == "png" && reusableRGBPNG(data) {
+		result.png = data
+	}
+	return result, nil
+}
+
+// gopdf can embed the IDAT stream directly for a plain 8-bit RGB PNG.
+// Its reader expects nonempty IDAT chunks and does not handle interlacing.
+func reusableRGBPNG(data []byte) bool {
+	const ihdrEnd = 33 // PNG signature and complete IHDR chunk.
+	if len(data) < ihdrEnd || data[24] != 8 || data[25] != 2 || data[28] != 0 {
+		return false
+	}
+	for chunks := data[ihdrEnd:]; len(chunks) >= 12; {
+		if string(chunks[4:8]) == "IEND" {
+			return true
+		}
+		n := binary.BigEndian.Uint32(chunks[:4])
+		if n == 0 || n > uint32(len(chunks)-12) || string(chunks[4:8]) != "IDAT" {
+			return false
+		}
+		chunks = chunks[12+int(n):]
+	}
+	return false
+}
+
+func (l *layout) picture(img localImage) error {
 	bounds := img.Bounds()
 	w, h := float64(bounds.Dx()), float64(bounds.Dy())
 	fit := min(.75, (l.width-2*margin)/w, (l.height-2*margin)/h)
@@ -202,11 +254,32 @@ func (l *layout) picture(img image.Image) error {
 	if err := l.ensureSpace(h); err != nil {
 		return err
 	}
-	if err := l.pdf.ImageFrom(img, margin, l.y, &gopdf.Rect{W: w, H: h}); err != nil {
+	if err := l.drawImage(img, margin, l.y, &gopdf.Rect{W: w, H: h}); err != nil {
 		return err
 	}
 	l.y += h + 6
 	return nil
+}
+
+func (l *layout) drawImage(img localImage, x, y float64, rect *gopdf.Rect) error {
+	if err := l.ctx.Err(); err != nil {
+		return err
+	}
+	if img.png != nil {
+		holder, err := gopdf.ImageHolderByBytes(img.png)
+		if err != nil {
+			return err
+		}
+		return l.pdf.ImageByHolder(holder, x, y, rect)
+	}
+	// Normalize JPEG pixels to 8-bit RGB for gopdf's PNG image path.
+	switch img.Image.(type) {
+	case *image.YCbCr, *image.CMYK:
+		rgb := image.NewRGBA(img.Bounds())
+		draw.Draw(rgb, rgb.Bounds(), img.Image, img.Bounds().Min, draw.Src)
+		img.Image = rgb
+	}
+	return l.pdf.ImageFrom(img.Image, x, y, rect)
 }
 
 func (l *layout) write(dst io.Writer) error {

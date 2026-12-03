@@ -84,11 +84,26 @@ func (e *editor) documentPreview(cx *core.Scope, p *previewSession) core.Node {
 		return previewRequest{page: page(), side: previewSide(box)}
 	})
 	frame := core.NewMemo(cx, func() renderedPage { return p.frame(target.Get()) })
+	type frameState struct {
+		page      int
+		pointSize core.Size
+		hasImage  bool
+		failed    bool
+	}
+	state := core.NewMemo(cx, func() frameState {
+		detail := frame.Get()
+		return frameState{target.Get().page, detail.pointSize, detail.image != nil, detail.failed}
+	})
 	cx.Effect(func() {
 		req := target.Get()
+		resultPageChanged := p.output != nil && req.page != p.focus.page
 		p.setFocus(req)
 		if req.page > 0 {
-			cx.AfterFunc(detailDelay, func() { p.requestDetail(req) })
+			if resultPageChanged {
+				p.requestDetail(req)
+			} else {
+				cx.AfterFunc(detailDelay, func() { p.requestDetail(req) })
+			}
 		}
 	})
 	cx.Cleanup(func() { p.setFocus(previewRequest{}) })
@@ -105,22 +120,31 @@ func (e *editor) documentPreview(cx *core.Scope, p *previewSession) core.Node {
 			Style:    fill.Merge(core.Style{AlignItems: core.AlignCenter, JustifyContent: core.JustifyCenter, Overflow: core.Hidden}),
 			OnLayout: func(bounds core.Bounds) { size.Set(bounds.Size) },
 			Children: []core.Node{core.Dynamic(func(view *core.Scope) core.Node {
-				detail := frame.Get()
-				if detail.failed {
+				current := state.Get()
+				if current.failed {
 					return core.View{Style: core.Style{Gap: 8, AlignItems: core.AlignCenter}, Children: []core.Node{
 						core.Text{Class: mutedClass, Role: core.RoleStatus, ContentFunc: func() string { return locales.PreviewUnavailable(cx) }},
 						e.editButton(locales.RetryPreview, func() { p.retryDetail(target.GetUntracked()) }),
 					}}
 				}
-				if detail.image == nil {
+				if !current.hasImage {
 					return core.Text{Class: mutedClass, Role: core.RoleStatus, ContentFunc: func() string { return locales.PreviewLoading(cx) }}
 				}
+				initial := *frame.GetUntracked().image
 				var placeholder core.ImageSource
-				if thumb := core.Untracked(cx, func() renderedPage { return p.thumbnail(target.GetUntracked().page) }); thumb.image != nil && thumb.image != detail.image {
-					placeholder = *thumb.image
+				if thumb := p.thumbnails[current.page].image; thumb != nil {
+					placeholder = *thumb
 				}
+				source := func() core.ImageSource {
+					if image := frame.Get().image; image != nil {
+						return *image
+					}
+					return initial
+				}
+				// Keep page controls and active gestures mounted when the thumbnail
+				// is replaced by a sharper image of the same page.
 				picture := core.Image{
-					TestID: "document-preview", Source: *detail.image, Placeholder: placeholder, ResizeMode: core.Contain,
+					TestID: "document-preview", SourceFunc: source, Placeholder: placeholder, ResizeMode: core.Contain,
 					LabelFunc: func() string { return locales.Page(cx, page()) },
 					StyleFunc: func() core.Style {
 						angle := 0
@@ -132,15 +156,15 @@ func (e *editor) documentPreview(cx *core.Scope, p *previewSession) core.Node {
 						if angle == 90 || angle == 270 {
 							w, h = h, w
 						}
-						pixels := detail.image.Size
+						pixels := source().Size
 						scale := min(w/pixels.Width, h/pixels.Height)
 						return core.Style{Width: core.Pt(pixels.Width * scale), Height: core.Pt(pixels.Height * scale),
 							FlexShrink: 0, Transform: core.Transform{Rotate: float32(angle)},
 							ShadowColor: core.RGBA(0x0f172a, 0.24), ShadowRadius: 5, ShadowOffset: core.Point{Y: 3}}
 					},
 				}
-				if e.tool == request.CropPDF && detail.pointSize.Width > 0 && detail.pointSize.Height > 0 {
-					return e.cropFrame(picture, detail.pointSize)
+				if e.tool == request.CropPDF && current.pointSize.Width > 0 && current.pointSize.Height > 0 {
+					return e.cropFrame(picture, current.pointSize)
 				}
 				switch e.tool {
 				case request.HalvePDF:

@@ -58,7 +58,7 @@ func printRange(book *excelize.File, sheet string, rows [][]string, metadata she
 	return result, nil
 }
 
-func renderXLSX(ctx context.Context, src io.ReaderAt, length int64, files map[string]*zip.File, chosen string, dst io.Writer, font []byte, progress func(int, int), warnings map[request.ConversionWarning]bool) error {
+func (c *Converter) renderXLSX(ctx context.Context, src io.ReaderAt, length int64, files map[string]*zip.File, chosen string, dst io.Writer, progress func(int, int), warnings map[request.ConversionWarning]bool) error {
 	book, err := excelize.OpenReader(contextReader{ctx, io.NewSectionReader(src, 0, length)}, excelize.Options{
 		UnzipSizeLimit: maxExpanded, UnzipXMLSizeLimit: maxExpanded,
 	})
@@ -85,7 +85,7 @@ func renderXLSX(ctx context.Context, src io.ReaderAt, length int64, files map[st
 	if err != nil {
 		return err
 	}
-	l, err := newLayout(ctx, font, warnings)
+	l, err := c.newLayout(ctx, warnings)
 	if err != nil {
 		return err
 	}

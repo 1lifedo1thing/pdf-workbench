@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 
 	"github.com/nsgo-dev/nsgo/core"
 
@@ -25,7 +26,11 @@ func release(files []core.File) {
 	}
 }
 
-func prepareOffline(_ *core.Scope, _ func(message)) {}
+func prepareOffline(_ *core.Scope, _ func(message)) {
+	if runtime.GOOS == "android" {
+		preview.WarmUp()
+	}
+}
 
 func generate(ctx, lifetime context.Context, cache string, files []core.File, task request.Task) (*output, error) {
 	for _, file := range files {

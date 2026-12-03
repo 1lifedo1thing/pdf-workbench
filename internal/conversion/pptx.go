@@ -113,7 +113,7 @@ func relatedID(attrs []xml.Attr) string {
 	return ""
 }
 
-func renderPPTX(ctx context.Context, src io.ReaderAt, size int64, files map[string]*zip.File, dst io.Writer, font []byte, progress func(int, int), warnings map[request.ConversionWarning]bool) error {
+func (c *Converter) renderPPTX(ctx context.Context, src io.ReaderAt, size int64, files map[string]*zip.File, dst io.Writer, progress func(int, int), warnings map[request.ConversionWarning]bool) error {
 	presentation, err := pptx.Open(src, size)
 	if err != nil {
 		return err
@@ -139,7 +139,7 @@ func renderPPTX(ctx context.Context, src io.ReaderAt, size int64, files map[stri
 	if err != nil {
 		return err
 	}
-	l, err := newLayout(ctx, font, warnings)
+	l, err := c.newLayout(ctx, warnings)
 	if err != nil {
 		return err
 	}
@@ -253,7 +253,7 @@ func (l *layout) pptElement(shape pptShape, targets map[string]string, files map
 		if err != nil {
 			return err
 		}
-		return l.pdf.ImageFrom(img, x, y, &gopdf.Rect{W: w, H: h})
+		return l.drawImage(img, x, y, &gopdf.Rect{W: w, H: h})
 	}
 	r, g, b, solid := rgbColor(shape.Fill.RGB.Value)
 	if solid {

@@ -101,14 +101,18 @@ func (p *convertedResultPreview) Close() {
 
 type resultImagePreview struct {
 	ctx     context.Context
-	source  io.ReaderAt
+	file    core.File
 	close   func()
-	size    int64
 	entries []*zip.File
 }
 
 func openImageResult(ctx context.Context, out *output) (previewSource, int, error) {
-	p := &resultImagePreview{ctx: ctx, source: bytes.NewReader(out.save.Data), size: int64(len(out.save.Data)), close: func() {}}
+	p := &resultImagePreview{ctx: ctx, file: out.previewFile()}
+	if out.save.MIME != "application/zip" {
+		return p, 1, nil
+	}
+	var source io.ReaderAt = bytes.NewReader(out.save.Data)
+	size := int64(len(out.save.Data))
 	if out.save.Path != "" {
 		file, err := os.Open(out.save.Path)
 		if err != nil {
@@ -119,12 +123,9 @@ func openImageResult(ctx context.Context, out *output) (previewSource, int, erro
 			file.Close()
 			return nil, 0, err
 		}
-		p.source, p.size, p.close = file, info.Size(), func() { file.Close() }
+		source, size, p.close = file, info.Size(), func() { file.Close() }
 	}
-	if out.save.MIME != "application/zip" {
-		return p, 1, nil
-	}
-	archive, err := zip.NewReader(p.source, p.size)
+	archive, err := zip.NewReader(source, size)
 	if err != nil || len(archive.File) == 0 {
 		p.Close()
 		return nil, 0, failure.InvalidImage
@@ -134,7 +135,7 @@ func openImageResult(ctx context.Context, out *output) (previewSource, int, erro
 }
 
 func (p *resultImagePreview) Render(page, side int, _ bool) ([]byte, core.Size, error) {
-	var file core.File
+	file := p.file
 	if err := p.ctx.Err(); err != nil {
 		return nil, core.Size{}, err
 	}
@@ -142,18 +143,19 @@ func (p *resultImagePreview) Render(page, side int, _ bool) ([]byte, core.Size, 
 		if page != 1 {
 			return nil, core.Size{}, failure.InvalidOptions
 		}
-		file.Size = p.size
-		file.Opener = func() (io.ReadCloser, error) { return io.NopCloser(io.NewSectionReader(p.source, 0, p.size)), nil }
 	} else {
 		if page < 1 || page > len(p.entries) {
 			return nil, core.Size{}, failure.InvalidOptions
 		}
 		entry := p.entries[page-1]
-		file.Name, file.Size = entry.Name, int64(entry.UncompressedSize64)
-		file.Opener = entry.Open
+		file = core.File{Name: entry.Name, Size: int64(entry.UncompressedSize64), Opener: entry.Open}
 	}
 	data, err := renderResultImage(p.ctx, file, side)
 	return data, core.Size{}, err
 }
 
-func (p *resultImagePreview) Close() { p.close() }
+func (p *resultImagePreview) Close() {
+	if p.close != nil {
+		p.close()
+	}
+}

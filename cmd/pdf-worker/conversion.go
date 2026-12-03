@@ -11,5 +11,5 @@ import (
 )
 
 func runTask(ctx context.Context, task request.Task, out *bytes.Buffer, _ []byte) (request.Result, error) {
-	return conversion.Generate(ctx, task, out, task.WatermarkFont)
+	return conversion.New(task.WatermarkFont).Generate(ctx, task, out)
 }

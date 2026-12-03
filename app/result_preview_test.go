@@ -42,7 +42,7 @@ func TestConvertedOutputPreview(t *testing.T) {
 		{"pdf-to-html", ".html"},
 	} {
 		t.Run(tc.tool, func(t *testing.T) {
-			app := nsgotest.Start(t, Root, nsgotest.Size(1280, 820), nsgotest.Storage(map[string]string{languageKey: english}))
+			app := nsgotest.Start(t, Root, nsgotest.Size(1280, 820), nsgotest.ManualFrames(), nsgotest.Storage(map[string]string{languageKey: english}))
 			app.PickFiles = func(nsgotest.FilePick) []core.File {
 				return []core.File{{Name: "two-pages.pdf", Path: input}}
 			}
@@ -57,6 +57,7 @@ func TestConvertedOutputPreview(t *testing.T) {
 			app.WaitFor("id:document-preview", 15*time.Second)
 			app.Press("id:preview-next-page")
 			app.WaitFor("text:2 / 2", 5*time.Second)
+			app.WaitFor("id:document-preview", 15*time.Second)
 
 			app.Press("id:back-to-input")
 			app.Press("id:show-result-preview")

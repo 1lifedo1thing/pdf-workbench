@@ -11,9 +11,11 @@ import (
 	"net/textproto"
 	"path"
 	"strings"
+	"sync"
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/signintech/gopdf"
 	"golang.org/x/text/encoding/simplifiedchinese"
 	textunicode "golang.org/x/text/encoding/unicode"
 
@@ -27,7 +29,27 @@ const (
 	maxText     = 4 << 20
 )
 
-func Generate(ctx context.Context, task request.Task, dst io.Writer, font []byte) (request.Result, error) {
+type Converter struct {
+	font     []byte
+	loadFont func() (*gopdf.FontContainer, error)
+}
+
+// New prepares a converter that can reuse the parsed font across conversions.
+// The font bytes must remain immutable while the converter is in use.
+func New(font []byte) *Converter {
+	return &Converter{
+		font: font,
+		loadFont: sync.OnceValues(func() (*gopdf.FontContainer, error) {
+			container := new(gopdf.FontContainer)
+			if err := container.AddTTFFontData("workbench", font); err != nil {
+				return nil, fmt.Errorf("load application font: %w", err)
+			}
+			return container, nil
+		}),
+	}
+}
+
+func (c *Converter) Generate(ctx context.Context, task request.Task, dst io.Writer) (request.Result, error) {
 	result := request.Result{Format: task.Tool.Format()}
 	expected, ok := task.Tool.Conversion()
 	if !ok || len(task.Inputs) != 1 || task.Inputs[0] == nil || dst == nil {
@@ -72,15 +94,15 @@ func Generate(ctx context.Context, task request.Task, dst io.Writer, font []byte
 	warnings := make(map[request.ConversionWarning]bool)
 	switch kind {
 	case request.DOCX:
-		err = renderDOCX(ctx, reader, length, archive, dst, font, task.Progress, warnings)
+		err = renderDOCX(ctx, reader, length, archive, dst, c.font, task.Progress, warnings)
 	case request.XLSX:
-		err = renderXLSX(ctx, reader, length, archive, options.Sheet, dst, font, task.Progress, warnings)
+		err = c.renderXLSX(ctx, reader, length, archive, options.Sheet, dst, task.Progress, warnings)
 	case request.PPTX:
-		err = renderPPTX(ctx, reader, length, archive, dst, font, task.Progress, warnings)
+		err = c.renderPPTX(ctx, reader, length, archive, dst, task.Progress, warnings)
 	case request.ODT, request.ODS, request.ODP, request.ODG:
-		err = renderODF(ctx, kind, io.NewSectionReader(reader, 0, length), dst, font, warnings)
+		err = c.renderODF(ctx, kind, io.NewSectionReader(reader, 0, length), dst, warnings)
 	default:
-		err = renderText(ctx, kind, archive, data, dst, font, warnings)
+		err = c.renderText(ctx, kind, archive, data, dst, warnings)
 	}
 	if ctx.Err() != nil {
 		return result, ctx.Err()

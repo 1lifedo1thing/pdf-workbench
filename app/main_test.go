@@ -101,7 +101,7 @@ func TestWorkspaceSurvivesResize(t *testing.T) {
 	app.Press("id:extract-pdf-pages")
 	app.Press("id:pick-pdf")
 	app.WaitFor("id:document-preview", 30*time.Second)
-	app.WaitFor("id:page-thumbnail", 30*time.Second)
+	app.WaitUntil(30*time.Second, func() bool { return len(app.Query("id:page-thumbnail")) == 2 })
 	app.Press("role:button Preview page 2")
 	app.WaitFor("text:2 / 2", time.Second)
 	app.WaitFor("text:0 pages selected", time.Second)

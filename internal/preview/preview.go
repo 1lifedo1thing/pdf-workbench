@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"runtime"
+	"sync"
 
 	"github.com/klippa-app/go-pdfium"
 	"github.com/klippa-app/go-pdfium/enums"
@@ -17,6 +19,7 @@ import (
 	"github.com/tetratelabs/wazero/experimental"
 
 	"pdfworkbench/internal/document/failure"
+	"pdfworkbench/internal/wasmengine"
 )
 
 type Document struct {
@@ -26,31 +29,71 @@ type Document struct {
 	Pages int
 }
 
+var embeddedConfig = sync.OnceValue(func() wazero.RuntimeConfig {
+	return rendererConfig(wasmengine.CachedConfig(wazero.NewRuntimeConfigInterpreter()))
+})
+
+var precompiled = sync.OnceValue(func() <-chan struct{} {
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		pool, err := webassembly.Init(poolConfig(context.Background(), embeddedConfig(), nil))
+		if err == nil {
+			pool.Close()
+		}
+	}()
+	return done
+})
+
+// WarmUp starts compiling the embedded renderer while the Android UI opens.
+func WarmUp() { precompiled() }
+
 // Open creates a renderer for one source. Calls to the returned document
 // must be serialized. The caller must keep the reader open until Document.Close.
 func Open(ctx context.Context, src io.ReadSeeker, size int64) (*Document, error) {
-	return open(ctx, src, size, nil, webassembly.Init)
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if size <= 0 {
+		return nil, failure.InvalidPDF
+	}
+	if runtime.GOOS == "android" {
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-precompiled():
+		}
+	}
+	return open(ctx, src, size, poolConfig(ctx, embeddedConfig(), nil), webassembly.Init)
 }
 
 // OpenWithModule uses a separately packaged PDFium module.
 func OpenWithModule(ctx context.Context, src io.ReadSeeker, size int64, module []byte) (*Document, error) {
-	return open(ctx, src, size, module, webassembly.InitWithWASM)
+	config := rendererConfig(wazero.NewRuntimeConfigInterpreter())
+	return open(ctx, src, size, poolConfig(ctx, config, module), webassembly.InitWithWASM)
 }
 
-func open(ctx context.Context, src io.ReadSeeker, size int64, module []byte, initPool func(webassembly.Config) (pdfium.Pool, error)) (*Document, error) {
+func rendererConfig(config wazero.RuntimeConfig) wazero.RuntimeConfig {
+	return config.WithCoreFeatures(api.CoreFeaturesV2 | experimental.CoreFeaturesExceptionHandling).
+		WithMemoryLimitPages(4096).
+		WithCloseOnContextDone(true)
+}
+
+func poolConfig(ctx context.Context, config wazero.RuntimeConfig, module []byte) webassembly.Config {
+	return webassembly.Config{
+		Context: wasmengine.CompilationContext(ctx), MaxTotal: 1, RuntimeConfig: config, FSConfig: wazero.NewFSConfig(),
+		Stdout: io.Discard, Stderr: io.Discard, WASM: module,
+	}
+}
+
+func open(ctx context.Context, src io.ReadSeeker, size int64, config webassembly.Config, initPool func(webassembly.Config) (pdfium.Pool, error)) (*Document, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	if size <= 0 {
 		return nil, failure.InvalidPDF
 	}
-	// Thumbnails use the interpreter on every target, including platforms
-	// where the app cannot allocate executable memory.
-	config := wazero.NewRuntimeConfigInterpreter().
-		WithCoreFeatures(api.CoreFeaturesV2 | experimental.CoreFeaturesExceptionHandling).
-		WithMemoryLimitPages(4096).
-		WithCloseOnContextDone(true)
-	pool, err := initPool(webassembly.Config{
-		Context: ctx, MaxTotal: 1, RuntimeConfig: config, FSConfig: wazero.NewFSConfig(),
-		Stdout: io.Discard, Stderr: io.Discard, WASM: module,
-	})
+	pool, err := initPool(config)
 	if err != nil {
 		return nil, err
 	}

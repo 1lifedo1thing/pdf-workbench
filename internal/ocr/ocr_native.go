@@ -7,16 +7,25 @@ import (
 	"embed"
 	"errors"
 	"io"
+	"sync"
 
 	"github.com/tetratelabs/wazero"
 	"github.com/tetratelabs/wazero/api"
 	"github.com/tetratelabs/wazero/imports/wasi_snapshot_preview1"
+
+	"pdfworkbench/internal/wasmengine"
 )
 
-//go:embed assets
+//go:embed assets/*.traineddata
 var assets embed.FS
 
-var compiledModules = wazero.NewCompilationCache()
+//go:embed assets/ocr.wasm
+var wasm []byte
+
+var runtimeConfig = sync.OnceValue(func() wazero.RuntimeConfig {
+	return wasmengine.CachedConfig(wazero.NewRuntimeConfig()).
+		WithMemoryLimitPages(4096).WithCloseOnContextDone(true)
+})
 
 type nativeEngine struct {
 	ctx     context.Context
@@ -29,12 +38,10 @@ func Open(ctx context.Context, language string) (Engine, error) {
 	if !valid {
 		return nil, errors.New("unsupported OCR language")
 	}
-	wasm, err := assets.ReadFile("assets/ocr.wasm")
-	if err != nil {
+	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	runtime := wazero.NewRuntimeWithConfig(ctx, wazero.NewRuntimeConfig().
-		WithCompilationCache(compiledModules).WithMemoryLimitPages(4096).WithCloseOnContextDone(true))
+	runtime := wazero.NewRuntimeWithConfig(ctx, runtimeConfig())
 	e := &nativeEngine{ctx: ctx, runtime: runtime}
 	ready := false
 	defer func() {
@@ -45,7 +52,11 @@ func Open(ctx context.Context, language string) (Engine, error) {
 	if _, err := wasi_snapshot_preview1.Instantiate(ctx, runtime); err != nil {
 		return nil, err
 	}
-	e.module, err = runtime.InstantiateWithConfig(ctx, wasm, wazero.NewModuleConfig().
+	compiled, err := runtime.CompileModule(wasmengine.CompilationContext(ctx), wasm)
+	if err != nil {
+		return nil, err
+	}
+	e.module, err = runtime.InstantiateModule(ctx, compiled, wazero.NewModuleConfig().
 		WithStartFunctions("_initialize").WithStdout(io.Discard).WithStderr(io.Discard))
 	if err != nil {
 		return nil, err

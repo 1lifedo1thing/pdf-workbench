@@ -171,13 +171,16 @@ func ExportImages(ctx context.Context, task request.Task, dst io.Writer, module 
 	}
 	defer doc.Close()
 
+	var pngBuffer imagePNGBuffer
+	pngEncoder := png.Encoder{BufferPool: &pngBuffer}
 	encode := func(page int, dst io.Writer) error {
 		return doc.WithPixels(ctx, page, opts.DPI, func(pixels image.Image) error {
+			dst := cancellableWriter{ctx, dst}
 			switch kind {
 			case "tiff":
-				return tiff.Encode(cancellableWriter{ctx, dst}, pixels, &tiff.Options{Compression: tiff.Deflate})
+				return tiff.Encode(dst, pixels, &tiff.Options{Compression: tiff.Deflate})
 			case "png":
-				return png.Encode(dst, pixels)
+				return pngEncoder.Encode(dst, pixels)
 			default:
 				return jpeg.Encode(dst, pixels, &jpeg.Options{Quality: 90})
 			}
@@ -206,6 +209,14 @@ func ExportImages(ctx context.Context, task request.Task, dst io.Writer, module 
 		}
 	}
 	return format, archive.Close()
+}
+
+// A single export encodes pages in sequence, so it needs one PNG buffer.
+type imagePNGBuffer struct{ buffer *png.EncoderBuffer }
+
+func (b *imagePNGBuffer) Get() *png.EncoderBuffer { return b.buffer }
+func (b *imagePNGBuffer) Put(buffer *png.EncoderBuffer) {
+	b.buffer = buffer
 }
 
 type cancellableWriter struct {

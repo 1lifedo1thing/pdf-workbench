@@ -10,6 +10,8 @@ import (
 	"pdfworkbench/internal/document/request"
 )
 
+var converter = conversion.New(watermarkFontData)
+
 func generateConversion(ctx context.Context, task request.Task, dst io.Writer) (Result, error) {
-	return conversion.Generate(ctx, task, dst, watermarkFontData)
+	return converter.Generate(ctx, task, dst)
 }

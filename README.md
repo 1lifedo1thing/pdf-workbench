@@ -1,5 +1,7 @@
 # PDF工作台 · PDF Workbench
 
+[![Listed on Awesome NSGo](https://awesomensgo.dev/badge.svg)](https://awesomensgo.dev/apps/pdf-workbench)
+
 PDF工作台是一套开源、可自部署的本地 PDF 工具。在浏览器或原生客户端中整理、压缩和裁剪 PDF，转换 Office、OpenDocument、文本和图片，也能对扫描件做 OCR。
 
 [在线体验](https://hanxi.cc/pdf-workbench/app/?lang=zh-Hans) · [项目首页](https://hanxi.cc/pdf-workbench/) · [使用文档](https://hanxi.cc/pdf-workbench/docs/) · [English docs](https://hanxi.cc/pdf-workbench/en/docs/) · [下载客户端](https://github.com/hanxi/pdf-workbench/releases)

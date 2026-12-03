@@ -175,6 +175,58 @@ async function browserPDFium(module, { useCanvas = true } = {}) {
       }
     },
 
+    textBoxes(number) {
+      const page = pdf.FPDF_LoadPage(document, number - 1);
+      if (!page) throw new Error("Could not open PDF page");
+      let textPage, ptr;
+      try {
+        textPage = pdf.FPDFText_LoadPage(page);
+        if (!textPage) throw new Error("Could not open page text");
+        const count = pdf.FPDFText_CountChars(textPage);
+        if (count <= 0) return "[]";
+        if (count > 200000) throw Object.assign(new Error("Page text is too large"), { code: "documentTooLarge" });
+        ptr = pdf.malloc(32);
+        if (!ptr) throw new Error("Could not allocate text geometry");
+        const device = 1000000, sample = 256;
+        function point(x, y) {
+          if (!pdf.FPDF_PageToDevice(page, 0, 0, device, device, 0, x, y, ptr, ptr + 4)) {
+            throw new Error("Could not map PDF coordinates");
+          }
+          const view = memory();
+          return [view.getInt32(ptr, true) / device, view.getInt32(ptr + 4, true) / device];
+        }
+        const [x0, y0] = point(0, 0), [xx, xy] = point(sample, 0), [yx, yy] = point(0, sample);
+        const xAt = (x, y) => x0 + (x * (xx - x0) + y * (yx - x0)) / sample;
+        const yAt = (x, y) => y0 + (x * (xy - y0) + y * (yy - y0)) / sample;
+        const boxes = [];
+        let WordStart = false;
+        for (let i = 0; i < count; i++) {
+          const code = pdf.FPDFText_GetUnicode(textPage, i);
+          if (!code || code === 0xfffd || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) continue;
+          const Text = String.fromCodePoint(code);
+          if (/\p{White_Space}/u.test(Text)) {
+            WordStart = true;
+            continue;
+          }
+          if (/\p{Cc}/u.test(Text)) continue;
+          if (!pdf.FPDFText_GetCharBox(textPage, i, ptr, ptr + 8, ptr + 16, ptr + 24)) continue;
+          const view = memory();
+          const left = view.getFloat64(ptr, true), right = view.getFloat64(ptr + 8, true);
+          const bottom = view.getFloat64(ptr + 16, true), top = view.getFloat64(ptr + 24, true);
+          const x1 = xAt(left, top), x2 = xAt(right, bottom), y1 = yAt(left, top), y2 = yAt(right, bottom);
+          if (x1 !== x2 && y1 !== y2) {
+            boxes.push({ Text, Left: Math.min(x1, x2), Top: Math.min(y1, y2), Right: Math.max(x1, x2), Bottom: Math.max(y1, y2), WordStart });
+            WordStart = false;
+          }
+        }
+        return JSON.stringify(boxes);
+      } finally {
+        if (ptr) pdf.free(ptr);
+        if (textPage) pdf.FPDFText_ClosePage(textPage);
+        pdf.FPDF_ClosePage(page);
+      }
+    },
+
     pageSize(number) {
       const page = pdf.FPDF_LoadPage(document, number - 1);
       if (!page) throw new Error("Could not open PDF page");

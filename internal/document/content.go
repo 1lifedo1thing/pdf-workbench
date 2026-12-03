@@ -27,6 +27,7 @@ type contentDocument interface {
 	PageCount() int
 	PageSize(int) (float64, float64, error)
 	Text(int) (string, error)
+	TextBoxes(context.Context, int) ([]request.TextBox, error)
 	WithPixels(context.Context, int, int, func(image.Image) error) error
 	Close()
 }

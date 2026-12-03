@@ -169,7 +169,7 @@ func (e *editor) documentPreview(cx *core.Scope, p *previewSession) core.Node {
 				switch e.tool {
 				case request.HalvePDF:
 					return e.halvePreview(picture)
-				case request.AnnotatePDF, request.RedactPDF:
+				case request.AnnotatePDF, request.RedactPDF, request.PDFToExcel:
 					return e.regionPreview(view, picture)
 				}
 				return picture

@@ -70,6 +70,7 @@ type editor struct {
 	analysisCancel context.CancelFunc
 	fields         *core.Signal[map[string]string]
 	regions        *core.Signal[[]request.Region]
+	tables         *core.Signal[*tableReview]
 }
 
 func newEditor(cx *core.Scope, tool request.Tool) *editor {
@@ -94,6 +95,7 @@ func newEditor(cx *core.Scope, tool request.Tool) *editor {
 		analysis:      core.NewSignalFunc[analysisData](cx, analysisData{}, nil),
 		fields:        core.NewSignalFunc[map[string]string](cx, nil, nil),
 		regions:       core.NewSignalFunc[[]request.Region](cx, nil, nil),
+		tables:        core.NewSignal[*tableReview](cx, nil),
 	}
 	cx.Cleanup(func() {
 		if e.analysisCancel != nil {
@@ -172,6 +174,7 @@ func (e *editor) loadAnalysis(file core.File) {
 }
 
 func (e *editor) clearResult() {
+	e.tables.Set(nil)
 	e.discardResult()
 	e.resultPreview.Set(nil)
 	e.showResult.Set(false)
@@ -363,6 +366,9 @@ func (e *editor) startJob() {
 	}
 	files := e.files.GetUntracked()
 	e.applyToolOptions(&task)
+	if e.tool == request.PDFToExcel {
+		task.Tool = request.DetectTables
+	}
 	_, conversion := e.tool.Conversion()
 	if conversion {
 		task.Conversion = &request.Conversion{Name: files[0].Name, Sheet: e.options.GetUntracked().sheet}
@@ -377,6 +383,9 @@ func (e *editor) startJob() {
 	e.cancelJob = cancel
 	e.active.Set(generating)
 	busy, cancelled, complete := message(locales.Generating), message(locales.TaskCancelled), message(locales.TaskComplete)
+	if e.tool == request.PDFToExcel {
+		busy = locales.DetectingTables
+	}
 	if e.tool == request.MergePDF {
 		busy, cancelled, complete = locales.Merging, locales.MergeCancelled, locales.MergeComplete
 	}
@@ -394,6 +403,12 @@ func (e *editor) startJob() {
 	}
 	go func() {
 		next, err := generate(job, e.lifetime, e.cache, files, task)
+		var tables request.TableDetection
+		if task.Tool == request.DetectTables && err == nil {
+			err = json.Unmarshal(next.save.Data, &tables)
+			next.discard()
+			next = nil
+		}
 		task.Password = ""
 		e.cx.Post(func() {
 			if job.Err() != nil {
@@ -409,6 +424,13 @@ func (e *editor) startJob() {
 			case err != nil:
 				next.discard()
 				e.status.Set(failureMessage(err))
+			case task.Tool == request.DetectTables:
+				if len(tables.Tables) > 0 {
+					e.current.Set(tables.Tables[0].Region.Page)
+				}
+				e.tables.Set(newTableReview(e.cx, tables))
+				e.showResult.Set(true)
+				e.status.Set(nil)
 			default:
 				e.result.Set(next)
 				if e.previewsOutput() {
@@ -579,6 +601,8 @@ func (e *editor) resultControls(compact bool) core.Node {
 		generateText, saveText = locales.GenerateZIP, locales.SaveZIP
 	case request.EmbeddedImages:
 		generateText, saveText = locales.GenerateZIP, locales.SaveZIP
+	case request.PDFToExcel:
+		generateText, saveText = locales.DetectTables, locales.SaveExcel
 	case request.PDFToText:
 		generateText, saveText = locales.ExtractText, locales.SaveText
 	}
@@ -609,7 +633,7 @@ func (e *editor) resultControls(compact bool) core.Node {
 	save.Disabled = func() bool { return e.active.Get() != idle }
 	save.TestID = "save-result"
 	preview := core.Show{
-		When: func() bool { return e.resultPreview.Get() != nil && !e.showResult.Get() },
+		When: func() bool { return (e.resultPreview.Get() != nil || e.tables.Get() != nil) && !e.showResult.Get() },
 		Then: func(*core.Scope) core.Node {
 			control := button(cx, locales.ResultPreview, true, func() { e.showResult.Set(true) })
 			control.TestID = "show-result-preview"
@@ -639,7 +663,7 @@ func (e *editor) resultControls(compact bool) core.Node {
 					switch {
 					case e.active.Get() == generating:
 						return cancel
-					case e.result.Get() != nil:
+					case e.result.Get() != nil && e.tool != request.PDFToExcel:
 						return save
 					default:
 						return run
@@ -659,7 +683,7 @@ func (e *editor) resultControls(compact bool) core.Node {
 				}
 				return nil
 			}),
-			core.Show{When: func() bool { return e.result.Get() != nil }, Then: func(_ *core.Scope) core.Node { return save }},
+			core.Show{When: func() bool { return e.result.Get() != nil && e.tool != request.PDFToExcel }, Then: func(_ *core.Scope) core.Node { return save }},
 			preview,
 			statusText(cx, e.status),
 		}}

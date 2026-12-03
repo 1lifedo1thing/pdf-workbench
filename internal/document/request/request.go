@@ -65,6 +65,8 @@ type Task struct {
 	Layout        *Layout                             `json:"layout,omitempty"`
 	Fields        map[string]string                   `json:"fields,omitempty"`
 	Regions       []Region                            `json:"regions,omitempty"`
+	ForceOCR      bool                                `json:"forceOCR,omitempty"`
+	Tables        []Table                             `json:"tables,omitempty"`
 	OCRLanguage   string                              `json:"ocrLanguage,omitempty"`
 	Conversion    *Conversion                         `json:"conversion,omitempty"`
 	PreviewSide   int                                 `json:"previewSide,omitempty"`
@@ -144,6 +146,8 @@ func (t Tool) Format() Format {
 		return Format{"pages.zip", "application/zip"}
 	}
 	switch t {
+	case PDFToExcel:
+		return Format{"tables.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
 	case PreviewImage:
 		return Format{"preview.jpg", "image/jpeg"}
 	case "pdf-to-html":
@@ -183,7 +187,7 @@ func (t Tool) Format() Format {
 		return Format{"embedded-images.zip", "application/zip"}
 	case PDFToText:
 		return Format{"text.txt", "text/plain;charset=utf-8"}
-	case InfoPDF, SearchPDF, FormFields:
+	case InfoPDF, SearchPDF, FormFields, DetectTables:
 		return Format{"result.json", "application/json"}
 	case ProtectPDF:
 		name = "protected"
@@ -222,13 +226,16 @@ func (t Tool) CheckInputs(n int) error {
 	if _, ok := t.TextExportKind(); ok && n == 1 {
 		return nil
 	}
+	if t == PDFToExcel && n == 0 {
+		return nil
+	}
 	if t == MergePDF {
 		return limits.CheckCount(n)
 	}
 	switch t {
 	case SplitPDF, ExtractPDF, DeletePDF, RotatePDF, ReorderPDF, CompressPDF, NumberPDF, CropPDF, MetadataPDF,
 		ProtectPDF, UnlockPDF, InfoPDF, EmbeddedImages, PDFToText, SearchPDF, ResizePDF, NUpPDF, BookletPDF, HalvePDF,
-		FormFields, FillPDF, AnnotatePDF, RedactPDF, OCRPDF, PreviewImage:
+		FormFields, FillPDF, AnnotatePDF, RedactPDF, OCRPDF, PreviewImage, DetectTables:
 		if n == 1 {
 			return nil
 		}
@@ -241,5 +248,5 @@ func (t Tool) CheckInputs(n int) error {
 }
 
 func (t Tool) Analysis() bool {
-	return t == InfoPDF || t == SearchPDF || t == FormFields
+	return t == InfoPDF || t == SearchPDF || t == FormFields || t == DetectTables
 }

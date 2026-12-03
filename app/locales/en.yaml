@@ -326,3 +326,33 @@ securityTools: Security
 inspectTools: Inspect and search
 resultPreview: Result preview
 backToInput: Back to input
+pdfToExcelTitle: PDF to Excel
+pdfToExcelDescription: Extract editable tables from text and scanned PDFs.
+excelTargetHint: Select pages or leave them unselected to scan the whole PDF. If you draw boxes, only those areas are scanned.
+excelOCRMode: Text recognition
+excelAutoOCR: Automatic
+excelForceOCR: Force OCR
+detectTables: Detect tables
+detectingTables: Detecting tables…
+saveExcel: Save Excel
+exportingExcel: Preparing workbook…
+noTables: No tables found. Draw a tighter box around a table, or try Force OCR for a scan.
+detectedTable: Detected table
+tableOnPage: "Table {table, number} · Page {page, number}"
+excludedTable: "{name} (excluded)"
+viewSourcePage: View source page
+includeTable: Include in export
+tableFromOCR: Recognized with OCR
+unrecognizedAreas: No table found in these pages or areas
+unrecognizedArea: "Page {page, number} · box at {x, number}%, {y, number}%"
+editCell: "Edit cell {cell}"
+exportCellAsText: Keep this cell as text
+previousRows: Previous rows
+nextRows: Next rows
+previousColumns: Previous columns
+nextColumns: Next columns
+cellRange: "{start}–{end} · {rows, number} rows × {columns, number} columns"
+insertRow: Insert row below
+deleteRow: Delete row
+insertColumn: Insert column after
+deleteColumn: Delete column

@@ -49,7 +49,7 @@ self.onmessage = async ({ data: task }) => {
     const directImage = new Map([["pdf-to-jpg", "jpeg"], ["pdf-to-png", "png"], ["pdf-to-tiff", "tiff"]]).get(options.tool);
     const imageExport = options.tool === "pdf-to-images" || directImage !== undefined;
     const tiff = imageExport && (directImage ?? options.export?.Kind) === "tiff";
-    const goPDFContent = ["redact-pdf", "ocr-pdf", "pdf-to-html", "pdf-to-markdown", "pdf-to-rtf", "pdf-to-epub"].includes(options.tool) || tiff;
+    const goPDFContent = ["redact-pdf", "ocr-pdf", "detect-pdf-tables", "pdf-to-html", "pdf-to-markdown", "pdf-to-rtf", "pdf-to-epub"].includes(options.tool) || tiff;
     const exportImages = imageExport && !tiff;
     const exportText = options.tool === "pdf-to-txt" || options.tool === "search-pdf";
     let pdfium;
@@ -97,20 +97,20 @@ self.onmessage = async ({ data: task }) => {
     go.exit = (code) => {
       if (code !== 0) self.postMessage({ error: "engineCrashed" });
     };
-    const url = task.conversion ? "./__CONVERSION_WASM__" : "./__ENGINE_WASM__";
+    const url = task.conversion || options.tool === "pdf-to-excel" ? "./__CONVERSION_WASM__" : "./__ENGINE_WASM__";
     async function binary(name) {
       const response = await fetch("./" + name);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.arrayBuffer();
     }
 
-    if (options.tool === "ocr-pdf") {
-      const language = options.ocrLanguage;
+    if (options.tool === "ocr-pdf" || options.tool === "detect-pdf-tables") {
+      const language = options.ocrLanguage || (options.tool === "detect-pdf-tables" ? "chi_sim+eng" : "");
       if (!["eng", "chi_sim", "chi_sim+eng"].includes(language)) {
         self.postMessage({ error: "invalidOptions" });
         return;
       }
-      try {
+      const initialize = async () => {
         importScripts("./__OCR_HOST__");
         const [wasm, eng, chi] = await Promise.all([
           fetch("./__OCR_WASM__"),
@@ -118,11 +118,25 @@ self.onmessage = async ({ data: task }) => {
           language !== "eng" ? binary("__OCR_CHI__") : undefined,
         ]);
         if (!wasm.ok) throw new Error(`HTTP ${wasm.status}`);
-        self.pdfOCR = await initializePDFOCR(wasm, language, eng, chi);
-      } catch (error) {
-        console.error(error);
-        self.postMessage({ error: "ocrUnavailable" });
-        return;
+        return initializePDFOCR(wasm, language, eng, chi);
+      };
+      if (options.tool === "detect-pdf-tables") {
+        self.openPDFOCR = async () => {
+          try {
+            return await initialize();
+          } catch (error) {
+            console.error(error);
+            return null;
+          }
+        };
+      } else {
+        try {
+          self.pdfOCR = await initialize();
+        } catch (error) {
+          console.error(error);
+          self.postMessage({ error: "ocrUnavailable" });
+          return;
+        }
       }
     }
 

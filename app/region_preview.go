@@ -29,14 +29,22 @@ func (e *editor) regionPreview(cx *core.Scope, picture core.Image) core.Node {
 		x, y = min(max(0, x), 1), min(max(0, y), 1)
 		startX, startY = min(max(0, startX), 1), min(max(0, startY), 1)
 		o := e.options.GetUntracked()
+		if e.tool == request.PDFToExcel {
+			o.regionKind, o.note = "", ""
+		}
 		return request.Region{Page: page, X: min(x, startX), Y: min(y, startY),
 			Width: max(x, startX) - min(x, startX), Height: max(y, startY) - min(y, startY),
 			Kind: o.regionKind, Text: o.note}
 	}
-	return core.View{
+	readOnly := e.tool == request.PDFToExcel && e.showResult.GetUntracked()
+	view := core.View{
 		Ref: ref, TestID: "region-preview", LabelFunc: func() string { return locales.DrawRegion(cx) },
 		StyleFunc: func() core.Style {
-			return baseStyle().Merge(core.Style{Position: core.Relative, Cursor: core.CursorCrosshair})
+			style := core.Style{Position: core.Relative}
+			if !readOnly {
+				style.Cursor = core.CursorCrosshair
+			}
+			return baseStyle().Merge(style)
 		},
 		OnPan: func(event core.PanEvent) {
 			if e.active.GetUntracked() != idle || event.Phase == core.GestureCancelled {
@@ -64,6 +72,21 @@ func (e *editor) regionPreview(cx *core.Scope, picture core.Image) core.Node {
 						nodes = append(nodes, regionOverlay(r, e.tool == request.RedactPDF))
 					}
 				}
+				if review := e.tables.Get(); review != nil {
+					if len(review.detection.Tables) > 0 {
+						r := review.detection.Tables[review.table.Get()].Region
+						if r.Page == page {
+							r.Kind = "highlight"
+							nodes = append(nodes, regionOverlay(r, false))
+						}
+					}
+					for _, r := range review.detection.Missed {
+						if r.Page == page && (r.Width < 1 || r.Height < 1) {
+							r.Kind = "highlight"
+							nodes = append(nodes, regionOverlay(r, false))
+						}
+					}
+				}
 				if r := draft.Get(); r.Width > 0 && r.Height > 0 {
 					nodes = append(nodes, regionOverlay(r, e.tool == request.RedactPDF))
 				}
@@ -71,6 +94,11 @@ func (e *editor) regionPreview(cx *core.Scope, picture core.Image) core.Node {
 			}),
 		},
 	}
+	if readOnly {
+		view.OnPan = nil
+		view.LabelFunc = func() string { return locales.Page(cx, page) }
+	}
+	return view
 }
 
 func regionOverlay(r request.Region, redact bool) core.Node {

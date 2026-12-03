@@ -1205,10 +1205,10 @@
       "从PDF转换"
     ],
     "source": "https://tools.pdf24.org/zh/pdf-to-excel",
-    "status": "planned",
+    "status": "available",
     "capability": "export-from-pdf",
     "platformRequirement": "文件输入输出",
-    "acceptance": "转换双页 PDF，用目标格式的阅读器核对页序与内容。"
+    "acceptance": "识别文字和扫描表格，修改单元格后导出 XLSX，核对工作表顺序、行列与单元格类型。"
   },
   {
     "id": "pdf-to-jpg",

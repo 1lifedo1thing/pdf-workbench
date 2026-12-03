@@ -326,3 +326,33 @@ securityTools: 安全与隐私
 inspectTools: 查看与搜索
 resultPreview: 结果预览
 backToInput: 返回输入
+pdfToExcelTitle: PDF 转 Excel
+pdfToExcelDescription: 从文字 PDF 和扫描件中提取可编辑的表格。
+excelTargetHint: 可勾选指定页面，留空时识别全文。框选后，只识别所选区域。
+excelOCRMode: 文字识别
+excelAutoOCR: 自动
+excelForceOCR: 强制 OCR
+detectTables: 识别表格
+detectingTables: 正在识别表格…
+saveExcel: 保存 Excel
+exportingExcel: 正在生成工作簿…
+noTables: 未找到表格。试试缩小框选范围，或对扫描件使用强制 OCR。
+detectedTable: 已识别表格
+tableOnPage: "表格 {table, number} · 第 {page, number} 页"
+excludedTable: "{name}（已排除）"
+viewSourcePage: 查看原页
+includeTable: 导出此表
+tableFromOCR: 通过 OCR 识别
+unrecognizedAreas: 以下页面或区域未找到表格
+unrecognizedArea: "第 {page, number} 页 · 框选位置 {x, number}%、{y, number}%"
+editCell: "编辑单元格 {cell}"
+exportCellAsText: 将此单元格保留为文本
+previousRows: 上一组行
+nextRows: 下一组行
+previousColumns: 上一组列
+nextColumns: 下一组列
+cellRange: "{start}–{end} · {rows, number} 行 × {columns, number} 列"
+insertRow: 在下方插入行
+deleteRow: 删除行
+insertColumn: 在右侧插入列
+deleteColumn: 删除列

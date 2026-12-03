@@ -36,6 +36,7 @@ PDF工作台是一套开源、可自部署的本地 PDF 工具。在浏览器或
 | 图片转 PDF | 可分批添加 JPEG、PNG、WebP 和 TIFF，按队列顺序生成 PDF。 |
 | PDF 转图片 | 选择 JPEG、PNG 或 TIFF 和输出分辨率，单页保存图片，多页保存 ZIP。 |
 | 文档转 PDF | 通过统一入口或格式直达入口转换 DOCX、XLSX、PPTX、ODT、ODS、ODP、ODG、TXT、Markdown、HTML、RTF、EML 和 EPUB。 |
+| PDF 转 Excel | 自动识别文字 PDF 和中英文扫描件的表格，可按页或框选，核对并编辑后保存 XLSX。 |
 | PDF 转文档 | 按页序将可选文字导出为 HTML、Markdown、RTF 或 EPUB。 |
 
 转换完成后自动显示结果预览。多页图片可逐页查看，点击「返回输入」可继续调整文件或设置。XLSX 可指定工作表，留空时转换所有可见工作表。网页可通过包含 `index.html`、本地样式和图片的 ZIP 导入。ODP 和 ODG 会重新排版可读取的内容。[转换步骤与支持范围](https://hanxi.cc/pdf-workbench/docs/#document-conversion)

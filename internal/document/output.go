@@ -70,6 +70,10 @@ func Generate(ctx context.Context, task request.Task, dst io.Writer, reset func(
 		return result, err
 	case request.PDFToText, request.SearchPDF:
 		return result, exportText(ctx, task, dst, module)
+	case request.DetectTables:
+		return result, detectPDFTables(ctx, task, dst, module)
+	case request.PDFToExcel:
+		return result, exportSpreadsheet(ctx, task, dst)
 	case request.OCRPDF:
 		return result, recognizePDF(ctx, task, dst, module)
 	case request.RedactPDF:

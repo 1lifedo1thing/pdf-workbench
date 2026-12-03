@@ -75,13 +75,25 @@ func (e *editor) utilitySettings() []core.Node {
 		return []core.Node{e.searchPanel(nil)}
 	case request.AnnotatePDF, request.RedactPDF:
 		return e.regionSettings()
+	case request.PDFToExcel:
+		controls := []core.Node{
+			e.utilityHint(locales.ExcelTargetHint),
+			toolSelect(e, "excel-ocr-mode", locales.ExcelOCRMode,
+				func(o toolOptions) bool { return o.forceOCR }, func(o *toolOptions, v bool) { o.forceOCR = v },
+				option(false, locales.ExcelAutoOCR), option(true, locales.ExcelForceOCR)),
+		}
+		return append(append(controls, e.regionSettings()...), e.ocrLanguageControl())
 	case request.OCRPDF:
-		return []core.Node{toolSelect(e, "ocr-language", locales.RecognitionLanguage,
-			func(o toolOptions) string { return o.ocrLanguage }, func(o *toolOptions, v string) { o.ocrLanguage = v },
-			option("chi_sim+eng", locales.MixedLanguages), option("chi_sim", locales.SimplifiedChinese), option("eng", locales.EnglishLanguage)),
+		return []core.Node{e.ocrLanguageControl(),
 			e.utilityHint(locales.OcrDefaultPages)}
 	}
 	return nil
+}
+
+func (e *editor) ocrLanguageControl() core.Node {
+	return toolSelect(e, "ocr-language", locales.RecognitionLanguage,
+		func(o toolOptions) string { return o.ocrLanguage }, func(o *toolOptions, v string) { o.ocrLanguage = v },
+		option("chi_sim+eng", locales.MixedLanguages), option("chi_sim", locales.SimplifiedChinese), option("eng", locales.EnglishLanguage))
 }
 
 func (e *editor) passwordField(id string, label message, confirm bool) core.Node {
@@ -305,7 +317,7 @@ func (e *editor) regionSettings() []core.Node {
 				return e.optionText("annotation-note", locales.AnnotationNote, 1000,
 					func(o toolOptions) string { return o.note }, func(o *toolOptions, v string) { o.note = v })
 			}})
-	} else {
+	} else if e.tool == request.RedactPDF {
 		controls = append(controls, e.utilityHint(locales.RedactionWarning))
 	}
 	controls = append(controls, e.utilityHint(locales.DrawRegion), core.Dynamic(func(_ *core.Scope) core.Node {

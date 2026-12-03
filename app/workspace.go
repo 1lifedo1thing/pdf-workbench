@@ -18,6 +18,8 @@ func (e *editor) workspace(compact bool, openPreview func()) core.Node {
 		switch {
 		case !hasFiles.Get():
 			content = e.fileIntake(compact)
+		case e.tool == request.PDFToExcel && e.showResult.Get() && e.tables.Get() != nil:
+			content = e.tableWorkspace(compact, openPreview)
 		case e.showResult.Get() && e.resultPreview.Get() != nil:
 			content = e.resultWorkspace(compact)
 		case e.isConversion():

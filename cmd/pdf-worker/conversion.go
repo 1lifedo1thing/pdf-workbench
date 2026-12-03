@@ -11,5 +11,8 @@ import (
 )
 
 func runTask(ctx context.Context, task request.Task, out *bytes.Buffer, _ []byte) (request.Result, error) {
+	if task.Tool == request.PDFToExcel {
+		return request.Result{Format: task.Tool.Format()}, conversion.ExportSpreadsheet(ctx, task, out)
+	}
 	return conversion.New(task.WatermarkFont).Generate(ctx, task, out)
 }

@@ -17,7 +17,17 @@ func Open(ctx context.Context, language string) (engine Engine, err error) {
 		return nil, errors.New("unsupported OCR language")
 	}
 	engineJS := js.Global().Get("pdfOCR")
-	if engineJS.IsUndefined() {
+	if engineJS.IsUndefined() && js.Global().Get("openPDFOCR").Type() == js.TypeFunction {
+		ready := make(chan js.Value, 1)
+		finish := js.FuncOf(func(_ js.Value, args []js.Value) any {
+			ready <- args[0]
+			return nil
+		})
+		defer finish.Release()
+		js.Global().Call("openPDFOCR").Call("then", finish)
+		engineJS = <-ready
+	}
+	if engineJS.IsUndefined() || engineJS.IsNull() {
 		return nil, errors.New("OCR Worker engine is unavailable")
 	}
 	return &webEngine{adapter: engineJS}, ctx.Err()

@@ -53,7 +53,7 @@ type metadataEdit struct {
 }
 
 type toolOptions struct {
-	lossless                              bool
+	lossless, forceOCR                    bool
 	watermark                             request.Watermark
 	numbers                               request.Numbers
 	crop                                  request.Margins
@@ -81,7 +81,7 @@ func (e *editor) hasToolSettings() bool {
 	switch e.settingsTool() {
 	case request.CompressPDF, request.WatermarkPDF, request.NumberPDF, request.CropPDF, request.MetadataPDF, request.ImagesToPDF, request.PDFToImages,
 		request.ProtectPDF, request.UnlockPDF, request.EmbeddedImages, request.PDFToText, request.SearchPDF, request.ResizePDF,
-		request.NUpPDF, request.BookletPDF, request.HalvePDF, request.FillPDF, request.AnnotatePDF, request.RedactPDF, request.OCRPDF:
+		request.NUpPDF, request.BookletPDF, request.HalvePDF, request.FillPDF, request.AnnotatePDF, request.RedactPDF, request.OCRPDF, request.PDFToExcel:
 		return true
 	}
 	return false
@@ -89,7 +89,7 @@ func (e *editor) hasToolSettings() bool {
 
 func (e *editor) supportsPageTargets() bool {
 	switch e.tool {
-	case request.CropPDF, request.NumberPDF, request.WatermarkPDF, request.ResizePDF, request.HalvePDF, request.EmbeddedImages, request.OCRPDF:
+	case request.CropPDF, request.NumberPDF, request.WatermarkPDF, request.ResizePDF, request.HalvePDF, request.EmbeddedImages, request.OCRPDF, request.PDFToExcel:
 		return true
 	}
 	return false
@@ -137,6 +137,10 @@ func (e *editor) applyToolOptions(task *request.Task) {
 		task.Fields = e.fields.GetUntracked()
 	case request.AnnotatePDF, request.RedactPDF:
 		task.Regions = e.regions.GetUntracked()
+	case request.PDFToExcel:
+		task.Regions = e.regions.GetUntracked()
+		task.ForceOCR = o.forceOCR
+		fallthrough
 	case request.OCRPDF:
 		task.OCRLanguage = o.ocrLanguage
 	case request.CompressPDF:

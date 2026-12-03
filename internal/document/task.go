@@ -65,6 +65,10 @@ func Run(ctx context.Context, task request.Task, dst io.Writer) (err error) {
 		return err
 	case request.PDFToText, request.SearchPDF:
 		return exportText(ctx, task, dst, nil)
+	case request.DetectTables:
+		return detectPDFTables(ctx, task, dst, nil)
+	case request.PDFToExcel:
+		return exportSpreadsheet(ctx, task, dst)
 	case request.OCRPDF:
 		return recognizePDF(ctx, task, dst, nil)
 	case request.RedactPDF:

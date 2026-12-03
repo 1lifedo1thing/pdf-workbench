@@ -4,11 +4,13 @@ package document
 
 import (
 	"context"
+	"encoding/json"
 	"image"
 	"io"
 	"syscall/js"
 
 	"pdfworkbench/internal/document/failure"
+	"pdfworkbench/internal/document/request"
 	"pdfworkbench/internal/preview"
 )
 
@@ -38,6 +40,15 @@ func (d *browserContent) PageSize(page int) (width, height float64, err error) {
 func (d *browserContent) Text(page int) (text string, err error) {
 	defer catchBrowserPDF(&err)
 	return d.pdf.Call("text", page).String(), nil
+}
+
+func (d *browserContent) TextBoxes(ctx context.Context, page int) (boxes []request.TextBox, err error) {
+	defer catchBrowserPDF(&err)
+	if err = ctx.Err(); err != nil {
+		return nil, err
+	}
+	err = json.Unmarshal([]byte(d.pdf.Call("textBoxes", page).String()), &boxes)
+	return boxes, err
 }
 
 func (d *browserContent) WithPixels(ctx context.Context, page, dpi int, use func(image.Image) error) (err error) {

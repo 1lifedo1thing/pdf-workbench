@@ -70,6 +70,11 @@ var Parameters = map[string][]string{
 	"CompressionOriginal":        {"size"},
 	"ProcessedPages":             {"done", "total"},
 	"ConversionProgress":         {"done", "total"},
+	"TableOnPage":                {"table", "page"},
+	"ExcludedTable":              {"name"},
+	"UnrecognizedArea":           {"page", "x", "y"},
+	"EditCell":                   {"cell"},
+	"CellRange":                  {"start", "end", "rows", "columns"},
 }
 
 // Translation is a language's messages another package supplies:
@@ -104,6 +109,11 @@ type Translation struct {
 	CompressionOriginal        func(size string) string
 	ProcessedPages             func(done string, total string) string
 	ConversionProgress         func(done string, total string) string
+	TableOnPage                func(table int, page int) string
+	ExcludedTable              func(name string) string
+	UnrecognizedArea           func(page int, x int, y int) string
+	EditCell                   func(cell string) string
+	CellRange                  func(start string, end string, rows int, columns int) string
 }
 
 var supplied = map[string]Translation{}
@@ -412,6 +422,31 @@ const (
 	textInspectTools
 	textResultPreview
 	textBackToInput
+	textPdfToExcelTitle
+	textPdfToExcelDescription
+	textExcelTargetHint
+	textExcelOCRMode
+	textExcelAutoOCR
+	textExcelForceOCR
+	textDetectTables
+	textDetectingTables
+	textSaveExcel
+	textExportingExcel
+	textNoTables
+	textDetectedTable
+	textViewSourcePage
+	textIncludeTable
+	textTableFromOCR
+	textUnrecognizedAreas
+	textExportCellAsText
+	textPreviousRows
+	textNextRows
+	textPreviousColumns
+	textNextColumns
+	textInsertRow
+	textDeleteRow
+	textInsertColumn
+	textDeleteColumn
 	numTexts
 )
 
@@ -720,6 +755,31 @@ var keyOfText = [numTexts]string{
 	"inspectTools",
 	"resultPreview",
 	"backToInput",
+	"pdfToExcelTitle",
+	"pdfToExcelDescription",
+	"excelTargetHint",
+	"excelOCRMode",
+	"excelAutoOCR",
+	"excelForceOCR",
+	"detectTables",
+	"detectingTables",
+	"saveExcel",
+	"exportingExcel",
+	"noTables",
+	"detectedTable",
+	"viewSourcePage",
+	"includeTable",
+	"tableFromOCR",
+	"unrecognizedAreas",
+	"exportCellAsText",
+	"previousRows",
+	"nextRows",
+	"previousColumns",
+	"nextColumns",
+	"insertRow",
+	"deleteRow",
+	"insertColumn",
+	"deleteColumn",
 }
 
 // textsZhHans are the messages without arguments in zh-Hans.
@@ -1025,7 +1085,32 @@ var textsZhHans = i18n.NewTexts(""+
 	"安全与隐私"+
 	"查看与搜索"+
 	"结果预览"+
-	"返回输入",
+	"返回输入"+
+	"PDF 转 Excel"+
+	"从文字 PDF 和扫描件中提取可编辑的表格。"+
+	"可勾选指定页面，留空时识别全文。框选后，只识别所选区域。"+
+	"文字识别"+
+	"自动"+
+	"强制 OCR"+
+	"识别表格"+
+	"正在识别表格…"+
+	"保存 Excel"+
+	"正在生成工作簿…"+
+	"未找到表格。试试缩小框选范围，或对扫描件使用强制 OCR。"+
+	"已识别表格"+
+	"查看原页"+
+	"导出此表"+
+	"通过 OCR 识别"+
+	"以下页面或区域未找到表格"+
+	"将此单元格保留为文本"+
+	"上一组行"+
+	"下一组行"+
+	"上一组列"+
+	"下一组列"+
+	"在下方插入行"+
+	"删除行"+
+	"在右侧插入列"+
+	"删除列",
 	[]uint16{
 		12,
 		9,
@@ -1329,6 +1414,31 @@ var textsZhHans = i18n.NewTexts(""+
 		15,
 		12,
 		12,
+		13,
+		56,
+		84,
+		12,
+		6,
+		10,
+		12,
+		21,
+		12,
+		24,
+		79,
+		15,
+		12,
+		12,
+		17,
+		36,
+		30,
+		12,
+		12,
+		12,
+		12,
+		18,
+		9,
+		18,
+		9,
 	})
 
 // textsEn are the messages without arguments in en.
@@ -1634,7 +1744,32 @@ var textsEn = i18n.NewTexts(""+
 	"Security"+
 	"Inspect and search"+
 	"Result preview"+
-	"Back to input",
+	"Back to input"+
+	"PDF to Excel"+
+	"Extract editable tables from text and scanned PDFs."+
+	"Select pages or leave them unselected to scan the whole PDF. If you draw boxes, only those areas are scanned."+
+	"Text recognition"+
+	"Automatic"+
+	"Force OCR"+
+	"Detect tables"+
+	"Detecting tables…"+
+	"Save Excel"+
+	"Preparing workbook…"+
+	"No tables found. Draw a tighter box around a table, or try Force OCR for a scan."+
+	"Detected table"+
+	"View source page"+
+	"Include in export"+
+	"Recognized with OCR"+
+	"No table found in these pages or areas"+
+	"Keep this cell as text"+
+	"Previous rows"+
+	"Next rows"+
+	"Previous columns"+
+	"Next columns"+
+	"Insert row below"+
+	"Delete row"+
+	"Insert column after"+
+	"Delete column",
 	[]uint16{
 		13,
 		10,
@@ -1938,6 +2073,31 @@ var textsEn = i18n.NewTexts(""+
 		18,
 		14,
 		13,
+		12,
+		51,
+		109,
+		16,
+		9,
+		9,
+		13,
+		19,
+		10,
+		21,
+		80,
+		14,
+		16,
+		17,
+		19,
+		38,
+		22,
+		13,
+		9,
+		16,
+		12,
+		16,
+		10,
+		19,
+		13,
 	})
 
 // texts returns the messages without arguments in lang, nil for a
@@ -2071,6 +2231,21 @@ func Supply(lang string, t Translation) {
 	}
 	if t.ConversionProgress != nil {
 		s.ConversionProgress = t.ConversionProgress
+	}
+	if t.TableOnPage != nil {
+		s.TableOnPage = t.TableOnPage
+	}
+	if t.ExcludedTable != nil {
+		s.ExcludedTable = t.ExcludedTable
+	}
+	if t.UnrecognizedArea != nil {
+		s.UnrecognizedArea = t.UnrecognizedArea
+	}
+	if t.EditCell != nil {
+		s.EditCell = t.EditCell
+	}
+	if t.CellRange != nil {
+		s.CellRange = t.CellRange
 	}
 	supplied[lang] = s
 	Catalog.Add(lang)
@@ -4821,3 +4996,292 @@ func BackToInput(cx *core.Scope) string { return For(cx).BackToInput() }
 
 // BackToInput is the package's BackToInput in the language of msgs.
 func (msgs Messages) BackToInput() string { return msgs.text(textBackToInput) }
+
+// PdfToExcelTitle says "PDF 转 Excel"
+// in the language the app shows under cx.
+func PdfToExcelTitle(cx *core.Scope) string { return For(cx).PdfToExcelTitle() }
+
+// PdfToExcelTitle is the package's PdfToExcelTitle in the language of msgs.
+func (msgs Messages) PdfToExcelTitle() string { return msgs.text(textPdfToExcelTitle) }
+
+// PdfToExcelDescription says "从文字 PDF 和扫描件中提取可编辑的表格。"
+// in the language the app shows under cx.
+func PdfToExcelDescription(cx *core.Scope) string { return For(cx).PdfToExcelDescription() }
+
+// PdfToExcelDescription is the package's PdfToExcelDescription in the language of msgs.
+func (msgs Messages) PdfToExcelDescription() string { return msgs.text(textPdfToExcelDescription) }
+
+// ExcelTargetHint says "可勾选指定页面，留空时识别全文。框选后，只识别所选区域。"
+// in the language the app shows under cx.
+func ExcelTargetHint(cx *core.Scope) string { return For(cx).ExcelTargetHint() }
+
+// ExcelTargetHint is the package's ExcelTargetHint in the language of msgs.
+func (msgs Messages) ExcelTargetHint() string { return msgs.text(textExcelTargetHint) }
+
+// ExcelOCRMode says "文字识别"
+// in the language the app shows under cx.
+func ExcelOCRMode(cx *core.Scope) string { return For(cx).ExcelOCRMode() }
+
+// ExcelOCRMode is the package's ExcelOCRMode in the language of msgs.
+func (msgs Messages) ExcelOCRMode() string { return msgs.text(textExcelOCRMode) }
+
+// ExcelAutoOCR says "自动"
+// in the language the app shows under cx.
+func ExcelAutoOCR(cx *core.Scope) string { return For(cx).ExcelAutoOCR() }
+
+// ExcelAutoOCR is the package's ExcelAutoOCR in the language of msgs.
+func (msgs Messages) ExcelAutoOCR() string { return msgs.text(textExcelAutoOCR) }
+
+// ExcelForceOCR says "强制 OCR"
+// in the language the app shows under cx.
+func ExcelForceOCR(cx *core.Scope) string { return For(cx).ExcelForceOCR() }
+
+// ExcelForceOCR is the package's ExcelForceOCR in the language of msgs.
+func (msgs Messages) ExcelForceOCR() string { return msgs.text(textExcelForceOCR) }
+
+// DetectTables says "识别表格"
+// in the language the app shows under cx.
+func DetectTables(cx *core.Scope) string { return For(cx).DetectTables() }
+
+// DetectTables is the package's DetectTables in the language of msgs.
+func (msgs Messages) DetectTables() string { return msgs.text(textDetectTables) }
+
+// DetectingTables says "正在识别表格…"
+// in the language the app shows under cx.
+func DetectingTables(cx *core.Scope) string { return For(cx).DetectingTables() }
+
+// DetectingTables is the package's DetectingTables in the language of msgs.
+func (msgs Messages) DetectingTables() string { return msgs.text(textDetectingTables) }
+
+// SaveExcel says "保存 Excel"
+// in the language the app shows under cx.
+func SaveExcel(cx *core.Scope) string { return For(cx).SaveExcel() }
+
+// SaveExcel is the package's SaveExcel in the language of msgs.
+func (msgs Messages) SaveExcel() string { return msgs.text(textSaveExcel) }
+
+// ExportingExcel says "正在生成工作簿…"
+// in the language the app shows under cx.
+func ExportingExcel(cx *core.Scope) string { return For(cx).ExportingExcel() }
+
+// ExportingExcel is the package's ExportingExcel in the language of msgs.
+func (msgs Messages) ExportingExcel() string { return msgs.text(textExportingExcel) }
+
+// NoTables says "未找到表格。试试缩小框选范围，或对扫描件使用强制 OCR。"
+// in the language the app shows under cx.
+func NoTables(cx *core.Scope) string { return For(cx).NoTables() }
+
+// NoTables is the package's NoTables in the language of msgs.
+func (msgs Messages) NoTables() string { return msgs.text(textNoTables) }
+
+// DetectedTable says "已识别表格"
+// in the language the app shows under cx.
+func DetectedTable(cx *core.Scope) string { return For(cx).DetectedTable() }
+
+// DetectedTable is the package's DetectedTable in the language of msgs.
+func (msgs Messages) DetectedTable() string { return msgs.text(textDetectedTable) }
+
+// TableOnPage says "表格 {table, number} · 第 {page, number} 页"
+// in the language the app shows under cx.
+func TableOnPage(cx *core.Scope, table int, page int) string { return For(cx).TableOnPage(table, page) }
+
+// TableOnPage is the package's TableOnPage in the language of msgs.
+func (msgs Messages) TableOnPage(table int, page int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.TableOnPage(table, page))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].TableOnPage; f != nil {
+			return f(table, page)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "表格 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(table))) + " · 第 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(page))) + " 页"
+		case "en":
+			return "Table " + i18n.FormatNumber("en", float64(table)) + " · Page " + i18n.FormatNumber("en", float64(page))
+		}
+	}
+}
+
+// ExcludedTable says "{name}（已排除）"
+// in the language the app shows under cx.
+func ExcludedTable(cx *core.Scope, name string) string { return For(cx).ExcludedTable(name) }
+
+// ExcludedTable is the package's ExcludedTable in the language of msgs.
+func (msgs Messages) ExcludedTable(name string) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.ExcludedTable(name))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].ExcludedTable; f != nil {
+			return f(name)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return msgs.arg(name) + "（已排除）"
+		case "en":
+			return name + " (excluded)"
+		}
+	}
+}
+
+// ViewSourcePage says "查看原页"
+// in the language the app shows under cx.
+func ViewSourcePage(cx *core.Scope) string { return For(cx).ViewSourcePage() }
+
+// ViewSourcePage is the package's ViewSourcePage in the language of msgs.
+func (msgs Messages) ViewSourcePage() string { return msgs.text(textViewSourcePage) }
+
+// IncludeTable says "导出此表"
+// in the language the app shows under cx.
+func IncludeTable(cx *core.Scope) string { return For(cx).IncludeTable() }
+
+// IncludeTable is the package's IncludeTable in the language of msgs.
+func (msgs Messages) IncludeTable() string { return msgs.text(textIncludeTable) }
+
+// TableFromOCR says "通过 OCR 识别"
+// in the language the app shows under cx.
+func TableFromOCR(cx *core.Scope) string { return For(cx).TableFromOCR() }
+
+// TableFromOCR is the package's TableFromOCR in the language of msgs.
+func (msgs Messages) TableFromOCR() string { return msgs.text(textTableFromOCR) }
+
+// UnrecognizedAreas says "以下页面或区域未找到表格"
+// in the language the app shows under cx.
+func UnrecognizedAreas(cx *core.Scope) string { return For(cx).UnrecognizedAreas() }
+
+// UnrecognizedAreas is the package's UnrecognizedAreas in the language of msgs.
+func (msgs Messages) UnrecognizedAreas() string { return msgs.text(textUnrecognizedAreas) }
+
+// UnrecognizedArea says "第 {page, number} 页 · 框选位置 {x, number}%、{y, number}%"
+// in the language the app shows under cx.
+func UnrecognizedArea(cx *core.Scope, page int, x int, y int) string {
+	return For(cx).UnrecognizedArea(page, x, y)
+}
+
+// UnrecognizedArea is the package's UnrecognizedArea in the language of msgs.
+func (msgs Messages) UnrecognizedArea(page int, x int, y int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.UnrecognizedArea(page, x, y))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].UnrecognizedArea; f != nil {
+			return f(page, x, y)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "第 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(page))) + " 页 · 框选位置 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(x))) + "%、" + msgs.arg(i18n.FormatNumber("zh-Hans", float64(y))) + "%"
+		case "en":
+			return "Page " + i18n.FormatNumber("en", float64(page)) + " · box at " + i18n.FormatNumber("en", float64(x)) + "%, " + i18n.FormatNumber("en", float64(y)) + "%"
+		}
+	}
+}
+
+// EditCell says "编辑单元格 {cell}"
+// in the language the app shows under cx.
+func EditCell(cx *core.Scope, cell string) string { return For(cx).EditCell(cell) }
+
+// EditCell is the package's EditCell in the language of msgs.
+func (msgs Messages) EditCell(cell string) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.EditCell(cell))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].EditCell; f != nil {
+			return f(cell)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "编辑单元格 " + msgs.arg(cell)
+		case "en":
+			return "Edit cell " + cell
+		}
+	}
+}
+
+// ExportCellAsText says "将此单元格保留为文本"
+// in the language the app shows under cx.
+func ExportCellAsText(cx *core.Scope) string { return For(cx).ExportCellAsText() }
+
+// ExportCellAsText is the package's ExportCellAsText in the language of msgs.
+func (msgs Messages) ExportCellAsText() string { return msgs.text(textExportCellAsText) }
+
+// PreviousRows says "上一组行"
+// in the language the app shows under cx.
+func PreviousRows(cx *core.Scope) string { return For(cx).PreviousRows() }
+
+// PreviousRows is the package's PreviousRows in the language of msgs.
+func (msgs Messages) PreviousRows() string { return msgs.text(textPreviousRows) }
+
+// NextRows says "下一组行"
+// in the language the app shows under cx.
+func NextRows(cx *core.Scope) string { return For(cx).NextRows() }
+
+// NextRows is the package's NextRows in the language of msgs.
+func (msgs Messages) NextRows() string { return msgs.text(textNextRows) }
+
+// PreviousColumns says "上一组列"
+// in the language the app shows under cx.
+func PreviousColumns(cx *core.Scope) string { return For(cx).PreviousColumns() }
+
+// PreviousColumns is the package's PreviousColumns in the language of msgs.
+func (msgs Messages) PreviousColumns() string { return msgs.text(textPreviousColumns) }
+
+// NextColumns says "下一组列"
+// in the language the app shows under cx.
+func NextColumns(cx *core.Scope) string { return For(cx).NextColumns() }
+
+// NextColumns is the package's NextColumns in the language of msgs.
+func (msgs Messages) NextColumns() string { return msgs.text(textNextColumns) }
+
+// CellRange says "{start}–{end} · {rows, number} 行 × {columns, number} 列"
+// in the language the app shows under cx.
+func CellRange(cx *core.Scope, start string, end string, rows int, columns int) string {
+	return For(cx).CellRange(start, end, rows, columns)
+}
+
+// CellRange is the package's CellRange in the language of msgs.
+func (msgs Messages) CellRange(start string, end string, rows int, columns int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.CellRange(start, end, rows, columns))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].CellRange; f != nil {
+			return f(start, end, rows, columns)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return msgs.arg(start) + "–" + msgs.arg(end) + " · " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(rows))) + " 行 × " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(columns))) + " 列"
+		case "en":
+			return start + "–" + end + " · " + i18n.FormatNumber("en", float64(rows)) + " rows × " + i18n.FormatNumber("en", float64(columns)) + " columns"
+		}
+	}
+}
+
+// InsertRow says "在下方插入行"
+// in the language the app shows under cx.
+func InsertRow(cx *core.Scope) string { return For(cx).InsertRow() }
+
+// InsertRow is the package's InsertRow in the language of msgs.
+func (msgs Messages) InsertRow() string { return msgs.text(textInsertRow) }
+
+// DeleteRow says "删除行"
+// in the language the app shows under cx.
+func DeleteRow(cx *core.Scope) string { return For(cx).DeleteRow() }
+
+// DeleteRow is the package's DeleteRow in the language of msgs.
+func (msgs Messages) DeleteRow() string { return msgs.text(textDeleteRow) }
+
+// InsertColumn says "在右侧插入列"
+// in the language the app shows under cx.
+func InsertColumn(cx *core.Scope) string { return For(cx).InsertColumn() }
+
+// InsertColumn is the package's InsertColumn in the language of msgs.
+func (msgs Messages) InsertColumn() string { return msgs.text(textInsertColumn) }
+
+// DeleteColumn says "删除列"
+// in the language the app shows under cx.
+func DeleteColumn(cx *core.Scope) string { return For(cx).DeleteColumn() }
+
+// DeleteColumn is the package's DeleteColumn in the language of msgs.
+func (msgs Messages) DeleteColumn() string { return msgs.text(textDeleteColumn) }

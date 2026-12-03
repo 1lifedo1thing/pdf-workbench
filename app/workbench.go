@@ -38,6 +38,7 @@ func Root(cx *core.Scope) core.Node {
 	tab := core.NewSignal(cx, toolsTab)
 	showSettings := func() { tab.Set(settingsTab) }
 	settingsOpen := func() bool { return tab.Get() == settingsTab }
+	build := releaseBuild{version: core.App().Version, revision: buildRevision, builtAt: buildTime, stable: buildChannel == "stable"}
 	updates := core.NewSignal(cx, updateResult{})
 	check := func() {
 		if updates.GetUntracked().state == updateChecking {
@@ -46,14 +47,14 @@ func Root(cx *core.Scope) core.Node {
 		updates.Set(updateResult{state: updateChecking})
 		ctx := cx.Context()
 		go func() {
-			result := checkForUpdate(ctx, latestReleaseURL, core.App().Version)
+			result := checkForUpdate(ctx, build.endpoint(), build)
 			cx.Post(func() { updates.Set(result) })
 		}()
 	}
 	offline := core.NewSignalFunc[message](cx, nil, nil)
 	prepareOffline(cx, offline.Set)
 	settings := func(view *core.Scope, compact bool) core.Node {
-		return settingsView(view, compact, chooseLanguage, chooseAppearance, updates, check, offline)
+		return settingsView(view, compact, chooseLanguage, chooseAppearance, build, updates, check, offline)
 	}
 
 	current := core.NewSignal[*editor](cx, nil)

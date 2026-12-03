@@ -54,6 +54,9 @@ jobs:
           go-version-file: go.mod
       - run: sudo apt-get update && sudo apt-get install -y brotli
       - run: make web
+        env:
+          PDF_WORKBENCH_BUILD_CHANNEL: ${{ env.CHANNEL != '' && env.CHANNEL != 'dev' && 'stable' || 'dev' }}
+          PDF_WORKBENCH_BUILD_REVISION: ${{ github.sha }}
       - if: env.CHANNEL != ''
         run: mv dist/pdf-workbench-web.zip "dist/pdf-workbench-$CHANNEL-web.zip"
       - uses: actions/upload-artifact@v7.0.2
@@ -99,12 +102,27 @@ jobs:
         env:
           TARGET: ${{ matrix.target }}
           CHANNEL: ${{ needs.test.outputs.channel }}
+          BUILD_CHANNEL: ${{ needs.test.outputs.channel != '' && needs.test.outputs.channel != 'dev' && 'stable' || 'dev' }}
+          ANDROID_KEYSTORE_BASE64: ${{ matrix.target == 'android_arm64' && needs.test.outputs.channel != '' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
+          NSGO_KEYSTORE_PASSWORD: ${{ matrix.target == 'android_arm64' && needs.test.outputs.channel != '' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
         run: |
           set -euo pipefail
           output="$RUNNER_TEMP/packages"
           mkdir -p "$output"
           asset="$output/pdf-workbench-${CHANNEL:-ci}-${TARGET//_/-}"
-          (cd app && go run github.com/nsgo-dev/nsgo/cmd/nsgo@v0.4.0 build -target "$TARGET" -output "$RUNNER_TEMP/nsgo")
+          build_time=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          build=(go run github.com/nsgo-dev/nsgo/cmd/nsgo@v0.4.0 build -target "$TARGET" -output "$RUNNER_TEMP/nsgo"
+            -ldflags "-X main.buildChannel=$BUILD_CHANNEL -X main.buildRevision=$GITHUB_SHA -X main.buildTime=$build_time")
+          if [[ $TARGET == android_arm64 && -n $CHANNEL ]]; then
+            if [[ -z $ANDROID_KEYSTORE_BASE64 || -z $NSGO_KEYSTORE_PASSWORD ]]; then
+              echo "::error::Configure ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD before publishing an Android APK."
+              exit 1
+            fi
+            (cd app && printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode |
+              "${build[@]}" -release -build-number "$GITHUB_RUN_NUMBER" -keystore /dev/stdin -key-alias pdf-workbench)
+          else
+            (cd app && "${build[@]}")
+          fi
           packages=("$RUNNER_TEMP"/nsgo/*-"$TARGET")
           [[ ${#packages[@]} -eq 1 && -d ${packages[0]} ]]
           package=${packages[0]}

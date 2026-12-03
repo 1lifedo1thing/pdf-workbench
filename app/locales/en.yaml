@@ -112,8 +112,10 @@ appearanceSystem: System
 appearanceLight: Light
 appearanceDark: Dark
 settingsAbout: About
-settingsVersion: Version {version}
+settingsVersion: Stable release {version}
 settingsDevelopment: Development build
+settingsDevelopmentVersion: Development build {version}
+settingsBuildTime: Build time
 settingsLocalProcessing: PDF files are processed on this device.
 settingsWebsite: Project website
 settingsSource: Source code
@@ -122,8 +124,11 @@ settingsUpdates: Updates
 checkUpdates: Check for updates
 checkingUpdates: Checking GitHub releases…
 upToDate: You have the latest stable version.
+upToDateDevelopment: You have the latest development build.
 latestStable: Latest stable release {tag}
+latestDevelopment: Latest development build {revision}
 noStableRelease: No stable release has been published yet.
+noDevelopmentRelease: No development build has been published yet.
 updateCheckFailed: Could not check for updates. Try again.
 openUpdate: View release
 releaseHistory: Release history

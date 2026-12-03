@@ -1,6 +1,8 @@
 package main
 
 import (
+	"time"
+
 	"github.com/nsgo-dev/nsgo/base"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/i18n"
@@ -39,19 +41,24 @@ func prepareAppearance(cx *core.Scope) func(core.Appearance) {
 }
 
 func settingsView(cx *core.Scope, compact bool, chooseLanguage func(string), chooseAppearance func(core.Appearance),
-	updates *core.Signal[updateResult], check func(), offline *core.Signal[message]) core.Node {
+	build releaseBuild, updates *core.Signal[updateResult], check func(), offline *core.Signal[message]) core.Node {
 	colors := ui.ColorsOf(cx)
 	var presentation base.Presentation
 	if compact {
 		presentation = base.PresentSheet
 	}
 	selectStyle := core.Style{Width: core.Pt(132)}
-	appInfo := core.App()
 	version := func() string {
-		if appInfo.Version == "" {
+		if build.stable {
+			return locales.SettingsVersion(cx, build.version)
+		}
+		if build.version == "" {
 			return locales.SettingsDevelopment(cx)
 		}
-		return appInfo.Version
+		if build.revision == "" {
+			return locales.SettingsDevelopmentVersion(cx, build.version)
+		}
+		return locales.SettingsDevelopmentVersion(cx, build.version+" ("+shortRevision(build.revision)+")")
 	}
 	link := func(title message, icon func() *core.SVG, url string) core.Node {
 		return ui.FormRow{TitleFunc: func() string { return title(cx) }, Icon: icon,
@@ -78,17 +85,25 @@ func settingsView(cx *core.Scope, compact bool, chooseLanguage func(string), cho
 				LabelFunc: func() string { return locales.SettingsAppearance(cx) }, Style: selectStyle, TestID: "settings-appearance",
 			}},
 	}}
+	aboutRows := []core.Node{
+		ui.FormRow{TitleFunc: func() string { return locales.AppName(cx) }, LeadingWidth: 28,
+			Leading:    core.Image{Source: brandMark, ResizeMode: core.Contain, ElementsHidden: true, Style: core.Style{Width: core.Pt(28), Height: core.Pt(28)}},
+			DetailFunc: version},
+	}
+	if builtAt, err := time.Parse(time.RFC3339, build.builtAt); err == nil {
+		aboutRows = append(aboutRows, ui.FormRow{
+			TitleFunc: func() string { return locales.SettingsBuildTime(cx) },
+			Detail:    builtAt.UTC().Format("2006-01-02 15:04:05 MST"),
+		})
+	}
 	about := ui.FormSection{TitleFunc: func() string { return locales.SettingsAbout(cx) },
-		FooterFunc: func() string { return locales.SettingsLocalProcessing(cx) }, Children: []core.Node{
-			ui.FormRow{TitleFunc: func() string { return locales.AppName(cx) }, LeadingWidth: 28,
-				Leading:    core.Image{Source: brandMark, ResizeMode: core.Contain, ElementsHidden: true, Style: core.Style{Width: core.Pt(28), Height: core.Pt(28)}},
-				DetailFunc: func() string { return locales.SettingsVersion(cx, version()) }},
+		FooterFunc: func() string { return locales.SettingsLocalProcessing(cx) }, Children: append(aboutRows,
 			link(locales.SettingsWebsite, lucide.Globe, projectURL),
 			link(locales.SettingsSource, lucide.CodeXml, sourceURL),
 			link(locales.SettingsLicense, lucide.Scale, sourceURL+"/blob/main/LICENSE"),
-		}}
+		)}
 	release := ui.FormSection{TitleFunc: func() string { return locales.SettingsUpdates(cx) }, Children: []core.Node{
-		ui.FormRow{TitleFunc: func() string { return locales.CheckUpdates(cx) }, DetailFunc: func() string { return updates.Get().text(cx) },
+		ui.FormRow{TitleFunc: func() string { return locales.CheckUpdates(cx) }, DetailFunc: func() string { return updates.Get().text(cx, build) },
 			Icon: lucide.RefreshCw, TestID: "check-updates", Disabled: func() bool { return updates.Get().state == updateChecking },
 			OnPress: check},
 		core.Show{When: func() bool { return updates.Get().state == updateAvailable }, Then: func(_ *core.Scope) core.Node {

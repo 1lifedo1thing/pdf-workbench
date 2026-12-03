@@ -17,7 +17,9 @@ chmod -R u+w "$stage/nsgo-source"
 python3 scripts/web/patch-nsgo.py "$stage/nsgo-source"
 (cd "$stage" && go work init "$root")
 go work edit -replace github.com/nsgo-dev/nsgo=./nsgo-source "$stage/go.work"
-(cd app && GOWORK="$stage/go.work" go run github.com/nsgo-dev/nsgo/cmd/nsgo build -target web -output "$stage/nsgo")
+build_time=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+app_ldflags="-X main.buildChannel=${PDF_WORKBENCH_BUILD_CHANNEL:-dev} -X main.buildRevision=${PDF_WORKBENCH_BUILD_REVISION:-} -X main.buildTime=$build_time"
+(cd app && GOWORK="$stage/go.work" go run github.com/nsgo-dev/nsgo/cmd/nsgo build -target web -output "$stage/nsgo" -ldflags "$app_ldflags")
 packages=("$stage"/nsgo/*-web)
 [[ ${#packages[@]} -eq 1 && -f ${packages[0]}/nsgo.json ]]
 

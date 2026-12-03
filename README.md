@@ -58,14 +58,15 @@ DOCX 转 PDF 的桌面预览，视口为 1440 × 900。
 应用界面使用跨平台框架 [NSGo](https://nsgo.dev/) 构建。其他平台在 `app` 目录运行以下命令，目标可换为 `macos_arm64`、`android_arm64` 或 `ios_simulator`。Apple 目标需要 macOS 和 Xcode。
 
 ```sh
-go run github.com/nsgo-dev/nsgo/cmd/nsgo@v0.4.0 build -target windows_x64
+go run github.com/nsgo-dev/nsgo/cmd/nsgo@v0.4.0 build -target windows_x64 \
+  -ldflags "-X main.buildTime=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 ```
 
 `make test` 运行共享引擎和应用测试。[架构与扩展](docs/architecture.md) · [功能覆盖清单](internal/catalog/tools.json) · [平台验证](docs/platforms.md)
 
 ## 发布
 
-仓库设置中将 GitHub Pages 的部署源选为 GitHub Actions。每次更新 `main` 时，工作流复用同一次 Web 构建部署 Pages 和更新 `dev` 预发行包。正式版由 `vX.Y.Z` 标签触发。CI 构建 Web ZIP、Windows x64 EXE 和 Android arm64 APK，发布时附带 SHA-256 校验文件。Android APK 使用调试签名。[Pages 设置](https://github.com/hanxi/pdf-workbench/settings/pages) · [开发包](https://github.com/hanxi/pdf-workbench/releases/tag/dev)
+仓库设置中将 GitHub Pages 的部署源选为 GitHub Actions。每次更新 `main` 时，工作流复用同一次 Web 构建部署 Pages 和更新 `dev` 预发行包。正式版由 `vX.Y.Z` 标签触发。CI 构建 Web ZIP、Windows x64 EXE 和 Android arm64 APK，发布时附带 SHA-256 校验文件。开发版和正式版 APK 共用签名密钥。工作流从仓库的 Actions Secrets 读取 `ANDROID_KEYSTORE_BASE64`（别名为 `pdf-workbench` 的 PKCS#12 密钥库）和 `ANDROID_KEYSTORE_PASSWORD`。从旧的调试签名 APK 切换时需要先卸载旧版。[Pages 设置](https://github.com/hanxi/pdf-workbench/settings/pages) · [开发包](https://github.com/hanxi/pdf-workbench/releases/tag/dev)
 
 维护者在干净的 `main` 分支执行以下命令。脚本读取 `app/nsgo.yaml` 中的版本，提交版本更新，并原子推送 `main` 与标签。
 

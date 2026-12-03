@@ -8,7 +8,7 @@ import (
 	"syscall/js"
 )
 
-func checkForUpdate(ctx context.Context, endpoint, version string) updateResult {
+func checkForUpdate(ctx context.Context, endpoint string, build releaseBuild) updateResult {
 	bridge := js.Global().Get("pdfWorkbench")
 	if bridge.IsUndefined() {
 		return updateResult{state: updateFailed}
@@ -29,6 +29,6 @@ func checkForUpdate(ctx context.Context, endpoint, version string) updateResult 
 	case <-ctx.Done():
 		return updateResult{state: updateFailed}
 	case res := <-result:
-		return updateResponse(res.status, strings.NewReader(res.body), version)
+		return updateResponse(res.status, strings.NewReader(res.body), build)
 	}
 }

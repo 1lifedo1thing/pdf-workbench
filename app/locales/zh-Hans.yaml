@@ -112,8 +112,10 @@ appearanceSystem: 跟随系统
 appearanceLight: 浅色
 appearanceDark: 深色
 settingsAbout: 关于
-settingsVersion: 版本 {version}
+settingsVersion: 正式版 {version}
 settingsDevelopment: 开发版
+settingsDevelopmentVersion: 开发版 {version}
+settingsBuildTime: 打包时间
 settingsLocalProcessing: PDF 文件在当前设备上处理。
 settingsWebsite: 项目主页
 settingsSource: 项目源码
@@ -122,8 +124,11 @@ settingsUpdates: 更新
 checkUpdates: 检查更新
 checkingUpdates: 正在检查 GitHub 发布…
 upToDate: 当前已是最新正式版。
+upToDateDevelopment: 当前已是最新开发版。
 latestStable: 最新正式版 {tag}
+latestDevelopment: 最新开发版 {revision}
 noStableRelease: 暂无正式版发布。
+noDevelopmentRelease: 暂无开发版发布。
 updateCheckFailed: 无法检查更新，请重试。
 openUpdate: 查看新版
 releaseHistory: 发布记录

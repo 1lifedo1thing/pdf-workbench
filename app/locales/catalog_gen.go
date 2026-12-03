@@ -44,30 +44,32 @@ func For(cx *core.Scope) Messages {
 // its method, for the TSX declarations of the messages
 // (tsx.RegisterMessages).
 var Parameters = map[string][]string{
-	"OpenFailed":          {"name"},
-	"ReadFailed":          {"name"},
-	"Page":                {"page"},
-	"PageCount":           {"count"},
-	"PageSelected":        {"count"},
-	"SelectPage":          {"page"},
-	"DeselectPage":        {"page"},
-	"SplitAfter":          {"page"},
-	"ClearSplitAfter":     {"page"},
-	"SplitParts":          {"count"},
-	"RotationLabel":       {"angle"},
-	"DragPage":            {"page"},
-	"MovePageUp":          {"page"},
-	"MovePageDown":        {"page"},
-	"RetryPage":           {"page"},
-	"PreviewPage":         {"page"},
-	"PreviewPosition":     {"page", "total"},
-	"SettingsVersion":     {"version"},
-	"LatestStable":        {"tag"},
-	"PreviewMergeFile":    {"name"},
-	"CompressionSizes":    {"before", "after", "percent"},
-	"CompressionOriginal": {"size"},
-	"ProcessedPages":      {"done", "total"},
-	"ConversionProgress":  {"done", "total"},
+	"OpenFailed":                 {"name"},
+	"ReadFailed":                 {"name"},
+	"Page":                       {"page"},
+	"PageCount":                  {"count"},
+	"PageSelected":               {"count"},
+	"SelectPage":                 {"page"},
+	"DeselectPage":               {"page"},
+	"SplitAfter":                 {"page"},
+	"ClearSplitAfter":            {"page"},
+	"SplitParts":                 {"count"},
+	"RotationLabel":              {"angle"},
+	"DragPage":                   {"page"},
+	"MovePageUp":                 {"page"},
+	"MovePageDown":               {"page"},
+	"RetryPage":                  {"page"},
+	"PreviewPage":                {"page"},
+	"PreviewPosition":            {"page", "total"},
+	"SettingsVersion":            {"version"},
+	"SettingsDevelopmentVersion": {"version"},
+	"LatestStable":               {"tag"},
+	"LatestDevelopment":          {"revision"},
+	"PreviewMergeFile":           {"name"},
+	"CompressionSizes":           {"before", "after", "percent"},
+	"CompressionOriginal":        {"size"},
+	"ProcessedPages":             {"done", "total"},
+	"ConversionProgress":         {"done", "total"},
 }
 
 // Translation is a language's messages another package supplies:
@@ -75,31 +77,33 @@ var Parameters = map[string][]string{
 // of the others; a key or a field left out leaves the message to the
 // catalog.
 type Translation struct {
-	Texts               map[string]string
-	OpenFailed          func(name string) string
-	ReadFailed          func(name string) string
-	Page                func(page int) string
-	PageCount           func(count int) string
-	PageSelected        func(count int) string
-	SelectPage          func(page int) string
-	DeselectPage        func(page int) string
-	SplitAfter          func(page int) string
-	ClearSplitAfter     func(page int) string
-	SplitParts          func(count int) string
-	RotationLabel       func(angle int) string
-	DragPage            func(page int) string
-	MovePageUp          func(page int) string
-	MovePageDown        func(page int) string
-	RetryPage           func(page int) string
-	PreviewPage         func(page int) string
-	PreviewPosition     func(page int, total int) string
-	SettingsVersion     func(version string) string
-	LatestStable        func(tag string) string
-	PreviewMergeFile    func(name string) string
-	CompressionSizes    func(before string, after string, percent string) string
-	CompressionOriginal func(size string) string
-	ProcessedPages      func(done string, total string) string
-	ConversionProgress  func(done string, total string) string
+	Texts                      map[string]string
+	OpenFailed                 func(name string) string
+	ReadFailed                 func(name string) string
+	Page                       func(page int) string
+	PageCount                  func(count int) string
+	PageSelected               func(count int) string
+	SelectPage                 func(page int) string
+	DeselectPage               func(page int) string
+	SplitAfter                 func(page int) string
+	ClearSplitAfter            func(page int) string
+	SplitParts                 func(count int) string
+	RotationLabel              func(angle int) string
+	DragPage                   func(page int) string
+	MovePageUp                 func(page int) string
+	MovePageDown               func(page int) string
+	RetryPage                  func(page int) string
+	PreviewPage                func(page int) string
+	PreviewPosition            func(page int, total int) string
+	SettingsVersion            func(version string) string
+	SettingsDevelopmentVersion func(version string) string
+	LatestStable               func(tag string) string
+	LatestDevelopment          func(revision string) string
+	PreviewMergeFile           func(name string) string
+	CompressionSizes           func(before string, after string, percent string) string
+	CompressionOriginal        func(size string) string
+	ProcessedPages             func(done string, total string) string
+	ConversionProgress         func(done string, total string) string
 }
 
 var supplied = map[string]Translation{}
@@ -204,6 +208,7 @@ const (
 	textAppearanceDark
 	textSettingsAbout
 	textSettingsDevelopment
+	textSettingsBuildTime
 	textSettingsLocalProcessing
 	textSettingsWebsite
 	textSettingsSource
@@ -212,7 +217,9 @@ const (
 	textCheckUpdates
 	textCheckingUpdates
 	textUpToDate
+	textUpToDateDevelopment
 	textNoStableRelease
+	textNoDevelopmentRelease
 	textUpdateCheckFailed
 	textOpenUpdate
 	textReleaseHistory
@@ -509,6 +516,7 @@ var keyOfText = [numTexts]string{
 	"appearanceDark",
 	"settingsAbout",
 	"settingsDevelopment",
+	"settingsBuildTime",
 	"settingsLocalProcessing",
 	"settingsWebsite",
 	"settingsSource",
@@ -517,7 +525,9 @@ var keyOfText = [numTexts]string{
 	"checkUpdates",
 	"checkingUpdates",
 	"upToDate",
+	"upToDateDevelopment",
 	"noStableRelease",
+	"noDevelopmentRelease",
 	"updateCheckFailed",
 	"openUpdate",
 	"releaseHistory",
@@ -812,6 +822,7 @@ var textsZhHans = i18n.NewTexts(""+
 	"深色"+
 	"关于"+
 	"开发版"+
+	"打包时间"+
 	"PDF 文件在当前设备上处理。"+
 	"项目主页"+
 	"项目源码"+
@@ -820,7 +831,9 @@ var textsZhHans = i18n.NewTexts(""+
 	"检查更新"+
 	"正在检查 GitHub 发布…"+
 	"当前已是最新正式版。"+
+	"当前已是最新开发版。"+
 	"暂无正式版发布。"+
+	"暂无开发版发布。"+
 	"无法检查更新，请重试。"+
 	"查看新版"+
 	"发布记录"+
@@ -1112,6 +1125,7 @@ var textsZhHans = i18n.NewTexts(""+
 		6,
 		6,
 		9,
+		12,
 		37,
 		12,
 		12,
@@ -1120,6 +1134,8 @@ var textsZhHans = i18n.NewTexts(""+
 		12,
 		29,
 		30,
+		30,
+		24,
 		24,
 		33,
 		12,
@@ -1415,6 +1431,7 @@ var textsEn = i18n.NewTexts(""+
 	"Dark"+
 	"About"+
 	"Development build"+
+	"Build time"+
 	"PDF files are processed on this device."+
 	"Project website"+
 	"Source code"+
@@ -1423,7 +1440,9 @@ var textsEn = i18n.NewTexts(""+
 	"Check for updates"+
 	"Checking GitHub releases…"+
 	"You have the latest stable version."+
+	"You have the latest development build."+
 	"No stable release has been published yet."+
+	"No development build has been published yet."+
 	"Could not check for updates. Try again."+
 	"View release"+
 	"Release history"+
@@ -1715,6 +1734,7 @@ var textsEn = i18n.NewTexts(""+
 		4,
 		5,
 		17,
+		10,
 		39,
 		15,
 		11,
@@ -1723,7 +1743,9 @@ var textsEn = i18n.NewTexts(""+
 		17,
 		27,
 		35,
+		38,
 		41,
+		44,
 		39,
 		12,
 		15,
@@ -2026,8 +2048,14 @@ func Supply(lang string, t Translation) {
 	if t.SettingsVersion != nil {
 		s.SettingsVersion = t.SettingsVersion
 	}
+	if t.SettingsDevelopmentVersion != nil {
+		s.SettingsDevelopmentVersion = t.SettingsDevelopmentVersion
+	}
 	if t.LatestStable != nil {
 		s.LatestStable = t.LatestStable
+	}
+	if t.LatestDevelopment != nil {
+		s.LatestDevelopment = t.LatestDevelopment
 	}
 	if t.PreviewMergeFile != nil {
 		s.PreviewMergeFile = t.PreviewMergeFile
@@ -3139,7 +3167,7 @@ func SettingsAbout(cx *core.Scope) string { return For(cx).SettingsAbout() }
 // SettingsAbout is the package's SettingsAbout in the language of msgs.
 func (msgs Messages) SettingsAbout() string { return msgs.text(textSettingsAbout) }
 
-// SettingsVersion says "版本 {version}"
+// SettingsVersion says "正式版 {version}"
 // in the language the app shows under cx.
 func SettingsVersion(cx *core.Scope, version string) string { return For(cx).SettingsVersion(version) }
 
@@ -3154,9 +3182,9 @@ func (msgs Messages) SettingsVersion(version string) string {
 		}
 		switch lang {
 		case "", "zh-Hans":
-			return "版本 " + msgs.arg(version)
+			return "正式版 " + msgs.arg(version)
 		case "en":
-			return "Version " + version
+			return "Stable release " + version
 		}
 	}
 }
@@ -3167,6 +3195,37 @@ func SettingsDevelopment(cx *core.Scope) string { return For(cx).SettingsDevelop
 
 // SettingsDevelopment is the package's SettingsDevelopment in the language of msgs.
 func (msgs Messages) SettingsDevelopment() string { return msgs.text(textSettingsDevelopment) }
+
+// SettingsDevelopmentVersion says "开发版 {version}"
+// in the language the app shows under cx.
+func SettingsDevelopmentVersion(cx *core.Scope, version string) string {
+	return For(cx).SettingsDevelopmentVersion(version)
+}
+
+// SettingsDevelopmentVersion is the package's SettingsDevelopmentVersion in the language of msgs.
+func (msgs Messages) SettingsDevelopmentVersion(version string) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.SettingsDevelopmentVersion(version))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].SettingsDevelopmentVersion; f != nil {
+			return f(version)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "开发版 " + msgs.arg(version)
+		case "en":
+			return "Development build " + version
+		}
+	}
+}
+
+// SettingsBuildTime says "打包时间"
+// in the language the app shows under cx.
+func SettingsBuildTime(cx *core.Scope) string { return For(cx).SettingsBuildTime() }
+
+// SettingsBuildTime is the package's SettingsBuildTime in the language of msgs.
+func (msgs Messages) SettingsBuildTime() string { return msgs.text(textSettingsBuildTime) }
 
 // SettingsLocalProcessing says "PDF 文件在当前设备上处理。"
 // in the language the app shows under cx.
@@ -3224,6 +3283,13 @@ func UpToDate(cx *core.Scope) string { return For(cx).UpToDate() }
 // UpToDate is the package's UpToDate in the language of msgs.
 func (msgs Messages) UpToDate() string { return msgs.text(textUpToDate) }
 
+// UpToDateDevelopment says "当前已是最新开发版。"
+// in the language the app shows under cx.
+func UpToDateDevelopment(cx *core.Scope) string { return For(cx).UpToDateDevelopment() }
+
+// UpToDateDevelopment is the package's UpToDateDevelopment in the language of msgs.
+func (msgs Messages) UpToDateDevelopment() string { return msgs.text(textUpToDateDevelopment) }
+
 // LatestStable says "最新正式版 {tag}"
 // in the language the app shows under cx.
 func LatestStable(cx *core.Scope, tag string) string { return For(cx).LatestStable(tag) }
@@ -3246,12 +3312,43 @@ func (msgs Messages) LatestStable(tag string) string {
 	}
 }
 
+// LatestDevelopment says "最新开发版 {revision}"
+// in the language the app shows under cx.
+func LatestDevelopment(cx *core.Scope, revision string) string {
+	return For(cx).LatestDevelopment(revision)
+}
+
+// LatestDevelopment is the package's LatestDevelopment in the language of msgs.
+func (msgs Messages) LatestDevelopment(revision string) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.LatestDevelopment(revision))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].LatestDevelopment; f != nil {
+			return f(revision)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "最新开发版 " + msgs.arg(revision)
+		case "en":
+			return "Latest development build " + revision
+		}
+	}
+}
+
 // NoStableRelease says "暂无正式版发布。"
 // in the language the app shows under cx.
 func NoStableRelease(cx *core.Scope) string { return For(cx).NoStableRelease() }
 
 // NoStableRelease is the package's NoStableRelease in the language of msgs.
 func (msgs Messages) NoStableRelease() string { return msgs.text(textNoStableRelease) }
+
+// NoDevelopmentRelease says "暂无开发版发布。"
+// in the language the app shows under cx.
+func NoDevelopmentRelease(cx *core.Scope) string { return For(cx).NoDevelopmentRelease() }
+
+// NoDevelopmentRelease is the package's NoDevelopmentRelease in the language of msgs.
+func (msgs Messages) NoDevelopmentRelease() string { return msgs.text(textNoDevelopmentRelease) }
 
 // UpdateCheckFailed says "无法检查更新，请重试。"
 // in the language the app shows under cx.

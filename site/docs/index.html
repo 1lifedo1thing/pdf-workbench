@@ -113,7 +113,7 @@
         <p>在解压后包含 <code>index.html</code> 和 <code>app/</code> 的目录中执行以下命令。使用源码构建时，进入 <code>dist/web/</code> 执行。</p>
         <pre><code>python3 -m http.server 8080 --bind 127.0.0.1</code></pre>
         <h3>用 Docker Compose 在本机运行</h3>
-        <p>也可以在仓库根目录运行 Compose。默认只在宿主机的回环地址发布端口，由 Caddy 提供 Brotli 和 gzip 预压缩资源。</p>
+        <p>也可以在仓库根目录运行 Compose。默认只在宿主机的回环地址发布端口。Caddy 优先提供 Brotli 预压缩的 WASM，并支持按请求进行 gzip 压缩。</p>
         <pre><code>docker compose up --build -d</code></pre>
         <p><a href="http://127.0.0.1:8080/app/?lang=zh-Hans">打开本地应用</a></p>
         <h3>部署到 GitHub Pages</h3>

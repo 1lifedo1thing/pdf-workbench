@@ -159,7 +159,7 @@ func (e *editor) documentPreview(cx *core.Scope, p *previewSession) core.Node {
 						pixels := source().Size
 						scale := min(w/pixels.Width, h/pixels.Height)
 						return core.Style{Width: core.Pt(pixels.Width * scale), Height: core.Pt(pixels.Height * scale),
-							FlexShrink: 0, Transform: core.Transform{Rotate: float32(angle)},
+							FlexShrink: core.NoShrink, Transform: core.Transform{Rotate: float32(angle)},
 							ShadowColor: core.RGBA(0x0f172a, 0.24), ShadowRadius: 5, ShadowOffset: core.Point{Y: 3}}
 					},
 				}

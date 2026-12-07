@@ -37,7 +37,7 @@ Web 版的无服务器架构由静态站点和浏览器内的 WebAssembly 引擎
 
 ## 扩展路线
 
-应用的简体中文和英文文案放在 `app/locales/`。修改文案后，在 `app/` 运行 `go run github.com/nsgo-dev/nsgo/cmd/nsgo@v0.4.0 i18n` 更新 Go 绑定。英文网站源文件位于 `site/en/`，通过相对链接与对应的简体中文页面互通。
+应用的简体中文和英文文案放在 `app/locales/`。修改文案后，在 `app/` 运行 `go tool nsgo i18n` 更新 Go 绑定。英文网站源文件位于 `site/en/`，通过相对链接与对应的简体中文页面互通。
 
 功能目录取自 PDF24 中文工具页，按链接去重，保留同一入口所属的多个类别。`available` 表示已有可用入口，`planned` 表示规划中。[PDF24 工具目录](https://tools.pdf24.org/zh/all-tools)
 

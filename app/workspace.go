@@ -118,7 +118,7 @@ func (e *editor) documentFile(compact bool) core.Node {
 
 func (e *editor) pagePane() core.Node {
 	cx := e.cx
-	return core.View{Class: surfaceClass + " border-r " + dividerClass, Style: core.Style{Width: core.Pt(238), FlexShrink: 0},
+	return core.View{Class: surfaceClass + " border-r " + dividerClass, Style: core.Style{Width: core.Pt(238), FlexShrink: core.NoShrink},
 		Children: []core.Node{
 			e.documentFile(false),
 			core.View{Style: fill.Merge(core.Style{Padding: core.All(8), Gap: 6}), Children: []core.Node{
@@ -170,7 +170,7 @@ func (e *editor) fileQueue(compact bool, openPreview func()) core.Node {
 	cx := e.cx
 	style := fill
 	if !compact {
-		style = core.Style{Width: core.Pt(240), FlexShrink: 0}
+		style = core.Style{Width: core.Pt(240), FlexShrink: core.NoShrink}
 	}
 	return core.View{Class: surfaceClass + " border-r " + dividerClass, Style: style, Children: []core.Node{
 		core.View{TestID: "file-queue-header", Class: "border-b " + dividerClass, Style: core.Style{Gap: 6, AlignItems: core.AlignStart, Padding: core.All(12)},
@@ -192,7 +192,7 @@ func (e *editor) fileQueue(compact bool, openPreview func()) core.Node {
 func (e *editor) inspector() core.Node {
 	cx := e.cx
 	return core.Scroll{Class: surfaceClass + " border-l " + dividerClass,
-		Style: core.Style{Width: core.Pt(240), FlexShrink: 0, Padding: core.All(12)},
+		Style: core.Style{Width: core.Pt(240), FlexShrink: core.NoShrink, Padding: core.All(12)},
 		Children: []core.Node{core.View{Style: core.Style{Gap: 14}, Children: []core.Node{
 			core.Dynamic(func(_ *core.Scope) core.Node {
 				if e.hasToolSettings() {

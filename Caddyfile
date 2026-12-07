@@ -10,10 +10,15 @@
 	header @hashed Cache-Control "public, max-age=31536000, immutable"
 	@wasm path *.wasm
 	header @wasm ?Vary Accept-Encoding
+	encode @wasm gzip {
+		match {
+			header Content-Type application/wasm*
+		}
+	}
 	@mutable path / /app/ /app/index.html /app/offline.js
 	header @mutable Cache-Control "no-cache"
 
 	file_server {
-		precompressed br gzip
+		precompressed br
 	}
 }

@@ -9,17 +9,18 @@ stage=$(mktemp -d "${TMPDIR:-$root/tmp}/web-build-XXXXXX")
 trap 'find "$stage" -depth -delete' EXIT
 trap 'exit 130' HUP INT TERM
 
-# NSGo v0.4.0 does not replay icon canvases after the browser restores them.
-nsgo=$(GOWORK=off go mod download -json github.com/nsgo-dev/nsgo |
-  python3 -c 'import json, sys; print(json.load(sys.stdin)["Dir"])')
-cp -R "$nsgo" "$stage/nsgo-source"
-chmod -R u+w "$stage/nsgo-source"
-python3 scripts/web/patch-nsgo.py "$stage/nsgo-source"
-(cd "$stage" && go work init "$root")
-go work edit -replace github.com/nsgo-dev/nsgo=./nsgo-source "$stage/go.work"
+export GOWORK=off
 build_time=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 app_ldflags="-X main.buildChannel=${PDF_WORKBENCH_BUILD_CHANNEL:-dev} -X main.buildRevision=${PDF_WORKBENCH_BUILD_REVISION:-} -X main.buildTime=$build_time"
-(cd app && GOWORK="$stage/go.work" go run github.com/nsgo-dev/nsgo/cmd/nsgo build -target web -output "$stage/nsgo" -ldflags "$app_ldflags")
+go_flags=$(go env GOFLAGS)
+(
+  cd app
+  go build -o "$stage/nsgo-cli" github.com/nsgo-dev/nsgo/cmd/nsgo
+  # Disabling inlining reduces the compressed UI download. Caller flags
+  # follow the default so they can override it for matching packages.
+  GOFLAGS="-gcflags=all=-l${go_flags:+ $go_flags}" "$stage/nsgo-cli" build \
+    -target web -output "$stage/nsgo" -ldflags "$app_ldflags"
+)
 packages=("$stage"/nsgo/*-web)
 [[ ${#packages[@]} -eq 1 && -f ${packages[0]}/nsgo.json ]]
 

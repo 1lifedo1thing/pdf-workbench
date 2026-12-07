@@ -111,7 +111,7 @@ jobs:
           mkdir -p "$output"
           asset="$output/pdf-workbench-${CHANNEL:-ci}-${TARGET//_/-}"
           build_time=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          build=(go run github.com/nsgo-dev/nsgo/cmd/nsgo@v0.4.0 build -target "$TARGET" -output "$RUNNER_TEMP/nsgo"
+          build=(go tool nsgo build -target "$TARGET" -output "$RUNNER_TEMP/nsgo"
             -ldflags "-X main.buildChannel=$BUILD_CHANNEL -X main.buildRevision=$GITHUB_SHA -X main.buildTime=$build_time")
           if [[ $TARGET == android_arm64 && -n $CHANNEL ]]; then
             if [[ -z $ANDROID_KEYSTORE_BASE64 || -z $NSGO_KEYSTORE_PASSWORD ]]; then

@@ -52,7 +52,7 @@ func (e *editor) resultWorkspace(compact bool) core.Node {
 		return core.View{Style: fill, Children: []core.Node{title, e.resultWarnings(), preview, e.resultControls(true)}}
 	}
 	panel := core.Scroll{Class: surfaceClass + " border-l " + dividerClass,
-		Style: core.Style{Width: core.Pt(280), Padding: core.All(12), FlexShrink: 0}, Children: []core.Node{
+		Style: core.Style{Width: core.Pt(280), Padding: core.All(12), FlexShrink: core.NoShrink}, Children: []core.Node{
 			core.View{Style: core.Style{Gap: 10}, Children: []core.Node{e.resultWarnings(), e.resultControls(false)}},
 		}}
 	return core.View{Style: fill, Children: []core.Node{

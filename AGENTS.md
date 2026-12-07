@@ -18,7 +18,7 @@ Use the Go version pinned in `go.mod` and run these commands from the repository
 
 ## Coding Style
 
-Format Go changes with `gofmt` and follow the existing build tags and `_web.go` / `_native.go` suffixes for platform adapters. Match the two-space indentation in the browser JavaScript. Keep PDF processing on-device. Update both `app/locales/en.yaml` and `app/locales/zh-Hans.yaml` when changing UI text, then regenerate bindings from `app/` with `go run github.com/nsgo-dev/nsgo/cmd/nsgo@v0.4.0 i18n`.
+Format Go changes with `gofmt` and follow the existing build tags and `_web.go` / `_native.go` suffixes for platform adapters. Match the two-space indentation in the browser JavaScript. Keep PDF processing on-device. Update both `app/locales/en.yaml` and `app/locales/zh-Hans.yaml` when changing UI text, then regenerate bindings from `app/` with `go tool nsgo i18n`.
 
 ## Testing
 

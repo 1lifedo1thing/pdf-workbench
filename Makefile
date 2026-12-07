@@ -1,4 +1,4 @@
-NSGO = go run github.com/nsgo-dev/nsgo/cmd/nsgo@v0.4.0
+NSGO = go tool nsgo
 OUTPUT_DIR ?= $(CURDIR)/dist
 
 .PHONY: web native test

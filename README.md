@@ -61,7 +61,7 @@ DOCX 转 PDF 的桌面预览，视口为 1440 × 900。
 
 **在本机运行。** 在 Web ZIP 解压后包含 `index.html` 和 `app/` 的目录中执行 `python3 -m http.server 8080 --bind 127.0.0.1`。也可以在仓库根目录执行 `docker compose up --build -d`，由 Caddy 提供预压缩资源。按上述方式启动后，服务只在本机回环地址可访问。[本地应用](http://127.0.0.1:8080/app/)
 
-**从源码打包。** 安装 Go 1.27.3、Make、Python 3 和 Brotli 后执行 `make web`，生成 `dist/web/` 和 `dist/pdf-workbench-web.zip`。[部署步骤](https://hanxi.cc/pdf-workbench/docs/#deploy)
+**从源码打包。** 安装 Go 1.27.4、Make、Python 3 和 Brotli 后执行 `make web`，生成 `dist/web/` 和 `dist/pdf-workbench-web.zip`。[部署步骤](https://hanxi.cc/pdf-workbench/docs/#deploy)
 
 ## 本地客户端
 
@@ -70,7 +70,7 @@ DOCX 转 PDF 的桌面预览，视口为 1440 × 900。
 应用界面使用跨平台框架 [NSGo](https://nsgo.dev/) 构建。其他平台在 `app` 目录运行以下命令，目标可换为 `macos_arm64`、`android_arm64` 或 `ios_simulator`。Apple 目标需要 macOS 和 Xcode。
 
 ```sh
-go run github.com/nsgo-dev/nsgo/cmd/nsgo@v0.4.0 build -target windows_x64 \
+go tool nsgo build -target windows_x64 \
   -ldflags "-X main.buildTime=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 ```
 

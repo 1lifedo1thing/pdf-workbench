@@ -113,7 +113,7 @@
         <p>Run this command in the extracted directory containing <code>index.html</code> and <code>app/</code>. If you built from source, run it from <code>dist/web/</code>.</p>
         <pre><code>python3 -m http.server 8080 --bind 127.0.0.1</code></pre>
         <h3>Run locally with Docker Compose</h3>
-        <p>To use Compose, run this command in the repository root. Compose publishes the port on the host’s loopback address by default. Caddy serves precompressed Brotli and gzip files.</p>
+        <p>To use Compose, run this command in the repository root. Compose publishes the port on the host’s loopback address by default. Caddy serves precompressed Brotli WASM and supports on-demand gzip compression.</p>
         <pre><code>docker compose up --build -d</code></pre>
         <p><a href="http://127.0.0.1:8080/app/?lang=en">Open the local app</a></p>
         <h3>Deploy to GitHub Pages</h3>

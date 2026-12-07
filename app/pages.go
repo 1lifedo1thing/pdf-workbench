@@ -194,7 +194,7 @@ func (l *pageList) row(cx *core.Scope, row core.ListRow) core.Node {
 					}
 				},
 				Style: core.Style{Width: core.Pt(thumbnailSide), Height: core.Pt(thumbnailSide),
-					AlignItems: core.AlignCenter, JustifyContent: core.JustifyCenter, Cursor: core.CursorPointer, FlexShrink: 0},
+					AlignItems: core.AlignCenter, JustifyContent: core.JustifyCenter, Cursor: core.CursorPointer, FlexShrink: core.NoShrink},
 				Children: []core.Node{core.Dynamic(func(_ *core.Scope) core.Node {
 					image := thumb.Get()
 					if image.image != nil {
@@ -216,7 +216,7 @@ func (l *pageList) row(cx *core.Scope, row core.ListRow) core.Node {
 					return core.Text{Class: mutedClass, ContentFunc: func() string { return text(cx) }, PointerEvents: core.PointerEventsNone,
 						Style: core.Style{FontSize: 12, TextAlign: core.TextAlignCenter, Width: core.Pct(90)}}
 				})}},
-			core.View{Style: core.Style{Gap: 6, FlexGrow: 1, FlexShrink: 1, AlignItems: core.AlignStart}, Children: controls},
+			core.View{Style: core.Style{Gap: 6, FlexGrow: 1, FlexShrink: core.Shrink(1), AlignItems: core.AlignStart}, Children: controls},
 		},
 	}
 }

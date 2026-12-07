@@ -106,7 +106,7 @@ func (e *editor) conversionWorkspace(compact bool) core.Node {
 		core.View{Style: fill.Merge(core.Style{Direction: core.Row}), Children: []core.Node{
 			core.View{Style: fill, Children: []core.Node{preview}},
 			core.Scroll{Class: surfaceClass + " border-l " + dividerClass,
-				Style:    core.Style{Width: core.Pt(280), Padding: core.All(12), FlexShrink: 0},
+				Style:    core.Style{Width: core.Pt(280), Padding: core.All(12), FlexShrink: core.NoShrink},
 				Children: []core.Node{core.View{Style: core.Style{Gap: 10}, Children: controls}}},
 		}},
 	}}

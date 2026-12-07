@@ -588,7 +588,7 @@ func filename(name string) core.Text {
 		}
 	}
 	return core.Text{Content: text.String(), Label: name,
-		Style: core.Style{Width: core.Pct(100), FlexShrink: 1, FontWeight: core.FontWeightMedium}}
+		Style: core.Style{Width: core.Pct(100), FlexShrink: core.Shrink(1), FontWeight: core.FontWeightMedium}}
 }
 
 func (e *editor) resultControls(compact bool) core.Node {
@@ -656,7 +656,7 @@ func (e *editor) resultControls(compact bool) core.Node {
 		return core.View{TestID: "export-bar", Class: surfaceClass + " border-t " + dividerClass,
 			Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 8, Padding: core.Symmetric(7, 12)},
 			Children: []core.Node{
-				core.View{Style: core.Style{FlexGrow: 1, FlexShrink: 1, FlexBasis: core.Pt(0), MinWidth: core.Pt(0)},
+				core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), FlexBasis: core.Pt(0), MinWidth: core.Pt(0)},
 					Children: []core.Node{statusText(cx, e.status)}},
 				preview,
 				core.Dynamic(func(_ *core.Scope) core.Node {

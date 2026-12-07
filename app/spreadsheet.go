@@ -126,7 +126,7 @@ func (e *editor) tableWorkspace(compact bool, openPreview func()) core.Node {
 	}}
 	if !compact {
 		source := core.View{Class: "border-r " + dividerClass,
-			Style: core.Style{Width: core.Pct(40), FlexShrink: 0}, Children: []core.Node{e.documentPane()}}
+			Style: core.Style{Width: core.Pct(40), FlexShrink: core.NoShrink}, Children: []core.Node{e.documentPane()}}
 		body = core.View{Style: fill.Merge(core.Style{Direction: core.Row}), Children: []core.Node{source, body}}
 	}
 	save := button(cx, locales.SaveExcel, true, func() { e.exportTables(review) })
@@ -221,7 +221,7 @@ func (e *editor) tableEditor(review *tableReview, compact bool) core.Node {
 			core.View{Style: actionRow, Children: []core.Node{prevRows, nextRows, prevCols, nextCols}},
 		}
 		for r := r0; r < r1; r++ {
-			cells := []core.Node{core.Text{Content: strconv.Itoa(r + 1), Style: core.Style{Width: core.Pt(36), FlexShrink: 0}}}
+			cells := []core.Node{core.Text{Content: strconv.Itoa(r + 1), Style: core.Style{Width: core.Pt(36), FlexShrink: core.NoShrink}}}
 			for c := c0; c < c1; c++ {
 				label := cellRef(r, c)
 				value := func() string {

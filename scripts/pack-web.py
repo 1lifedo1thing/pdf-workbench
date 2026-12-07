@@ -1,6 +1,5 @@
 """Assemble the static site from the NSGo release and worker build."""
 
-import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -97,16 +96,22 @@ def assemble(nsgo, staging, output):
     shutil.copytree("testdata", site / "samples", ignore=shutil.ignore_patterns("*.md"))
 
     app = site / "app"
-    shutil.copytree(nsgo, app)
+    shutil.copytree(nsgo, app, ignore=shutil.ignore_patterns("*.wasm.br", "*.wasm.gz"))
     config = json.loads((app / "nsgo.json").read_text())
     templates = Path("scripts/web")
     (site / "docs/engine-notices.txt").write_text(worker_notices(staging / "engine-modules"))
 
+    def compress_wasm(name, quality):
+        path = app / name
+        subprocess.run(["brotli", "-q", str(quality), "-o", str(path) + ".br", str(path)], check=True)
+
     def package_wasm(target, data):
         name = write_hashed(app, target, data)
-        subprocess.run(["brotli", "-q", "6", "-o", str(app / (name + ".br")), str(app / name)], check=True)
-        (app / (name + ".gz")).write_bytes(gzip.compress(data, compresslevel=6, mtime=0))
+        compress_wasm(name, 6)
         return name
+
+    # Spend more compression time on the UI module that blocks the first frame.
+    compress_wasm(config["wasm"], 11)
 
     engine = package_wasm("pdf-engine.wasm", (staging / "engine.wasm").read_bytes())
     conversion = package_wasm("document-conversion.wasm", (staging / "conversion.wasm").read_bytes())
@@ -139,6 +144,17 @@ def assemble(nsgo, staging, output):
 
     index = app / "index.html"
     html = index.read_text().replace("<html>", '<html lang="zh-CN">', 1)
+    runtime = f'<script src="{config["exec"]}"></script>'
+    if runtime not in html:
+        raise ValueError("NSGo index has no WASM runtime script")
+    # Match the NSGo loader's fetch mode so it can reuse the preload.
+    html = html.replace(
+        runtime,
+        f'<link rel="preload" href="./{config["wasm"]}" as="fetch" type="application/wasm" crossorigin>\n'
+        f'<link rel="modulepreload" href="./{config["loader"]}">\n'
+        f'<script defer src="{config["exec"]}"></script>',
+        1,
+    )
     favicon = write_hashed(app, "brand-mark.png", (site / "brand-mark.png").read_bytes())
     html = html.replace(
         "</head>",
@@ -148,7 +164,7 @@ def assemble(nsgo, staging, output):
     marker = '<script type="module"'
     if marker not in html:
         raise ValueError("NSGo index has no module launcher")
-    index.write_text(html.replace(marker, f'<script src="./{boot}"></script>\n{marker}', 1))
+    index.write_text(html.replace(marker, f'<script defer src="./{boot}"></script>\n{marker}', 1))
 
     shell = sorted(
         p.relative_to(app).as_posix() for p in app.rglob("*")
@@ -167,8 +183,8 @@ def assemble(nsgo, staging, output):
     if ui_brotli > 4_656_233:
         raise ValueError(f"UI Brotli exceeds the previous 4.5 MiB build: {ui_brotli} bytes")
     for name in (config["wasm"], engine, conversion, preview, pdfium, ocr):
-        sizes = [(app / (name + suffix)).stat().st_size for suffix in ("", ".br", ".gz")]
-        print(f"{name}: {sizes[0]:,} B raw, {sizes[1]:,} B Brotli, {sizes[2]:,} B gzip")
+        raw, brotli = [(app / (name + suffix)).stat().st_size for suffix in ("", ".br")]
+        print(f"{name}: {raw:,} B raw, {brotli:,} B Brotli")
 
     archive = staging / "pdf-workbench-web.zip"
     with ZipFile(archive, "w", ZIP_DEFLATED) as bundle:

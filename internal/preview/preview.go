@@ -29,21 +29,36 @@ type Document struct {
 	Pages int
 }
 
-var embeddedConfig = sync.OnceValue(func() wazero.RuntimeConfig {
-	return rendererConfig(wasmengine.CachedConfig(wazero.NewRuntimeConfigInterpreter()))
-})
+// Zero-value initialization lets Go omit the embedded PDFium module from Web builds.
+// The browser workers open the separately fetched module with OpenWithModule.
+var embedded struct {
+	configOnce sync.Once
+	config     wazero.RuntimeConfig
+	warmUpOnce sync.Once
+	warmUpDone <-chan struct{}
+}
 
-var precompiled = sync.OnceValue(func() <-chan struct{} {
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		pool, err := webassembly.Init(poolConfig(context.Background(), embeddedConfig(), nil))
-		if err == nil {
-			pool.Close()
-		}
-	}()
-	return done
-})
+func embeddedConfig() wazero.RuntimeConfig {
+	embedded.configOnce.Do(func() {
+		embedded.config = rendererConfig(wasmengine.CachedConfig(wazero.NewRuntimeConfigInterpreter()))
+	})
+	return embedded.config
+}
+
+func precompiled() <-chan struct{} {
+	embedded.warmUpOnce.Do(func() {
+		done := make(chan struct{})
+		embedded.warmUpDone = done
+		go func() {
+			defer close(done)
+			pool, err := webassembly.Init(poolConfig(context.Background(), embeddedConfig(), nil))
+			if err == nil {
+				pool.Close()
+			}
+		}()
+	})
+	return embedded.warmUpDone
+}
 
 // WarmUp starts compiling the embedded renderer while the Android UI opens.
 func WarmUp() { precompiled() }

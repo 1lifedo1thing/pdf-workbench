@@ -205,16 +205,37 @@ func validPages(pages []int, count int) bool {
 }
 
 func writePages(ctx context.Context, src *model.Context, pages []int, dst io.Writer) error {
-	result, err := pdfcpu.ExtractPages(ctx, src, pages, false)
+	nav, err := readPageNavigation(ctx, src)
 	if err != nil {
 		return err
 	}
-	return api.Write(ctx, result, dst, src.Conf)
+	return writePagesWithNavigation(ctx, src, pages, nav, dst)
+}
+
+func writePagesWithNavigation(ctx context.Context, src *model.Context, pages []int, nav pageNavigation, dst io.Writer) error {
+	result, err := nav.extract(ctx, src, pages)
+	if err != nil {
+		return err
+	}
+	if err := nav.apply(ctx, result, pages); err != nil {
+		return err
+	}
+	if result.ApplyReducedFeatureSet() {
+		// pdfcpu's split writer omits outlines and names in reduced mode.
+		conf := result.Configuration.Clone()
+		conf.Cmd = model.COLLECT
+		result.Configuration, result.Conf = conf, conf
+	}
+	return api.Write(ctx, result, dst, result.Configuration)
 }
 
 func split(ctx context.Context, src *model.Context, points []int, dst io.Writer) error {
 	if !validPages(points, src.PageCount-1) {
 		return failure.InvalidOptions
+	}
+	nav, err := readPageNavigation(ctx, src)
+	if err != nil {
+		return err
 	}
 	ends := slices.Clone(points)
 	slices.Sort(ends)
@@ -229,7 +250,7 @@ func split(ctx context.Context, src *model.Context, points []int, dst io.Writer)
 		if err != nil {
 			return err
 		}
-		if err := writePages(ctx, src, api.PagesForPageRange(start, end), entry); err != nil {
+		if err := writePagesWithNavigation(ctx, src, api.PagesForPageRange(start, end), nav, entry); err != nil {
 			return err
 		}
 		start = end + 1

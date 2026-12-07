@@ -24,7 +24,10 @@ jobs:
       - uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
+      - run: sudo apt-get update && sudo apt-get install -y qpdf
       - run: make test
+        env:
+          PDF_WORKBENCH_QPDF_CHECK: '1'
       - name: Resolve release channel
         id: version
         run: |

@@ -41,8 +41,6 @@ deleteTitle: 删除页面
 deleteDescription: 删除所选页面，保存其余页面。
 rotateTitle: 旋转页面
 rotateDescription: 顺时针旋转所选页面，即时预览方向。
-reorderTitle: 重排页面
-reorderDescription: 拖拽页面或使用按钮调整顺序。
 filesHeading: 选择文件
 pagesHeading: 调整页面
 orderHeading: 调整文件顺序
@@ -59,7 +57,6 @@ deselectPage: 取消选择第 {page, number} 页
 choosePages: 选择要提取的页面。
 chooseDelete: 选择要删除的页面，至少保留一页。
 chooseRotate: 选择页面和顺时针旋转角度。
-chooseReorder: 拖动把手或使用上移、下移按钮。触屏上请长按把手再拖动。
 chooseSplits: 在每段的最后一页后添加分割点。
 splitEveryPage: 逐页拆分
 clearSplits: 清除分割点
@@ -352,6 +349,16 @@ unrecognizedAreas: 以下页面或区域未找到表格
 unrecognizedArea: "第 {page, number} 页 · 框选位置 {x, number}%、{y, number}%"
 editCell: "编辑单元格 {cell}"
 exportCellAsText: 将此单元格保留为文本
+nextOcrCell: 下一个待核对
+markOcrCellReviewed: 标记为已核对
+ocrCellConfidence: "OCR 置信度较低 · {score, number}%"
+organizeTitle: 整理页面
+organizeDescription: 在同一份 PDF 中重排、旋转和删除页面
+chooseOrganize: 拖动把手或点上下箭头调整页序。勾选页面后可旋转或删除。
+organizeRotateLeft: 向左旋转
+organizeRotateRight: 向右旋转
+organizeDelete: 删除所选页面
+organizeUndo: 撤销页面操作
 previousRows: 上一组行
 nextRows: 下一组行
 previousColumns: 上一组列

@@ -81,7 +81,7 @@ func Run(ctx context.Context, task request.Task, dst io.Writer) (err error) {
 		conf.Cmd = model.REMOVEPAGES
 	case request.RotatePDF:
 		conf.Cmd = model.ROTATE
-	case request.ReorderPDF:
+	case request.ReorderPDF, request.OrganizePDF:
 		conf.Cmd = model.COLLECT
 	case request.CompressPDF:
 		conf.Cmd = model.OPTIMIZE
@@ -119,10 +119,12 @@ func Run(ctx context.Context, task request.Task, dst io.Writer) (err error) {
 	case request.SplitPDF:
 		return split(ctx, src, task.SplitPoints, dst)
 	case request.ReorderPDF:
-		if len(task.Order) != src.PageCount || !validPages(task.Order, src.PageCount) {
+		if len(task.Order) != src.PageCount {
 			return failure.InvalidOptions
 		}
-		return writePages(ctx, src, task.Order, dst)
+		return organizePages(ctx, src, task.Order, nil, dst)
+	case request.OrganizePDF:
+		return organizePages(ctx, src, task.Order, task.PageRotations, dst)
 	case request.CompressPDF:
 		if !task.Lossless {
 			if err := compressScans(ctx, src); err != nil {
@@ -191,6 +193,35 @@ func pageSet(pages []int) types.IntSet {
 		set[page] = true
 	}
 	return set
+}
+
+func organizePages(ctx context.Context, src *model.Context, order []int, pageRotations map[int]int, dst io.Writer) error {
+	if len(order) == 0 {
+		return failure.KeepOnePage
+	}
+	if !validPages(order, src.PageCount) {
+		return failure.InvalidOptions
+	}
+	if len(pageRotations) == 0 {
+		return writePages(ctx, src, order, dst)
+	}
+	retained := pageSet(order)
+	rotations := make(map[int]types.IntSet)
+	for page, angle := range pageRotations {
+		if !retained[page] || (angle != 90 && angle != 180 && angle != 270) {
+			return failure.InvalidOptions
+		}
+		if rotations[angle] == nil {
+			rotations[angle] = make(types.IntSet)
+		}
+		rotations[angle][page] = true
+	}
+	for angle, pages := range rotations {
+		if err := pdfcpu.RotatePages(ctx, src, pages, angle); err != nil {
+			return err
+		}
+	}
+	return writePages(ctx, src, order, dst)
 }
 
 func validPages(pages []int, count int) bool {

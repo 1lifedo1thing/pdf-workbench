@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/icons/lucide"
 	"github.com/nsgo-dev/nsgo/ui"
 
 	"pdfworkbench/app/locales"
@@ -90,10 +91,11 @@ func (e *editor) pageOptions(compact bool) (message, []core.Node) {
 		hint = locales.ChoosePages
 	case request.DeletePDF:
 		hint = locales.ChooseDelete
-	case request.ReorderPDF:
-		hint = locales.ChooseReorder
+	case request.OrganizePDF:
+		hint = locales.ChooseOrganize
+		options = e.organizeControls()
 	}
-	if e.tool == request.RotatePDF || e.tool == request.ExtractPDF || e.tool == request.DeletePDF {
+	if e.tool == request.RotatePDF || e.tool == request.ExtractPDF || e.tool == request.DeletePDF || e.tool == request.OrganizePDF {
 		countText = func() string { return locales.PageSelected(cx, len(e.selected.Get())) }
 	}
 	return hint, append(options, core.Text{Class: mutedClass, Role: core.RoleStatus, ContentFunc: countText})
@@ -118,7 +120,7 @@ func (l *pageList) row(cx *core.Scope, row core.ListRow) core.Node {
 		return 0
 	}
 	ref := &core.Ref{}
-	if e.tool == request.ReorderPDF {
+	if e.tool == request.OrganizePDF {
 		l.rows[ref] = page
 		cx.Cleanup(func() { delete(l.rows, ref) })
 	}
@@ -132,19 +134,6 @@ func (l *pageList) row(cx *core.Scope, row core.ListRow) core.Node {
 		core.Show{When: func() bool { return thumb.Get().failed }, Then: func(_ *core.Scope) core.Node { return retry }},
 	}
 	switch e.tool {
-	case request.ReorderPDF:
-		moveUp := button(cx, locales.MoveUp, true, func() { e.movePage(page(), row.Index()-1) })
-		moveUp.LabelFunc = func() string { return locales.MovePageUp(cx, page()) }
-		moveUp.Disabled = func() bool { return e.active.Get() != idle || row.First() }
-		moveDown := button(cx, locales.MoveDown, true, func() { e.movePage(page(), row.Index()+1) })
-		moveDown.LabelFunc = func() string { return locales.MovePageDown(cx, page()) }
-		moveDown.Disabled = func() bool { return e.active.Get() != idle || row.Last() }
-		controls = append(controls, core.Show{
-			When: func() bool { return row.Count() > 1 },
-			Then: func(view *core.Scope) core.Node {
-				return core.View{Style: actionRow, Children: []core.Node{l.dragHandle(view, page), moveUp, moveDown}}
-			},
-		})
 	case request.SplitPDF:
 		label := func() string {
 			if e.selected.Get()[page()] {
@@ -158,6 +147,22 @@ func (l *pageList) row(cx *core.Scope, row core.ListRow) core.Node {
 				return e.pageCheckbox(label, page)
 			},
 		})
+	case request.OrganizePDF:
+		moveUp := ui.IconButton{Icon: lucide.ChevronUp, Size: 36, IconSize: 18,
+			LabelFunc: func() string { return locales.MovePageUp(cx, page()) },
+			OnPress:   func() { e.movePage(page(), row.Index()-1) },
+			Disabled:  func() bool { return e.active.Get() != idle || row.First() }}
+		moveDown := ui.IconButton{Icon: lucide.ChevronDown, Size: 36, IconSize: 18,
+			LabelFunc: func() string { return locales.MovePageDown(cx, page()) },
+			OnPress:   func() { e.movePage(page(), row.Index()+1) },
+			Disabled:  func() bool { return e.active.Get() != idle || row.Last() }}
+		controls = append(controls, core.Show{
+			When: func() bool { return row.Count() > 1 },
+			Then: func(view *core.Scope) core.Node {
+				return core.View{Style: actionRow.Merge(core.Style{Gap: 3}), Children: []core.Node{l.dragHandle(view, page), moveUp, moveDown}}
+			},
+		})
+		fallthrough
 	case request.RotatePDF, request.ExtractPDF, request.DeletePDF, request.CropPDF, request.NumberPDF, request.WatermarkPDF, request.ResizePDF, request.HalvePDF, request.EmbeddedImages, request.OCRPDF, request.PDFToExcel:
 		label := func() string {
 			if e.selected.Get()[page()] {
@@ -202,9 +207,7 @@ func (l *pageList) row(cx *core.Scope, row core.ListRow) core.Node {
 							TestID: "page-thumbnail", ElementsHidden: true, Source: *image.image, ResizeMode: core.Contain,
 							StyleFunc: func() core.Style {
 								style := core.Style{Width: core.Pt(thumbnailSide - 8), Height: core.Pt(thumbnailSide - 8), PointerEvents: core.PointerEventsNone}
-								if e.tool == request.RotatePDF && e.selected.Get()[page()] {
-									style.Transform = core.Transform{Rotate: float32(e.rotation.Get())}
-								}
+								style.Transform = core.Transform{Rotate: float32(e.pageRotation(page()))}
 								return style
 							},
 						}

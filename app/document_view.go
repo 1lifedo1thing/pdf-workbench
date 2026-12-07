@@ -148,8 +148,8 @@ func (e *editor) documentPreview(cx *core.Scope, p *previewSession) core.Node {
 					LabelFunc: func() string { return locales.Page(cx, page()) },
 					StyleFunc: func() core.Style {
 						angle := 0
-						if e.tool == request.RotatePDF && e.selected.Get()[e.current.Get()] {
-							angle = e.rotation.Get()
+						if p.output == nil {
+							angle = e.pageRotation(page())
 						}
 						box := size.Get()
 						w, h := max(1, box.Width-24), max(1, box.Height-24)

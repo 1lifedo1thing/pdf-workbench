@@ -63,6 +63,8 @@ type editor struct {
 	order          *core.Signal[[]int]
 	selected       *core.Signal[map[int]bool]
 	rotation       *core.Signal[int]
+	pageRotations  *core.Signal[map[int]int]
+	pageHistory    *core.Signal[[]pageEdit]
 	cancelJob      context.CancelFunc
 	options        *core.Signal[toolOptions]
 	watermarkFile  *core.Signal[core.File]
@@ -96,6 +98,10 @@ func newEditor(cx *core.Scope, tool request.Tool) *editor {
 		fields:        core.NewSignalFunc[map[string]string](cx, nil, nil),
 		regions:       core.NewSignalFunc[[]request.Region](cx, nil, nil),
 		tables:        core.NewSignal[*tableReview](cx, nil),
+	}
+	if tool == request.OrganizePDF {
+		e.pageRotations = core.NewSignalFunc[map[int]int](cx, nil, nil)
+		e.pageHistory = core.NewSignalFunc[[]pageEdit](cx, nil, nil)
 	}
 	cx.Cleanup(func() {
 		if e.analysisCancel != nil {
@@ -252,6 +258,10 @@ func (e *editor) pick() {
 			e.pageStatus.Set(nil)
 			e.selected.Set(map[int]bool{})
 			e.rotation.Set(90)
+			if e.tool == request.OrganizePDF {
+				e.pageRotations.Set(nil)
+				e.pageHistory.Set(nil)
+			}
 			e.regions.Set(nil)
 			e.fields.Set(nil)
 			if e.tool == request.ProtectPDF || e.tool == request.UnlockPDF {
@@ -283,7 +293,9 @@ func (e *editor) loadPreview(file core.File) {
 }
 
 func (e *editor) setSelected(next map[int]bool) {
-	e.clearResult()
+	if e.tool != request.OrganizePDF {
+		e.clearResult()
+	}
 	e.pageStatus.Set(nil)
 	e.selected.Set(next)
 }
@@ -300,23 +312,6 @@ func (e *editor) toggle(page int) {
 		selection[page] = true
 	}
 	e.setSelected(selection)
-}
-
-func (e *editor) movePage(page, target int) {
-	order := e.order.GetUntracked()
-	from := slices.Index(order, page)
-	if from < 0 || target < 0 || target >= len(order) || target == from {
-		return
-	}
-	next := slices.Clone(order)
-	if from < target {
-		copy(next[from:target], order[from+1:target+1])
-	} else {
-		copy(next[target+1:from+1], order[target:from])
-	}
-	next[target] = page
-	e.clearResult()
-	e.order.Set(next)
 }
 
 func (e *editor) canGenerate() bool {
@@ -342,7 +337,7 @@ func (e *editor) canGenerate() bool {
 		return e.toolOptionsReady()
 	}
 	switch e.tool {
-	case request.SplitPDF, request.ReorderPDF:
+	case request.SplitPDF, request.OrganizePDF:
 		return true
 	default:
 		return len(e.selected.Get()) > 0
@@ -358,8 +353,9 @@ func (e *editor) startJob() {
 	switch e.tool {
 	case request.SplitPDF:
 		task.SplitPoints = slices.Sorted(maps.Keys(e.selected.GetUntracked()))
-	case request.ReorderPDF:
+	case request.OrganizePDF:
 		task.Order = e.order.GetUntracked()
+		task.PageRotations = e.pageRotations.GetUntracked()
 	default:
 		task.Pages = slices.Sorted(maps.Keys(e.selected.GetUntracked()))
 		task.Rotation = e.rotation.GetUntracked()

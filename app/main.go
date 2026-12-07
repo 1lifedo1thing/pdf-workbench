@@ -64,7 +64,7 @@ var toolCopyByID = map[request.Tool]toolCopy{
 	request.ExtractPDF:     {locales.ExtractTitle, locales.ExtractDescription, lucide.FileOutput},
 	request.DeletePDF:      {locales.DeleteTitle, locales.DeleteDescription, lucide.FileMinus},
 	request.RotatePDF:      {locales.RotateTitle, locales.RotateDescription, lucide.RotateCw},
-	request.ReorderPDF:     {locales.ReorderTitle, locales.ReorderDescription, lucide.ListOrdered},
+	request.OrganizePDF:    {locales.OrganizeTitle, locales.OrganizeDescription, lucide.ListOrdered},
 }
 
 //go:embed assets/BrandMark.png

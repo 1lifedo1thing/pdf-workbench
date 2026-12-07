@@ -30,6 +30,19 @@ func TestToolFavorites(t *testing.T) {
 	app.WaitFor("role:button Remove from favorites", 5*time.Second)
 }
 
+func TestLegacyReorderFavoriteOpensOrganizer(t *testing.T) {
+	app := nsgotest.Start(t, Root, nsgotest.Size(1280, 820), nsgotest.Storage(map[string]string{
+		languageKey: english, favoritesKey: `["rearrange-pdf-pages","merge-pdf","organize-pdf-pages"]`,
+	}))
+	app.WaitFor("text:Favorites", 5*time.Second)
+	app.WaitForGone("id:rearrange-pdf-pages", time.Second)
+	app.Press("id:organize-pdf-pages")
+	app.WaitFor("role:button Remove from favorites", 5*time.Second)
+	if got, _ := app.Storage().GetItem(favoritesKey); got != `["organize-pdf-pages","merge-pdf"]` {
+		t.Fatalf("saved favorites = %s", got)
+	}
+}
+
 func TestConvertedOutputPreview(t *testing.T) {
 	dir := t.TempDir()
 	input := filepath.Join(dir, "two-pages.pdf")

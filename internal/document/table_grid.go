@@ -161,10 +161,11 @@ func (grid tableGrid) collect(boxes []request.TextBox) [][]request.TableCell {
 		cells[r] = make([]request.TableCell, len(grid.x)-1)
 		for c := range cells[r] {
 			var lines []string
-			for _, row := range tableLines(group[r*(len(grid.x)-1)+c]) {
+			boxes := group[r*(len(grid.x)-1)+c]
+			for _, row := range tableLines(boxes) {
 				lines = append(lines, joinTableLine(row))
 			}
-			cells[r][c].Text = strings.Join(lines, "\n")
+			cells[r][c] = request.TableCell{Text: strings.Join(lines, "\n"), Confidence: cellConfidence(boxes)}
 			if len(lines) > 0 {
 				filled++
 			}
@@ -174,6 +175,16 @@ func (grid tableGrid) collect(boxes []request.TextBox) [][]request.TableCell {
 		return nil
 	}
 	return cells
+}
+
+func cellConfidence(boxes []request.TextBox) *uint8 {
+	var lowest *uint8
+	for _, box := range boxes {
+		if box.Confidence != nil && (lowest == nil || *box.Confidence < *lowest) {
+			lowest = box.Confidence
+		}
+	}
+	return lowest
 }
 
 func tableLines(boxes []request.TextBox) [][]request.TextBox {
@@ -250,7 +261,7 @@ func whitespaceTables(boxes []request.TextBox, page int, width, height float64) 
 				}
 				values := make([]request.TableCell, len(groups))
 				for col, group := range groups {
-					values[col].Text = joinTableLine(group)
+					values[col] = request.TableCell{Text: joinTableLine(group), Confidence: cellConfidence(group)}
 				}
 				cells = append(cells, values)
 			}

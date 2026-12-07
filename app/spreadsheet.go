@@ -27,6 +27,43 @@ type tableReview struct {
 	values    *core.Signal[int]
 }
 
+const reviewConfidenceThreshold = 80
+
+func needsOCRReview(cell request.TableCell) bool {
+	return cell.Confidence != nil && *cell.Confidence < reviewConfidenceThreshold
+}
+
+type tableCellPosition struct{ table, row, column int }
+
+func (r *tableReview) nextOCRCell() tableCellPosition {
+	r.layout.Get()
+	r.values.Get()
+	current := tableCellPosition{r.table.Get(), r.row.Get(), r.column.Get()}
+	included := r.included.Get()
+	first := tableCellPosition{table: -1}
+	for i, table := range r.detection.Tables {
+		if !included[i] {
+			continue
+		}
+		for row, cells := range table.Cells {
+			for col, cell := range cells {
+				if !needsOCRReview(cell) {
+					continue
+				}
+				at := tableCellPosition{i, row, col}
+				if i > current.table || (i == current.table &&
+					(row > current.row || (row == current.row && col > current.column))) {
+					return at
+				}
+				if first.table < 0 {
+					first = at
+				}
+			}
+		}
+	}
+	return first
+}
+
 func newTableReview(cx *core.Scope, detection request.TableDetection) *tableReview {
 	included := make([]bool, len(detection.Tables))
 	for i := range included {
@@ -186,9 +223,53 @@ func (e *editor) tableEditor(review *tableReview, compact bool) core.Node {
 	input := ui.Input{
 		TestID: "excel-cell", LabelFunc: func() string { return locales.EditCell(cx, cellRef(review.row.Get(), review.column.Get())) },
 		MaxLength: request.MaxCellLength, Disabled: disabled, Multiline: true,
-		Value:    func() string { return readCell().Text },
-		OnChange: func(text string) { editCell(func(cell *request.TableCell) { cell.Text = text }) },
+		Value: func() string { return readCell().Text },
+		OnChange: func(text string) {
+			editCell(func(cell *request.TableCell) {
+				if cell.Text != text {
+					cell.Text, cell.Confidence = text, nil
+				}
+			})
+		},
 	}
+	jump := e.editButton(locales.NextOcrCell, func() {
+		at := review.nextOCRCell()
+		if e.active.GetUntracked() != idle || at.table < 0 {
+			return
+		}
+		if review.table.GetUntracked() != at.table {
+			review.row.Set(0)
+			review.column.Set(0)
+			review.table.Set(at.table)
+		}
+		review.row.Set(at.row)
+		review.column.Set(at.column)
+		e.current.Set(review.detection.Tables[at.table].Region.Page)
+	})
+	jump.TestID = "excel-next-ocr-cell"
+	jump.Disabled = disabled
+	reviewed := e.editButton(locales.MarkOcrCellReviewed, func() {
+		if e.active.GetUntracked() == idle {
+			activeCell().Confidence = nil
+			review.values.Update(func(n int) int { return n + 1 })
+		}
+	})
+	reviewed.TestID = "excel-mark-ocr-reviewed"
+	reviewed.Disabled = disabled
+	ocrControls := core.View{Style: actionRow, Children: []core.Node{
+		core.Show{When: func() bool { return review.nextOCRCell().table >= 0 }, Then: func(*core.Scope) core.Node { return jump }},
+		core.Show{When: func() bool { return needsOCRReview(*readCell()) }, Then: func(*core.Scope) core.Node {
+			return core.View{Style: actionRow, Children: []core.Node{
+				core.Text{Role: core.RoleStatus, ContentFunc: func() string {
+					if confidence := readCell().Confidence; confidence != nil {
+						return locales.OcrCellConfidence(cx, int(*confidence))
+					}
+					return ""
+				}},
+				reviewed,
+			}}
+		}},
+	}}
 	asText := ui.Checkbox{
 		TestID: "excel-cell-as-text", TextFunc: func() string { return locales.ExportCellAsText(cx) }, Disabled: disabled,
 		Checked:  func() bool { return readCell().AsText },
@@ -231,13 +312,24 @@ func (e *editor) tableEditor(review *tableReview, compact bool) core.Node {
 				cell := e.editButton(func(*core.Scope) string {
 					text := strings.TrimSpace(strings.ReplaceAll(value(), "\n", " "))
 					if text == "" {
-						return label
+						text = label
 					}
 					short := []rune(text)
-					return string(short[:min(len(short), 22)])
+					text = string(short[:min(len(short), 22)])
+					if needsOCRReview(table.Cells[r][c]) {
+						return "⚠ " + text
+					}
+					return text
 				}, func() { review.row.Set(r); review.column.Set(c) })
 				cell.TestID = "excel-cell-" + label
-				cell.LabelFunc = func() string { return locales.EditCell(cx, label) }
+				cell.LabelFunc = func() string {
+					review.values.Get()
+					cell := table.Cells[r][c]
+					if needsOCRReview(cell) {
+						return locales.EditCell(cx, label) + " · " + locales.OcrCellConfidence(cx, int(*cell.Confidence))
+					}
+					return locales.EditCell(cx, label)
+				}
 				cell.Style = cell.Style.Merge(core.Style{FlexGrow: 1, FlexBasis: core.Pt(0), MinWidth: core.Pt(0)})
 				if r == row && c == col {
 					cell.Variant = ui.ButtonPrimary
@@ -300,6 +392,7 @@ func (e *editor) tableEditor(review *tableReview, compact bool) core.Node {
 			return locales.EditCell(cx, cellRef(review.row.Get(), review.column.Get()))
 		}, input),
 		asText,
+		ocrControls,
 		core.View{Style: actionRow, Children: []core.Node{addRow, removeRow, addColumn, removeColumn}},
 		browse,
 	}}

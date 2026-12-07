@@ -74,6 +74,7 @@ var Parameters = map[string][]string{
 	"ExcludedTable":              {"name"},
 	"UnrecognizedArea":           {"page", "x", "y"},
 	"EditCell":                   {"cell"},
+	"OcrCellConfidence":          {"score"},
 	"CellRange":                  {"start", "end", "rows", "columns"},
 }
 
@@ -113,6 +114,7 @@ type Translation struct {
 	ExcludedTable              func(name string) string
 	UnrecognizedArea           func(page int, x int, y int) string
 	EditCell                   func(cell string) string
+	OcrCellConfidence          func(score int) string
 	CellRange                  func(start string, end string, rows int, columns int) string
 }
 
@@ -161,8 +163,6 @@ const (
 	textDeleteDescription
 	textRotateTitle
 	textRotateDescription
-	textReorderTitle
-	textReorderDescription
 	textFilesHeading
 	textPagesHeading
 	textOrderHeading
@@ -174,7 +174,6 @@ const (
 	textChoosePages
 	textChooseDelete
 	textChooseRotate
-	textChooseReorder
 	textChooseSplits
 	textSplitEveryPage
 	textClearSplits
@@ -444,6 +443,15 @@ const (
 	textTableFromOCR
 	textUnrecognizedAreas
 	textExportCellAsText
+	textNextOcrCell
+	textMarkOcrCellReviewed
+	textOrganizeTitle
+	textOrganizeDescription
+	textChooseOrganize
+	textOrganizeRotateLeft
+	textOrganizeRotateRight
+	textOrganizeDelete
+	textOrganizeUndo
 	textPreviousRows
 	textNextRows
 	textPreviousColumns
@@ -499,8 +507,6 @@ var keyOfText = [numTexts]string{
 	"deleteDescription",
 	"rotateTitle",
 	"rotateDescription",
-	"reorderTitle",
-	"reorderDescription",
 	"filesHeading",
 	"pagesHeading",
 	"orderHeading",
@@ -512,7 +518,6 @@ var keyOfText = [numTexts]string{
 	"choosePages",
 	"chooseDelete",
 	"chooseRotate",
-	"chooseReorder",
 	"chooseSplits",
 	"splitEveryPage",
 	"clearSplits",
@@ -782,6 +787,15 @@ var keyOfText = [numTexts]string{
 	"tableFromOCR",
 	"unrecognizedAreas",
 	"exportCellAsText",
+	"nextOcrCell",
+	"markOcrCellReviewed",
+	"organizeTitle",
+	"organizeDescription",
+	"chooseOrganize",
+	"organizeRotateLeft",
+	"organizeRotateRight",
+	"organizeDelete",
+	"organizeUndo",
 	"previousRows",
 	"nextRows",
 	"previousColumns",
@@ -835,8 +849,6 @@ var textsZhHans = i18n.NewTexts(""+
 	"删除所选页面，保存其余页面。"+
 	"旋转页面"+
 	"顺时针旋转所选页面，即时预览方向。"+
-	"重排页面"+
-	"拖拽页面或使用按钮调整顺序。"+
 	"选择文件"+
 	"调整页面"+
 	"调整文件顺序"+
@@ -848,7 +860,6 @@ var textsZhHans = i18n.NewTexts(""+
 	"选择要提取的页面。"+
 	"选择要删除的页面，至少保留一页。"+
 	"选择页面和顺时针旋转角度。"+
-	"拖动把手或使用上移、下移按钮。触屏上请长按把手再拖动。"+
 	"在每段的最后一页后添加分割点。"+
 	"逐页拆分"+
 	"清除分割点"+
@@ -1118,6 +1129,15 @@ var textsZhHans = i18n.NewTexts(""+
 	"通过 OCR 识别"+
 	"以下页面或区域未找到表格"+
 	"将此单元格保留为文本"+
+	"下一个待核对"+
+	"标记为已核对"+
+	"整理页面"+
+	"在同一份 PDF 中重排、旋转和删除页面"+
+	"拖动把手或点上下箭头调整页序。勾选页面后可旋转或删除。"+
+	"向左旋转"+
+	"向右旋转"+
+	"删除所选页面"+
+	"撤销页面操作"+
 	"上一组行"+
 	"下一组行"+
 	"上一组列"+
@@ -1169,8 +1189,6 @@ var textsZhHans = i18n.NewTexts(""+
 		12,
 		51,
 		12,
-		42,
-		12,
 		12,
 		18,
 		15,
@@ -1181,7 +1199,6 @@ var textsZhHans = i18n.NewTexts(""+
 		27,
 		48,
 		39,
-		81,
 		45,
 		12,
 		15,
@@ -1451,6 +1468,15 @@ var textsZhHans = i18n.NewTexts(""+
 		17,
 		36,
 		30,
+		18,
+		18,
+		12,
+		50,
+		81,
+		12,
+		12,
+		18,
+		18,
 		12,
 		12,
 		12,
@@ -1504,8 +1530,6 @@ var textsEn = i18n.NewTexts(""+
 	"Remove selected pages and save the rest."+
 	"Rotate pages"+
 	"Turn selected pages clockwise and preview the change."+
-	"Reorder pages"+
-	"Drag pages or use buttons to change their order."+
 	"Choose files"+
 	"Adjust pages"+
 	"Adjust file order"+
@@ -1517,7 +1541,6 @@ var textsEn = i18n.NewTexts(""+
 	"Select the pages to include."+
 	"Select the pages to delete. Keep at least one page."+
 	"Select pages and choose the clockwise rotation."+
-	"Drag the handle or use Move up and Move down. On a touch screen, hold the handle before dragging."+
 	"Add a split after each page that should end a part."+
 	"Split into single pages"+
 	"Clear split points"+
@@ -1787,6 +1810,15 @@ var textsEn = i18n.NewTexts(""+
 	"Recognized with OCR"+
 	"No table found in these pages or areas"+
 	"Keep this cell as text"+
+	"Next cell to review"+
+	"Mark as reviewed"+
+	"Organize pages"+
+	"Reorder, rotate, and remove pages in one PDF"+
+	"Drag the handle or use the arrows to change page order. Select pages to rotate or delete them."+
+	"Rotate left"+
+	"Rotate right"+
+	"Delete selected pages"+
+	"Undo page edit"+
 	"Previous rows"+
 	"Next rows"+
 	"Previous columns"+
@@ -1837,8 +1869,6 @@ var textsEn = i18n.NewTexts(""+
 		40,
 		12,
 		53,
-		13,
-		48,
 		12,
 		12,
 		17,
@@ -1850,7 +1880,6 @@ var textsEn = i18n.NewTexts(""+
 		28,
 		51,
 		47,
-		97,
 		51,
 		23,
 		18,
@@ -2120,6 +2149,15 @@ var textsEn = i18n.NewTexts(""+
 		19,
 		38,
 		22,
+		19,
+		16,
+		14,
+		44,
+		94,
+		11,
+		12,
+		21,
+		14,
 		13,
 		9,
 		16,
@@ -2273,6 +2311,9 @@ func Supply(lang string, t Translation) {
 	}
 	if t.EditCell != nil {
 		s.EditCell = t.EditCell
+	}
+	if t.OcrCellConfidence != nil {
+		s.OcrCellConfidence = t.OcrCellConfidence
 	}
 	if t.CellRange != nil {
 		s.CellRange = t.CellRange
@@ -2621,20 +2662,6 @@ func RotateDescription(cx *core.Scope) string { return For(cx).RotateDescription
 // RotateDescription is the package's RotateDescription in the language of msgs.
 func (msgs Messages) RotateDescription() string { return msgs.text(textRotateDescription) }
 
-// ReorderTitle says "重排页面"
-// in the language the app shows under cx.
-func ReorderTitle(cx *core.Scope) string { return For(cx).ReorderTitle() }
-
-// ReorderTitle is the package's ReorderTitle in the language of msgs.
-func (msgs Messages) ReorderTitle() string { return msgs.text(textReorderTitle) }
-
-// ReorderDescription says "拖拽页面或使用按钮调整顺序。"
-// in the language the app shows under cx.
-func ReorderDescription(cx *core.Scope) string { return For(cx).ReorderDescription() }
-
-// ReorderDescription is the package's ReorderDescription in the language of msgs.
-func (msgs Messages) ReorderDescription() string { return msgs.text(textReorderDescription) }
-
 // FilesHeading says "选择文件"
 // in the language the app shows under cx.
 func FilesHeading(cx *core.Scope) string { return For(cx).FilesHeading() }
@@ -2839,13 +2866,6 @@ func ChooseRotate(cx *core.Scope) string { return For(cx).ChooseRotate() }
 
 // ChooseRotate is the package's ChooseRotate in the language of msgs.
 func (msgs Messages) ChooseRotate() string { return msgs.text(textChooseRotate) }
-
-// ChooseReorder says "拖动把手或使用上移、下移按钮。触屏上请长按把手再拖动。"
-// in the language the app shows under cx.
-func ChooseReorder(cx *core.Scope) string { return For(cx).ChooseReorder() }
-
-// ChooseReorder is the package's ChooseReorder in the language of msgs.
-func (msgs Messages) ChooseReorder() string { return msgs.text(textChooseReorder) }
 
 // ChooseSplits says "在每段的最后一页后添加分割点。"
 // in the language the app shows under cx.
@@ -5270,6 +5290,91 @@ func ExportCellAsText(cx *core.Scope) string { return For(cx).ExportCellAsText()
 
 // ExportCellAsText is the package's ExportCellAsText in the language of msgs.
 func (msgs Messages) ExportCellAsText() string { return msgs.text(textExportCellAsText) }
+
+// NextOcrCell says "下一个待核对"
+// in the language the app shows under cx.
+func NextOcrCell(cx *core.Scope) string { return For(cx).NextOcrCell() }
+
+// NextOcrCell is the package's NextOcrCell in the language of msgs.
+func (msgs Messages) NextOcrCell() string { return msgs.text(textNextOcrCell) }
+
+// MarkOcrCellReviewed says "标记为已核对"
+// in the language the app shows under cx.
+func MarkOcrCellReviewed(cx *core.Scope) string { return For(cx).MarkOcrCellReviewed() }
+
+// MarkOcrCellReviewed is the package's MarkOcrCellReviewed in the language of msgs.
+func (msgs Messages) MarkOcrCellReviewed() string { return msgs.text(textMarkOcrCellReviewed) }
+
+// OcrCellConfidence says "OCR 置信度较低 · {score, number}%"
+// in the language the app shows under cx.
+func OcrCellConfidence(cx *core.Scope, score int) string { return For(cx).OcrCellConfidence(score) }
+
+// OcrCellConfidence is the package's OcrCellConfidence in the language of msgs.
+func (msgs Messages) OcrCellConfidence(score int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.OcrCellConfidence(score))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].OcrCellConfidence; f != nil {
+			return f(score)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "OCR 置信度较低 · " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(score))) + "%"
+		case "en":
+			return "Low OCR confidence · " + i18n.FormatNumber("en", float64(score)) + "%"
+		}
+	}
+}
+
+// OrganizeTitle says "整理页面"
+// in the language the app shows under cx.
+func OrganizeTitle(cx *core.Scope) string { return For(cx).OrganizeTitle() }
+
+// OrganizeTitle is the package's OrganizeTitle in the language of msgs.
+func (msgs Messages) OrganizeTitle() string { return msgs.text(textOrganizeTitle) }
+
+// OrganizeDescription says "在同一份 PDF 中重排、旋转和删除页面"
+// in the language the app shows under cx.
+func OrganizeDescription(cx *core.Scope) string { return For(cx).OrganizeDescription() }
+
+// OrganizeDescription is the package's OrganizeDescription in the language of msgs.
+func (msgs Messages) OrganizeDescription() string { return msgs.text(textOrganizeDescription) }
+
+// ChooseOrganize says "拖动把手或点上下箭头调整页序。勾选页面后可旋转或删除。"
+// in the language the app shows under cx.
+func ChooseOrganize(cx *core.Scope) string { return For(cx).ChooseOrganize() }
+
+// ChooseOrganize is the package's ChooseOrganize in the language of msgs.
+func (msgs Messages) ChooseOrganize() string { return msgs.text(textChooseOrganize) }
+
+// OrganizeRotateLeft says "向左旋转"
+// in the language the app shows under cx.
+func OrganizeRotateLeft(cx *core.Scope) string { return For(cx).OrganizeRotateLeft() }
+
+// OrganizeRotateLeft is the package's OrganizeRotateLeft in the language of msgs.
+func (msgs Messages) OrganizeRotateLeft() string { return msgs.text(textOrganizeRotateLeft) }
+
+// OrganizeRotateRight says "向右旋转"
+// in the language the app shows under cx.
+func OrganizeRotateRight(cx *core.Scope) string { return For(cx).OrganizeRotateRight() }
+
+// OrganizeRotateRight is the package's OrganizeRotateRight in the language of msgs.
+func (msgs Messages) OrganizeRotateRight() string { return msgs.text(textOrganizeRotateRight) }
+
+// OrganizeDelete says "删除所选页面"
+// in the language the app shows under cx.
+func OrganizeDelete(cx *core.Scope) string { return For(cx).OrganizeDelete() }
+
+// OrganizeDelete is the package's OrganizeDelete in the language of msgs.
+func (msgs Messages) OrganizeDelete() string { return msgs.text(textOrganizeDelete) }
+
+// OrganizeUndo says "撤销页面操作"
+// in the language the app shows under cx.
+func OrganizeUndo(cx *core.Scope) string { return For(cx).OrganizeUndo() }
+
+// OrganizeUndo is the package's OrganizeUndo in the language of msgs.
+func (msgs Messages) OrganizeUndo() string { return msgs.text(textOrganizeUndo) }
 
 // PreviousRows says "上一组行"
 // in the language the app shows under cx.

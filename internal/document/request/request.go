@@ -17,6 +17,7 @@ const (
 	DeletePDF      Tool = "remove-pdf-pages"
 	RotatePDF      Tool = "rotate-pdf-pages"
 	ReorderPDF     Tool = "rearrange-pdf-pages"
+	OrganizePDF    Tool = "organize-pdf-pages"
 	CompressPDF    Tool = "compress-pdf"
 	WatermarkPDF   Tool = "add-watermark"
 	NumberPDF      Tool = "add-page-numbers"
@@ -43,7 +44,9 @@ const (
 )
 
 // Task uses one-based original page numbers. A split point is the last
-// original page in a segment. Order must be a permutation of the source.
+// original page in a segment. Order lists the source pages in export order.
+// ReorderPDF requires every page. OrganizePDF can retain a subset and rotate
+// retained pages clockwise using PageRotations keyed by original page number.
 type Task struct {
 	Tool   Tool            `json:"tool"`
 	Inputs []io.ReadSeeker `json:"-"`
@@ -52,6 +55,7 @@ type Task struct {
 	ImageInputs   []func() (io.ReadSeekCloser, error) `json:"-"`
 	Pages         []int                               `json:"pages,omitempty"`
 	Order         []int                               `json:"order,omitempty"`
+	PageRotations map[int]int                         `json:"pageRotations,omitempty"`
 	Rotation      int                                 `json:"rotation,omitempty"`
 	SplitPoints   []int                               `json:"splitPoints,omitempty"`
 	Lossless      bool                                `json:"lossless,omitempty"`
@@ -173,6 +177,8 @@ func (t Tool) Format() Format {
 		name = "rotated"
 	case ReorderPDF:
 		name = "reordered"
+	case OrganizePDF:
+		name = "organized"
 	case CompressPDF:
 		name = "compressed"
 	case WatermarkPDF:
@@ -233,7 +239,7 @@ func (t Tool) CheckInputs(n int) error {
 		return limits.CheckCount(n)
 	}
 	switch t {
-	case SplitPDF, ExtractPDF, DeletePDF, RotatePDF, ReorderPDF, CompressPDF, NumberPDF, CropPDF, MetadataPDF,
+	case SplitPDF, ExtractPDF, DeletePDF, RotatePDF, ReorderPDF, OrganizePDF, CompressPDF, NumberPDF, CropPDF, MetadataPDF,
 		ProtectPDF, UnlockPDF, InfoPDF, EmbeddedImages, PDFToText, SearchPDF, ResizePDF, NUpPDF, BookletPDF, HalvePDF,
 		FormFields, FillPDF, AnnotatePDF, RedactPDF, OCRPDF, PreviewImage, DetectTables:
 		if n == 1 {

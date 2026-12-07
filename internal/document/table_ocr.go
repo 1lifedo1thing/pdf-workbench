@@ -55,7 +55,7 @@ func readTableScan(ctx context.Context, engine ocr.Engine, scan *image.Gray, are
 func scanBox(word recognizedWord, offset image.Point) request.TextBox {
 	x, y := offset.X+word.x, offset.Y+word.y
 	return request.TextBox{Text: word.text, Left: float64(x), Top: float64(y), Right: float64(x + word.w),
-		Bottom: float64(y + word.h), WordStart: true}
+		Bottom: float64(y + word.h), WordStart: true, Confidence: word.confidence}
 }
 
 func tableInk(scan *image.Gray, cell image.Rectangle) image.Rectangle {

@@ -65,7 +65,7 @@ func availableToolGroups() []toolGroup {
 		case id == request.ProtectPDF || id == request.UnlockPDF || id == request.RedactPDF:
 			group = protect
 		case id == request.MergePDF || id == request.SplitPDF || id == request.ExtractPDF ||
-			id == request.DeletePDF || id == request.RotatePDF || id == request.ReorderPDF:
+			id == request.DeletePDF || id == request.RotatePDF || id == request.OrganizePDF:
 			group = organize
 		default:
 			group = edit
@@ -90,12 +90,25 @@ func newToolMenu(cx *core.Scope) toolMenu {
 		}
 	}
 	storage := cx.Storage()
+	saveFavorites := func(ids []request.Tool) {
+		if len(ids) == 0 {
+			storage.RemoveItem(favoritesKey)
+		} else if data, err := json.Marshal(ids); err == nil {
+			_ = storage.SetItem(favoritesKey, string(data))
+		}
+	}
 	var saved, initial []request.Tool
 	if value, ok := storage.GetItem(favoritesKey); ok && json.Unmarshal([]byte(value), &saved) == nil {
 		for _, id := range saved {
+			if id == request.ReorderPDF {
+				id = request.OrganizePDF
+			}
 			if available[id] && !slices.Contains(initial, id) {
 				initial = append(initial, id)
 			}
+		}
+		if !slices.Equal(saved, initial) {
+			saveFavorites(initial)
 		}
 	}
 	favorites := core.NewSignalFunc(cx, initial, slices.Equal)
@@ -110,11 +123,7 @@ func newToolMenu(cx *core.Scope) toolMenu {
 			next = append([]request.Tool{id}, next...)
 		}
 		favorites.Set(next)
-		if len(next) == 0 {
-			storage.RemoveItem(favoritesKey)
-		} else if data, err := json.Marshal(next); err == nil {
-			_ = storage.SetItem(favoritesKey, string(data))
-		}
+		saveFavorites(next)
 	}}
 }
 

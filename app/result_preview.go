@@ -18,7 +18,7 @@ func (e *editor) previewsOutput() bool {
 	_, importImage := e.tool.ImageImportKind()
 	_, exportImage := e.tool.ImageExportKind()
 	_, exportText := e.tool.TextExportKind()
-	return e.isConversion() || importImage || exportImage || exportText || e.tool == request.PDFToText
+	return e.isConversion() || importImage || exportImage || exportText || e.tool == request.PDFToText || e.tool == request.OrganizePDF
 }
 
 func (e *editor) loadResultPreview(out *output) {

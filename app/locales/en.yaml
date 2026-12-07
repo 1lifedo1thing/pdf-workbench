@@ -41,8 +41,6 @@ deleteTitle: Delete pages
 deleteDescription: Remove selected pages and save the rest.
 rotateTitle: Rotate pages
 rotateDescription: Turn selected pages clockwise and preview the change.
-reorderTitle: Reorder pages
-reorderDescription: Drag pages or use buttons to change their order.
 filesHeading: Choose files
 pagesHeading: Adjust pages
 orderHeading: Adjust file order
@@ -59,7 +57,6 @@ deselectPage: Deselect page {page, number}
 choosePages: Select the pages to include.
 chooseDelete: Select the pages to delete. Keep at least one page.
 chooseRotate: Select pages and choose the clockwise rotation.
-chooseReorder: Drag the handle or use Move up and Move down. On a touch screen, hold the handle before dragging.
 chooseSplits: Add a split after each page that should end a part.
 splitEveryPage: Split into single pages
 clearSplits: Clear split points
@@ -352,6 +349,16 @@ unrecognizedAreas: No table found in these pages or areas
 unrecognizedArea: "Page {page, number} · box at {x, number}%, {y, number}%"
 editCell: "Edit cell {cell}"
 exportCellAsText: Keep this cell as text
+nextOcrCell: Next cell to review
+markOcrCellReviewed: Mark as reviewed
+ocrCellConfidence: "Low OCR confidence · {score, number}%"
+organizeTitle: Organize pages
+organizeDescription: Reorder, rotate, and remove pages in one PDF
+chooseOrganize: Drag the handle or use the arrows to change page order. Select pages to rotate or delete them.
+organizeRotateLeft: Rotate left
+organizeRotateRight: Rotate right
+organizeDelete: Delete selected pages
+organizeUndo: Undo page edit
 previousRows: Previous rows
 nextRows: Next rows
 previousColumns: Previous columns

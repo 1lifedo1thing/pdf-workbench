@@ -85,7 +85,10 @@ func TestDetectPDFTables(t *testing.T) {
 	}
 
 	t.Run("multiple tables and blank cells", func(t *testing.T) {
-		check(t, runSample(t, input, request.Task{Tool: request.DetectTables}), ruled, unruled)
+		result := check(t, runSample(t, input, request.Task{Tool: request.DetectTables}), ruled, unruled)
+		if result.Tables[0].Cells[0][0].Confidence != nil {
+			t.Fatal("embedded text should have no OCR score")
+		}
 	})
 	t.Run("displayed coordinates with crop and rotation", func(t *testing.T) {
 		pdf := tableTestPDF("q 0 1 -1 0 300 0 cm\n"+tableContent+"\nQ", "/CropBox [6 12 278 300] /Rotate 90")
@@ -120,7 +123,26 @@ func TestDetectPDFTables(t *testing.T) {
 		if !result.Tables[0].OCR {
 			t.Fatal("expected the table to be marked as OCR")
 		}
+		if cell := result.Tables[0].Cells[0][0]; cell.Confidence == nil || *cell.Confidence > 100 {
+			t.Fatalf("recognized cell is missing a valid confidence score: %+v", cell)
+		}
 	})
+}
+
+func TestOCRCellUsesLowestWordConfidence(t *testing.T) {
+	tsv := "5\t1\t1\t1\t1\t1\t2\t2\t8\t8\t97.12\t你\n" +
+		"5\t1\t1\t1\t1\t2\t11\t2\t8\t8\t0.40\t好\n" +
+		"5\t1\t1\t1\t2\t1\t2\t23\t8\t8\t-1\tID\n"
+	words := readOCRWords(tsv, 40, 40)
+	if len(words) != 2 || words[0].text != "你好" {
+		t.Fatalf("unexpected OCR words %+v", words)
+	}
+	boxes := []request.TextBox{scanBox(words[0], image.Point{}), scanBox(words[1], image.Point{})}
+	cells := (tableGrid{x: []float64{0, 40}, y: []float64{0, 20, 40}}).collect(boxes)
+	if len(cells) != 2 || cells[0][0].Confidence == nil || *cells[0][0].Confidence != 0 ||
+		cells[1][0].Confidence != nil {
+		t.Fatalf("unexpected cell confidence %+v", cells)
+	}
 }
 
 func TestPDFTableDetectionScope(t *testing.T) {

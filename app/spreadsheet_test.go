@@ -89,3 +89,34 @@ func TestPDFToExcelWorkspace(t *testing.T) {
 	app.Press("id:generate-result")
 	app.WaitFor("id:excel-cell-A1", 15*time.Second)
 }
+
+func TestExcelReviewsLowConfidenceCells(t *testing.T) {
+	low, borderline := uint8(0), uint8(79)
+	app := nsgotest.Start(t, func(cx *core.Scope) core.Node {
+		prepareLanguage(cx)
+		e := newEditor(cx, request.PDFToExcel)
+		review := newTableReview(cx, request.TableDetection{Tables: []request.Table{
+			{Region: request.Region{Page: 1}, OCR: true, Cells: [][]request.TableCell{{
+				{Text: "Name"}, {Text: "12", Confidence: &low},
+			}}},
+			{Region: request.Region{Page: 2}, OCR: true, Cells: [][]request.TableCell{{
+				{Text: "34", Confidence: &borderline},
+			}}},
+		}})
+		e.tables.Set(review)
+		return e.tableWorkspace(true, nil)
+	}, nsgotest.Size(450, 900), nsgotest.Storage(map[string]string{languageKey: english}))
+	app.Press("id:excel-next-ocr-cell")
+	if got := app.Find("id:excel-cell").Text; got != "12" {
+		t.Fatalf("first OCR review cell = %q", got)
+	}
+	app.WaitFor("text:Low OCR confidence · 0%", time.Second)
+	app.Press("id:excel-mark-ocr-reviewed")
+	app.Press("id:excel-next-ocr-cell")
+	if got := app.Find("id:excel-cell").Text; got != "34" {
+		t.Fatalf("second OCR review cell = %q", got)
+	}
+	app.Clear("id:excel-cell")
+	app.Type("id:excel-cell", "35")
+	app.WaitForGone("id:excel-next-ocr-cell", time.Second)
+}

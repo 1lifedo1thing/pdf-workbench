@@ -25,6 +25,7 @@ import (
 type recognizedWord struct {
 	x, y, w, h int
 	text       string
+	confidence *uint8
 }
 
 func recognizePDF(ctx context.Context, task request.Task, dst io.Writer, module []byte) error {
@@ -135,6 +136,11 @@ func readOCRWords(tsv string, width, height int) []recognizedWord {
 			continue
 		}
 		lineKey := strings.Join(cells[1:5], "/")
+		var confidence *uint8
+		if score, err := strconv.ParseFloat(cells[10], 32); err == nil && score >= 0 && score <= 100 {
+			value := uint8(score)
+			confidence = &value
+		}
 		if len(words) > 0 && lineKey == previousLine {
 			previous := &words[len(words)-1]
 			gap := x - previous.x - previous.w
@@ -144,10 +150,13 @@ func readOCRWords(tsv string, width, height int) []recognizedWord {
 				previous.h = bottom - previous.y
 				previous.w = x + w - previous.x
 				previous.text += text
+				if confidence != nil && (previous.confidence == nil || *confidence < *previous.confidence) {
+					previous.confidence = confidence
+				}
 				continue
 			}
 		}
-		words = append(words, recognizedWord{x: x, y: y, w: w, h: h, text: text})
+		words = append(words, recognizedWord{x: x, y: y, w: w, h: h, text: text, confidence: confidence})
 		previousLine = lineKey
 	}
 	return words

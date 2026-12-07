@@ -17,8 +17,9 @@ const (
 )
 
 type TableCell struct {
-	Text   string
-	AsText bool `json:",omitempty"`
+	Text       string
+	AsText     bool   `json:",omitempty"`
+	Confidence *uint8 `json:",omitempty"`
 }
 
 type Table struct {
@@ -37,7 +38,8 @@ type TableDetection struct {
 type TextBox struct {
 	Text                     string
 	Left, Top, Right, Bottom float64
-	WordStart                bool `json:",omitempty"`
+	WordStart                bool   `json:",omitempty"`
+	Confidence               *uint8 `json:",omitempty"`
 }
 
 // TableBudget bounds the preview and workbook on both sides of the worker boundary.

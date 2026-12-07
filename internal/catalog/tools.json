@@ -429,16 +429,16 @@
     "acceptance": "用标注 A、B、C 的页面核对输出顺序、尺寸和方向。"
   },
   {
-    "id": "rearrange-pdf-pages",
-    "name": "PDF页面重排",
+    "id": "organize-pdf-pages",
+    "name": "整理页面",
     "categories": [
       "整理"
     ],
-    "source": "https://tools.pdf24.org/zh/rearrange-pdf-pages",
+    "source": "",
     "status": "available",
-    "capability": "rearrange-pdf-pages",
+    "capability": "organize-pdf-pages",
     "platformRequirement": "本地文件输入输出、页面缩略图",
-    "acceptance": "通过拖拽或按钮调整顺序，核对导出的页序。"
+    "acceptance": "在同一份文档中重排、旋转、删除和撤销，核对导出的页序和方向。"
   },
   {
     "id": "remove-pdf-pages",

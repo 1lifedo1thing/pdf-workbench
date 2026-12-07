@@ -3,6 +3,7 @@ package document
 import (
 	"archive/zip"
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -16,10 +17,45 @@ import (
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/types"
 
+	"pdfworkbench/internal/document/failure"
 	"pdfworkbench/internal/document/request"
 )
 
 const summaryDestination = "摘要"
+
+func TestOrganizePages(t *testing.T) {
+	var merged bytes.Buffer
+	if err := Merge(t.Context(), []io.ReadSeeker{
+		bytes.NewReader(navigationFixture(t, "A", true, false)),
+		bytes.NewReader(navigationFixture(t, "B", false, false)),
+	}, &merged); err != nil {
+		t.Fatal(err)
+	}
+	data := runSample(t, merged.Bytes(), request.Task{
+		Tool: request.OrganizePDF, Order: []int{3, 2}, PageRotations: map[int]int{3: 270, 2: 90},
+	})
+	assertPages(t, data, markedPage{"Page B", 400, 500, 270}, markedPage{"Page B", 400, 500, 90})
+	doc := readNavigationOutput(t, data)
+	assertOutline(t, doc, "A", 0, "Detail", 2, "B", 1)
+	assertNamedTarget(t, doc, summaryDestination, 2)
+	assertNamedTarget(t, doc, summaryDestination+" (2)", 1)
+	for _, tc := range []struct {
+		order []int
+		turns map[int]int
+		err   error
+	}{
+		{nil, nil, failure.KeepOnePage},
+		{[]int{2, 2}, nil, failure.InvalidOptions},
+		{[]int{2}, map[int]int{1: 90}, failure.InvalidOptions},
+		{[]int{2}, map[int]int{2: 45}, failure.InvalidOptions},
+	} {
+		task := request.Task{Tool: request.OrganizePDF, Order: tc.order, PageRotations: tc.turns,
+			Inputs: []io.ReadSeeker{bytes.NewReader(merged.Bytes())}}
+		if err := Run(t.Context(), task, io.Discard); !errors.Is(err, tc.err) {
+			t.Fatalf("organize %v with rotations %v = %v, want %v", tc.order, tc.turns, err, tc.err)
+		}
+	}
+}
 
 func TestMergeKeepsNamesAfterUnnamedInput(t *testing.T) {
 	var out bytes.Buffer

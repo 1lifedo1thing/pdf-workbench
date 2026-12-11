@@ -68,6 +68,9 @@ var Parameters = map[string][]string{
 	"PreviewMergeFile":           {"name"},
 	"CompressionSizes":           {"before", "after", "percent"},
 	"CompressionOriginal":        {"size"},
+	"SearchResult":               {"name", "page"},
+	"IndexedPDFCount":            {"count"},
+	"InvoiceFileCount":           {"count"},
 	"ProcessedPages":             {"done", "total"},
 	"ConversionProgress":         {"done", "total"},
 	"TableOnPage":                {"table", "page"},
@@ -108,6 +111,9 @@ type Translation struct {
 	PreviewMergeFile           func(name string) string
 	CompressionSizes           func(before string, after string, percent string) string
 	CompressionOriginal        func(size string) string
+	SearchResult               func(name string, page int) string
+	IndexedPDFCount            func(count int) string
+	InvoiceFileCount           func(count int) string
 	ProcessedPages             func(done string, total string) string
 	ConversionProgress         func(done string, total string) string
 	TableOnPage                func(table int, page int) string
@@ -360,6 +366,16 @@ const (
 	textRunSearch
 	textNoSearchHits
 	textSearchLimit
+	textSearchAnyTerms
+	textSearchLibraryHint
+	textSearchSomeFilesFailed
+	textSearchIndexFull
+	textSearchIndexSaveFailed
+	textClearSearchIndex
+	textInvoiceFileLimit
+	textInvoiceBatchFull
+	textExtractingInvoices
+	textExtractInvoices
 	textAnnotationKind
 	textAnnotationNote
 	textAnnotationRectangle
@@ -428,6 +444,9 @@ const (
 	textBackToInput
 	textPdfToExcelTitle
 	textPdfToExcelDescription
+	textInvoiceToExcelTitle
+	textInvoiceToExcelDescription
+	textInvoiceInputHint
 	textExcelTargetHint
 	textExcelOCRMode
 	textExcelAutoOCR
@@ -704,6 +723,16 @@ var keyOfText = [numTexts]string{
 	"runSearch",
 	"noSearchHits",
 	"searchLimit",
+	"searchAnyTerms",
+	"searchLibraryHint",
+	"searchSomeFilesFailed",
+	"searchIndexFull",
+	"searchIndexSaveFailed",
+	"clearSearchIndex",
+	"invoiceFileLimit",
+	"invoiceBatchFull",
+	"extractingInvoices",
+	"extractInvoices",
 	"annotationKind",
 	"annotationNote",
 	"annotationRectangle",
@@ -772,6 +801,9 @@ var keyOfText = [numTexts]string{
 	"backToInput",
 	"pdfToExcelTitle",
 	"pdfToExcelDescription",
+	"invoiceToExcelTitle",
+	"invoiceToExcelDescription",
+	"invoiceInputHint",
 	"excelTargetHint",
 	"excelOCRMode",
 	"excelAutoOCR",
@@ -997,7 +1029,7 @@ var textsZhHans = i18n.NewTexts(""+
 	"PDF 转文本"+
 	"将文档的已有文字层保存为 UTF-8 文本。"+
 	"搜索 PDF"+
-	"在当前 PDF 中查找文字并跳转到匹配页面。"+
+	"在本机的多份 PDF 中搜索文字，也可搜索扫描页。"+
 	"统一页面尺寸"+
 	"将页面等比缩放到 A4、Letter 或自定义尺寸。"+
 	"多页合一"+
@@ -1046,6 +1078,16 @@ var textsZhHans = i18n.NewTexts(""+
 	"查找"+
 	"未找到匹配文字。"+
 	"显示前 200 条匹配。"+
+	"匹配任一关键词"+
+	"空格表示同时包含，双引号搜索短语，-词排除关键词。扫描页会自动 OCR。文字索引只保存在当前设备。"+
+	"部分 PDF 无法建立索引。其余文件仍可搜索，可重新选择失败的文件。"+
+	"本机搜索索引已达到 64 MB 上限。清除索引后再添加 PDF。"+
+	"无法保存本机搜索索引。离开当前会话后，已建立的索引将不可用。"+
+	"清除本机搜索索引"+
+	"每个工作簿最多处理 100 份 PDF。离开此工具后可开始新批次。"+
+	"已选择 100 份 PDF，可生成工作簿或开始新批次。"+
+	"正在读取发票并核对金额…"+
+	"提取发票"+
 	"批注类型"+
 	"便签"+
 	"矩形"+
@@ -1114,6 +1156,9 @@ var textsZhHans = i18n.NewTexts(""+
 	"返回输入"+
 	"PDF 转 Excel"+
 	"从文字 PDF 和扫描件中提取可编辑的表格。"+
+	"发票转 Excel"+
+	"提取发票字段，标记金额核对问题，并在 Excel 中复核结果。"+
+	"最多可选择 100 份文字发票或扫描件。识别在本机完成，请对照原 PDF 复核标记项。"+
 	"可勾选指定页面，留空时识别全文。框选后，只识别所选区域。"+
 	"文字识别"+
 	"自动"+
@@ -1336,7 +1381,7 @@ var textsZhHans = i18n.NewTexts(""+
 		13,
 		52,
 		10,
-		56,
+		65,
 		18,
 		58,
 		12,
@@ -1385,6 +1430,16 @@ var textsZhHans = i18n.NewTexts(""+
 		6,
 		24,
 		26,
+		21,
+		137,
+		92,
+		74,
+		90,
+		24,
+		81,
+		63,
+		36,
+		12,
 		12,
 		6,
 		6,
@@ -1453,6 +1508,9 @@ var textsZhHans = i18n.NewTexts(""+
 		12,
 		13,
 		56,
+		15,
+		79,
+		109,
 		84,
 		12,
 		6,
@@ -1678,7 +1736,7 @@ var textsEn = i18n.NewTexts(""+
 	"PDF to Text"+
 	"Save the document's text layer as a UTF-8 text file."+
 	"Search PDF"+
-	"Find text in a PDF and jump to matching pages."+
+	"Search text across a local library of PDFs, including scanned pages."+
 	"Change Page Size"+
 	"Fit PDF pages onto A4, Letter, or a custom size."+
 	"Pages per Sheet"+
@@ -1727,6 +1785,16 @@ var textsEn = i18n.NewTexts(""+
 	"Find matches"+
 	"No matches found."+
 	"Showing the first 200 matches."+
+	"Match any included term"+
+	"Use spaces for AND, quotes for phrases, and -word to exclude. Scanned pages are OCRed. The text index stays on this device."+
+	"Some PDFs could not be indexed. Search the remaining files or reselect those PDFs."+
+	"The local search index reached its 64 MB limit. Clear it before adding more PDFs."+
+	"The local search index could not be saved. Search works until you leave this session."+
+	"Clear local search index"+
+	"Each workbook supports up to 100 PDFs. Leave the tool to start another batch."+
+	"100 PDFs selected. Generate the workbook or start a new batch."+
+	"Reading invoices and checking totals…"+
+	"Extract invoices"+
 	"Annotation type"+
 	"Note"+
 	"Rectangle"+
@@ -1795,6 +1863,9 @@ var textsEn = i18n.NewTexts(""+
 	"Back to input"+
 	"PDF to Excel"+
 	"Extract editable tables from text and scanned PDFs."+
+	"Invoice to Excel"+
+	"Extract invoice fields, flag arithmetic issues, and review the results in Excel."+
+	"Select up to 100 text or scanned invoices. Recognition runs locally; review flagged fields against the source PDFs."+
 	"Select pages or leave them unselected to scan the whole PDF. If you draw boxes, only those areas are scanned."+
 	"Text recognition"+
 	"Automatic"+
@@ -2017,7 +2088,7 @@ var textsEn = i18n.NewTexts(""+
 		11,
 		52,
 		10,
-		46,
+		68,
 		16,
 		48,
 		15,
@@ -2066,6 +2137,16 @@ var textsEn = i18n.NewTexts(""+
 		12,
 		17,
 		30,
+		23,
+		123,
+		82,
+		81,
+		85,
+		24,
+		77,
+		62,
+		39,
+		16,
 		15,
 		4,
 		9,
@@ -2134,6 +2215,9 @@ var textsEn = i18n.NewTexts(""+
 		13,
 		12,
 		51,
+		16,
+		80,
+		115,
 		109,
 		16,
 		9,
@@ -2293,6 +2377,15 @@ func Supply(lang string, t Translation) {
 	}
 	if t.CompressionOriginal != nil {
 		s.CompressionOriginal = t.CompressionOriginal
+	}
+	if t.SearchResult != nil {
+		s.SearchResult = t.SearchResult
+	}
+	if t.IndexedPDFCount != nil {
+		s.IndexedPDFCount = t.IndexedPDFCount
+	}
+	if t.InvoiceFileCount != nil {
+		s.InvoiceFileCount = t.InvoiceFileCount
 	}
 	if t.ProcessedPages != nil {
 		s.ProcessedPages = t.ProcessedPages
@@ -4221,7 +4314,7 @@ func SearchPDFTitle(cx *core.Scope) string { return For(cx).SearchPDFTitle() }
 // SearchPDFTitle is the package's SearchPDFTitle in the language of msgs.
 func (msgs Messages) SearchPDFTitle() string { return msgs.text(textSearchPDFTitle) }
 
-// SearchPDFDescription says "在当前 PDF 中查找文字并跳转到匹配页面。"
+// SearchPDFDescription says "在本机的多份 PDF 中搜索文字，也可搜索扫描页。"
 // in the language the app shows under cx.
 func SearchPDFDescription(cx *core.Scope) string { return For(cx).SearchPDFDescription() }
 
@@ -4563,6 +4656,162 @@ func SearchLimit(cx *core.Scope) string { return For(cx).SearchLimit() }
 
 // SearchLimit is the package's SearchLimit in the language of msgs.
 func (msgs Messages) SearchLimit() string { return msgs.text(textSearchLimit) }
+
+// SearchAnyTerms says "匹配任一关键词"
+// in the language the app shows under cx.
+func SearchAnyTerms(cx *core.Scope) string { return For(cx).SearchAnyTerms() }
+
+// SearchAnyTerms is the package's SearchAnyTerms in the language of msgs.
+func (msgs Messages) SearchAnyTerms() string { return msgs.text(textSearchAnyTerms) }
+
+// SearchLibraryHint says "空格表示同时包含，双引号搜索短语，-词排除关键词。扫描页会自动 OCR。文字索引只保存在当前设备。"
+// in the language the app shows under cx.
+func SearchLibraryHint(cx *core.Scope) string { return For(cx).SearchLibraryHint() }
+
+// SearchLibraryHint is the package's SearchLibraryHint in the language of msgs.
+func (msgs Messages) SearchLibraryHint() string { return msgs.text(textSearchLibraryHint) }
+
+// SearchResult says "{name} · 第 {page, number} 页"
+// in the language the app shows under cx.
+func SearchResult(cx *core.Scope, name string, page int) string {
+	return For(cx).SearchResult(name, page)
+}
+
+// SearchResult is the package's SearchResult in the language of msgs.
+func (msgs Messages) SearchResult(name string, page int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.SearchResult(name, page))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].SearchResult; f != nil {
+			return f(name, page)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return msgs.arg(name) + " · 第 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(page))) + " 页"
+		case "en":
+			return name + " · Page " + i18n.FormatNumber("en", float64(page))
+		}
+	}
+}
+
+// IndexedPDFCount says "已索引 {count, number} 份 PDF"
+// in the language the app shows under cx.
+func IndexedPDFCount(cx *core.Scope, count int) string { return For(cx).IndexedPDFCount(count) }
+
+// IndexedPDFCount is the package's IndexedPDFCount in the language of msgs.
+func (msgs Messages) IndexedPDFCount(count int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.IndexedPDFCount(count))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].IndexedPDFCount; f != nil {
+			return f(count)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "已索引 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(count))) + " 份 PDF"
+		case "en":
+			var b strings.Builder
+			switch i18n.Cardinal("en", float64(count)) {
+			case i18n.One:
+				b.WriteString(i18n.FormatNumber("en", float64(count)))
+				b.WriteString(" PDF indexed")
+			default:
+				b.WriteString(i18n.FormatNumber("en", float64(count)))
+				b.WriteString(" PDFs indexed")
+			}
+			return b.String()
+		}
+	}
+}
+
+// SearchSomeFilesFailed says "部分 PDF 无法建立索引。其余文件仍可搜索，可重新选择失败的文件。"
+// in the language the app shows under cx.
+func SearchSomeFilesFailed(cx *core.Scope) string { return For(cx).SearchSomeFilesFailed() }
+
+// SearchSomeFilesFailed is the package's SearchSomeFilesFailed in the language of msgs.
+func (msgs Messages) SearchSomeFilesFailed() string { return msgs.text(textSearchSomeFilesFailed) }
+
+// SearchIndexFull says "本机搜索索引已达到 64 MB 上限。清除索引后再添加 PDF。"
+// in the language the app shows under cx.
+func SearchIndexFull(cx *core.Scope) string { return For(cx).SearchIndexFull() }
+
+// SearchIndexFull is the package's SearchIndexFull in the language of msgs.
+func (msgs Messages) SearchIndexFull() string { return msgs.text(textSearchIndexFull) }
+
+// SearchIndexSaveFailed says "无法保存本机搜索索引。离开当前会话后，已建立的索引将不可用。"
+// in the language the app shows under cx.
+func SearchIndexSaveFailed(cx *core.Scope) string { return For(cx).SearchIndexSaveFailed() }
+
+// SearchIndexSaveFailed is the package's SearchIndexSaveFailed in the language of msgs.
+func (msgs Messages) SearchIndexSaveFailed() string { return msgs.text(textSearchIndexSaveFailed) }
+
+// ClearSearchIndex says "清除本机搜索索引"
+// in the language the app shows under cx.
+func ClearSearchIndex(cx *core.Scope) string { return For(cx).ClearSearchIndex() }
+
+// ClearSearchIndex is the package's ClearSearchIndex in the language of msgs.
+func (msgs Messages) ClearSearchIndex() string { return msgs.text(textClearSearchIndex) }
+
+// InvoiceFileCount says "已选择 {count, number} 份发票 PDF"
+// in the language the app shows under cx.
+func InvoiceFileCount(cx *core.Scope, count int) string { return For(cx).InvoiceFileCount(count) }
+
+// InvoiceFileCount is the package's InvoiceFileCount in the language of msgs.
+func (msgs Messages) InvoiceFileCount(count int) string {
+	if i18n.IsPseudo(msgs.lang) {
+		return i18n.Pseudo(msgs.lang, Messages{lang: Source, mark: true}.InvoiceFileCount(count))
+	}
+	for lang := msgs.lang; ; lang = i18n.Parent(lang) {
+		if f := supplied[lang].InvoiceFileCount; f != nil {
+			return f(count)
+		}
+		switch lang {
+		case "", "zh-Hans":
+			return "已选择 " + msgs.arg(i18n.FormatNumber("zh-Hans", float64(count))) + " 份发票 PDF"
+		case "en":
+			var b strings.Builder
+			switch i18n.Cardinal("en", float64(count)) {
+			case i18n.One:
+				b.WriteString(i18n.FormatNumber("en", float64(count)))
+				b.WriteString(" invoice PDF selected")
+			default:
+				b.WriteString(i18n.FormatNumber("en", float64(count)))
+				b.WriteString(" invoice PDFs selected")
+			}
+			return b.String()
+		}
+	}
+}
+
+// InvoiceFileLimit says "每个工作簿最多处理 100 份 PDF。离开此工具后可开始新批次。"
+// in the language the app shows under cx.
+func InvoiceFileLimit(cx *core.Scope) string { return For(cx).InvoiceFileLimit() }
+
+// InvoiceFileLimit is the package's InvoiceFileLimit in the language of msgs.
+func (msgs Messages) InvoiceFileLimit() string { return msgs.text(textInvoiceFileLimit) }
+
+// InvoiceBatchFull says "已选择 100 份 PDF，可生成工作簿或开始新批次。"
+// in the language the app shows under cx.
+func InvoiceBatchFull(cx *core.Scope) string { return For(cx).InvoiceBatchFull() }
+
+// InvoiceBatchFull is the package's InvoiceBatchFull in the language of msgs.
+func (msgs Messages) InvoiceBatchFull() string { return msgs.text(textInvoiceBatchFull) }
+
+// ExtractingInvoices says "正在读取发票并核对金额…"
+// in the language the app shows under cx.
+func ExtractingInvoices(cx *core.Scope) string { return For(cx).ExtractingInvoices() }
+
+// ExtractingInvoices is the package's ExtractingInvoices in the language of msgs.
+func (msgs Messages) ExtractingInvoices() string { return msgs.text(textExtractingInvoices) }
+
+// ExtractInvoices says "提取发票"
+// in the language the app shows under cx.
+func ExtractInvoices(cx *core.Scope) string { return For(cx).ExtractInvoices() }
+
+// ExtractInvoices is the package's ExtractInvoices in the language of msgs.
+func (msgs Messages) ExtractInvoices() string { return msgs.text(textExtractInvoices) }
 
 // AnnotationKind says "批注类型"
 // in the language the app shows under cx.
@@ -5095,6 +5344,29 @@ func PdfToExcelDescription(cx *core.Scope) string { return For(cx).PdfToExcelDes
 
 // PdfToExcelDescription is the package's PdfToExcelDescription in the language of msgs.
 func (msgs Messages) PdfToExcelDescription() string { return msgs.text(textPdfToExcelDescription) }
+
+// InvoiceToExcelTitle says "发票转 Excel"
+// in the language the app shows under cx.
+func InvoiceToExcelTitle(cx *core.Scope) string { return For(cx).InvoiceToExcelTitle() }
+
+// InvoiceToExcelTitle is the package's InvoiceToExcelTitle in the language of msgs.
+func (msgs Messages) InvoiceToExcelTitle() string { return msgs.text(textInvoiceToExcelTitle) }
+
+// InvoiceToExcelDescription says "提取发票字段，标记金额核对问题，并在 Excel 中复核结果。"
+// in the language the app shows under cx.
+func InvoiceToExcelDescription(cx *core.Scope) string { return For(cx).InvoiceToExcelDescription() }
+
+// InvoiceToExcelDescription is the package's InvoiceToExcelDescription in the language of msgs.
+func (msgs Messages) InvoiceToExcelDescription() string {
+	return msgs.text(textInvoiceToExcelDescription)
+}
+
+// InvoiceInputHint says "最多可选择 100 份文字发票或扫描件。识别在本机完成，请对照原 PDF 复核标记项。"
+// in the language the app shows under cx.
+func InvoiceInputHint(cx *core.Scope) string { return For(cx).InvoiceInputHint() }
+
+// InvoiceInputHint is the package's InvoiceInputHint in the language of msgs.
+func (msgs Messages) InvoiceInputHint() string { return msgs.text(textInvoiceInputHint) }
 
 // ExcelTargetHint says "可勾选指定页面，留空时识别全文。框选后，只识别所选区域。"
 // in the language the app shows under cx.

@@ -104,7 +104,7 @@ class ImageArchive {
 }
 
 
-function extractPDFText(pdf, inputs, index) {
+function extractPDFText(pdf, inputs) {
   if (inputs.length !== 1) throw imageExportError("invalidOptions");
   const count = pdf.open(inputs[0]);
   if (count < 1) throw imageExportError("invalidPDF");
@@ -119,8 +119,7 @@ function extractPDFText(pdf, inputs, index) {
     if (length > 16 * 1024 * 1024) throw imageExportError("imageTooLarge");
   }
   if (!hasText) throw imageExportError("noText");
-  const content = index ? JSON.stringify(pages) : pages.join("\n\f\n");
-  const result = new TextEncoder().encode(content).buffer;
-  return { result, name: index ? "result.json" : "text.txt", mime: index ? "application/json" : "text/plain;charset=utf-8",
+  const result = new TextEncoder().encode(pages.join("\n\f\n")).buffer;
+  return { result, name: "text.txt", mime: "text/plain;charset=utf-8",
     originalUsed: false, originalBytes: 0, outputBytes: 0 };
 }

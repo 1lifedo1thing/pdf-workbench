@@ -7,8 +7,10 @@ import (
 )
 
 const (
-	PDFToExcel   Tool = "pdf-to-excel"
-	DetectTables Tool = "detect-pdf-tables"
+	PDFToExcel      Tool = "pdf-to-excel"
+	InvoiceToExcel  Tool = "invoice-to-excel"
+	DetectTables    Tool = "detect-pdf-tables"
+	MaxInvoiceFiles      = 100
 
 	MaxTableColumns = 16384
 	MaxTableCells   = 100_000

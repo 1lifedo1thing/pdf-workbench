@@ -74,6 +74,8 @@ func Generate(ctx context.Context, task request.Task, dst io.Writer, reset func(
 		return result, detectPDFTables(ctx, task, dst, module)
 	case request.PDFToExcel:
 		return result, exportSpreadsheet(ctx, task, dst)
+	case request.InvoiceToExcel:
+		return result, exportInvoices(ctx, task, dst, module)
 	case request.OCRPDF:
 		return result, recognizePDF(ctx, task, dst, module)
 	case request.RedactPDF:

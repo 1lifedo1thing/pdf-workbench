@@ -211,7 +211,7 @@ embeddedImagesDescription: "Save the images embedded in PDF pages as a ZIP."
 pdfToTextTitle: "PDF to Text"
 pdfToTextDescription: "Save the document's text layer as a UTF-8 text file."
 searchPDFTitle: "Search PDF"
-searchPDFDescription: "Find text in a PDF and jump to matching pages."
+searchPDFDescription: "Search text across a local library of PDFs, including scanned pages."
 resizePDFTitle: "Change Page Size"
 resizePDFDescription: "Fit PDF pages onto A4, Letter, or a custom size."
 nUpTitle: "Pages per Sheet"
@@ -260,6 +260,19 @@ saveText: "Save text file"
 runSearch: "Find matches"
 noSearchHits: "No matches found."
 searchLimit: "Showing the first 200 matches."
+searchAnyTerms: "Match any included term"
+searchLibraryHint: "Use spaces for AND, quotes for phrases, and -word to exclude. Scanned pages are OCRed. The text index stays on this device."
+searchResult: "{name} · Page {page, number}"
+indexedPDFCount: "{count, plural, one {# PDF indexed} other {# PDFs indexed}}"
+searchSomeFilesFailed: "Some PDFs could not be indexed. Search the remaining files or reselect those PDFs."
+searchIndexFull: "The local search index reached its 64 MB limit. Clear it before adding more PDFs."
+searchIndexSaveFailed: "The local search index could not be saved. Search works until you leave this session."
+clearSearchIndex: "Clear local search index"
+invoiceFileCount: "{count, plural, one {# invoice PDF selected} other {# invoice PDFs selected}}"
+invoiceFileLimit: "Each workbook supports up to 100 PDFs. Leave the tool to start another batch."
+invoiceBatchFull: "100 PDFs selected. Generate the workbook or start a new batch."
+extractingInvoices: "Reading invoices and checking totals…"
+extractInvoices: "Extract invoices"
 annotationKind: "Annotation type"
 annotationNote: "Note"
 annotationRectangle: "Rectangle"
@@ -330,6 +343,9 @@ resultPreview: Result preview
 backToInput: Back to input
 pdfToExcelTitle: PDF to Excel
 pdfToExcelDescription: Extract editable tables from text and scanned PDFs.
+invoiceToExcelTitle: Invoice to Excel
+invoiceToExcelDescription: Extract invoice fields, flag arithmetic issues, and review the results in Excel.
+invoiceInputHint: Select up to 100 text or scanned invoices. Recognition runs locally; review flagged fields against the source PDFs.
 excelTargetHint: Select pages or leave them unselected to scan the whole PDF. If you draw boxes, only those areas are scanned.
 excelOCRMode: Text recognition
 excelAutoOCR: Automatic

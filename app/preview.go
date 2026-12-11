@@ -60,7 +60,7 @@ type previewSession struct {
 	detailAge    []previewRequest
 }
 
-func newPreviewSession(e *editor, file core.File, output *output) *previewSession {
+func newPreviewSession(e *editor, file core.File, output *output, startPage int) *previewSession {
 	ctx, stop := context.WithCancel(e.lifetime)
 	p := &previewSession{
 		editor: e, file: file, output: output, stop: stop, closed: make(chan struct{}), requests: make(chan previewRequest, 1),
@@ -68,11 +68,11 @@ func newPreviewSession(e *editor, file core.File, output *output) *previewSessio
 		ready: core.NewSignal(e.cx, false), failure: core.NewSignalFunc[message](e.cx, nil, nil),
 		revision: core.NewSignal(e.cx, 0), thumbnails: make(map[int]renderedPage), details: make(map[previewRequest]renderedPage),
 	}
-	go p.run(ctx)
+	go p.run(ctx, startPage)
 	return p
 }
 
-func (p *previewSession) run(ctx context.Context) {
+func (p *previewSession) run(ctx context.Context, startPage int) {
 	defer close(p.closed)
 	var source previewSource
 	var count int
@@ -93,18 +93,19 @@ func (p *previewSession) run(ctx context.Context) {
 			p.ready.Set(true)
 			return
 		}
-		if e := p.editor; len(e.order.GetUntracked()) != count {
+		e := p.editor
+		if len(e.order.GetUntracked()) != count {
 			order := make([]int, count)
 			for i := range order {
 				order[i] = i + 1
 			}
-			e.current.Set(1)
 			e.order.Set(order)
 			if e.tool != request.MergePDF {
 				e.selected.Set(map[int]bool{})
 				e.clearResult()
 			}
 		}
+		e.current.Set(min(max(1, startPage), count))
 		p.ready.Set(true)
 	})
 
@@ -160,7 +161,7 @@ func (p *previewSession) restart() {
 	if p.output != nil {
 		p.editor.loadResultPreview(p.output)
 	} else {
-		p.editor.loadPreview(p.file)
+		p.editor.loadPreview(p.file, p.editor.current.GetUntracked())
 	}
 }
 

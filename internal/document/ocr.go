@@ -93,11 +93,11 @@ func recognizePDF(ctx context.Context, task request.Task, dst io.Writer, module 
 				grayscale = grayscale[:length]
 				gray := &image.Gray{Pix: grayscale, Stride: width, Rect: image.Rect(0, 0, width, height)}
 				draw.Draw(gray, gray.Bounds(), pixels, bounds.Min, draw.Src)
-				tsv, err := engine.Recognize(ctx, gray.Pix, bounds.Dx(), bounds.Dy(), dpi)
+				recognized, err := ocr.RecognizeBest(ctx, engine, gray, dpi)
 				if err != nil {
 					return err
 				}
-				words := readOCRWords(tsv, bounds.Dx(), bounds.Dy())
+				words := readPageOCRWords(recognized, bounds.Dx(), bounds.Dy())
 				if len(words) == 0 {
 					return nil
 				}
@@ -116,6 +116,19 @@ func recognizePDF(ctx context.Context, task request.Task, dst io.Writer, module 
 		return failure.OCRNoResult
 	}
 	return api.Write(ctx, src, dst, conf)
+}
+
+func readPageOCRWords(recognized ocr.Recognition, width, height int) []recognizedWord {
+	words := readOCRWords(recognized.TSV, width, height)
+	mapped := words[:0]
+	for _, word := range words {
+		box := recognized.SourceBounds(image.Rect(word.x, word.y, word.x+word.w, word.y+word.h))
+		if !box.Empty() {
+			word.x, word.y, word.w, word.h = box.Min.X, box.Min.Y, box.Dx(), box.Dy()
+			mapped = append(mapped, word)
+		}
+	}
+	return mapped
 }
 
 func readOCRWords(tsv string, width, height int) []recognizedWord {

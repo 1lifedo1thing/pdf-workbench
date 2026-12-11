@@ -35,6 +35,7 @@ var toolCopyByID = map[request.Tool]toolCopy{
 	request.InfoPDF:        {locales.InfoTitle, locales.InfoDescription, lucide.Info},
 	request.EmbeddedImages: {locales.EmbeddedImagesTitle, locales.EmbeddedImagesDescription, lucide.Images},
 	request.PDFToExcel:     {locales.PdfToExcelTitle, locales.PdfToExcelDescription, lucide.Sheet},
+	request.InvoiceToExcel: {locales.InvoiceToExcelTitle, locales.InvoiceToExcelDescription, lucide.Receipt},
 	request.PDFToText:      {locales.PdfToTextTitle, locales.PdfToTextDescription, lucide.FileText},
 	request.SearchPDF:      {locales.SearchPDFTitle, locales.SearchPDFDescription, lucide.Search},
 	request.ResizePDF:      {locales.ResizePDFTitle, locales.ResizePDFDescription, lucide.Scaling},

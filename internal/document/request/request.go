@@ -72,6 +72,8 @@ type Task struct {
 	ForceOCR      bool                                `json:"forceOCR,omitempty"`
 	Tables        []Table                             `json:"tables,omitempty"`
 	OCRLanguage   string                              `json:"ocrLanguage,omitempty"`
+	FileNames     []string                            `json:"fileNames,omitempty"`
+	Language      string                              `json:"language,omitempty"`
 	Conversion    *Conversion                         `json:"conversion,omitempty"`
 	PreviewSide   int                                 `json:"previewSide,omitempty"`
 	Progress      func(done, total int)               `json:"-"`
@@ -152,6 +154,8 @@ func (t Tool) Format() Format {
 	switch t {
 	case PDFToExcel:
 		return Format{"tables.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
+	case InvoiceToExcel:
+		return Format{"invoices.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
 	case PreviewImage:
 		return Format{"preview.jpg", "image/jpeg"}
 	case "pdf-to-html":
@@ -233,6 +237,9 @@ func (t Tool) CheckInputs(n int) error {
 		return nil
 	}
 	if t == PDFToExcel && n == 0 {
+		return nil
+	}
+	if t == InvoiceToExcel && n >= 1 && n <= MaxInvoiceFiles {
 		return nil
 	}
 	if t == MergePDF {

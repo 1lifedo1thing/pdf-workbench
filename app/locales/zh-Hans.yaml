@@ -211,7 +211,7 @@ embeddedImagesDescription: "将页面内嵌的图片导出为 ZIP。"
 pdfToTextTitle: "PDF 转文本"
 pdfToTextDescription: "将文档的已有文字层保存为 UTF-8 文本。"
 searchPDFTitle: "搜索 PDF"
-searchPDFDescription: "在当前 PDF 中查找文字并跳转到匹配页面。"
+searchPDFDescription: "在本机的多份 PDF 中搜索文字，也可搜索扫描页。"
 resizePDFTitle: "统一页面尺寸"
 resizePDFDescription: "将页面等比缩放到 A4、Letter 或自定义尺寸。"
 nUpTitle: "多页合一"
@@ -260,6 +260,19 @@ saveText: "保存文本"
 runSearch: "查找"
 noSearchHits: "未找到匹配文字。"
 searchLimit: "显示前 200 条匹配。"
+searchAnyTerms: "匹配任一关键词"
+searchLibraryHint: "空格表示同时包含，双引号搜索短语，-词排除关键词。扫描页会自动 OCR。文字索引只保存在当前设备。"
+searchResult: "{name} · 第 {page, number} 页"
+indexedPDFCount: "已索引 {count, number} 份 PDF"
+searchSomeFilesFailed: "部分 PDF 无法建立索引。其余文件仍可搜索，可重新选择失败的文件。"
+searchIndexFull: "本机搜索索引已达到 64 MB 上限。清除索引后再添加 PDF。"
+searchIndexSaveFailed: "无法保存本机搜索索引。离开当前会话后，已建立的索引将不可用。"
+clearSearchIndex: "清除本机搜索索引"
+invoiceFileCount: "已选择 {count, number} 份发票 PDF"
+invoiceFileLimit: "每个工作簿最多处理 100 份 PDF。离开此工具后可开始新批次。"
+invoiceBatchFull: 已选择 100 份 PDF，可生成工作簿或开始新批次。
+extractingInvoices: "正在读取发票并核对金额…"
+extractInvoices: "提取发票"
 annotationKind: "批注类型"
 annotationNote: "便签"
 annotationRectangle: "矩形"
@@ -330,6 +343,9 @@ resultPreview: 结果预览
 backToInput: 返回输入
 pdfToExcelTitle: PDF 转 Excel
 pdfToExcelDescription: 从文字 PDF 和扫描件中提取可编辑的表格。
+invoiceToExcelTitle: 发票转 Excel
+invoiceToExcelDescription: 提取发票字段，标记金额核对问题，并在 Excel 中复核结果。
+invoiceInputHint: 最多可选择 100 份文字发票或扫描件。识别在本机完成，请对照原 PDF 复核标记项。
 excelTargetHint: 可勾选指定页面，留空时识别全文。框选后，只识别所选区域。
 excelOCRMode: 文字识别
 excelAutoOCR: 自动

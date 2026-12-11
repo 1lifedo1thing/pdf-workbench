@@ -15,21 +15,55 @@ import (
 )
 
 type browserContent struct {
-	pdf    js.Value
-	count  int
-	pixels []byte
+	pdf           js.Value
+	count         int
+	pixels        []byte
+	closeDocument bool
 }
 
-func openContentDocument(ctx context.Context, src io.ReadSeeker, size int64, module []byte) (contentDocument, error) {
+func openContentDocument(ctx context.Context, src io.ReadSeeker, size int64, module []byte) (_ contentDocument, err error) {
+	defer catchBrowserPDF(&err)
 	content := js.Global().Get("pdfContent")
 	if content.IsUndefined() {
 		return preview.OpenForExport(ctx, src, size, module)
 	}
-	return &browserContent{pdf: content.Get("pdf"), count: content.Get("count").Int()}, nil
+	pdf := content.Get("pdf")
+	if count := content.Get("count"); !count.IsUndefined() {
+		return &browserContent{pdf: pdf, count: count.Int()}, nil
+	}
+	// A batch reuses PDFium while transferring one input document at a time.
+	if size <= 0 || size > 0xffffffff {
+		return nil, failure.InvalidPDF
+	}
+	input := js.Global().Get("Uint8Array").New(size)
+	chunk := make([]byte, 64<<10)
+	for offset := int64(0); offset < size; {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		part := chunk[:min(int64(len(chunk)), size-offset)]
+		if _, err := io.ReadFull(src, part); err != nil {
+			return nil, failure.ReadInput
+		}
+		end := offset + int64(len(part))
+		js.CopyBytesToJS(input.Call("subarray", offset, end), part)
+		offset = end
+	}
+	count := pdf.Call("open", input.Get("buffer")).Int()
+	if count == 0 {
+		pdf.Call("close")
+		return nil, failure.InvalidPDF
+	}
+	return &browserContent{pdf: pdf, count: count, closeDocument: true}, nil
 }
 
 func (d *browserContent) PageCount() int { return d.count }
-func (*browserContent) Close()           {} // The task Worker owns the PDFium instance.
+
+func (d *browserContent) Close() {
+	if d.closeDocument {
+		d.pdf.Call("close")
+	}
+}
 
 func (d *browserContent) PageSize(page int) (width, height float64, err error) {
 	defer catchBrowserPDF(&err)

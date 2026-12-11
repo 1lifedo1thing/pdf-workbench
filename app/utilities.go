@@ -16,7 +16,7 @@ import (
 )
 
 func (e *editor) standaloneUtility() bool {
-	return e.tool == request.ProtectPDF || e.tool == request.UnlockPDF || e.tool == request.InfoPDF || e.isConversion()
+	return e.tool == request.ProtectPDF || e.tool == request.UnlockPDF || e.tool == request.InfoPDF || e.tool == request.InvoiceToExcel || e.isConversion()
 }
 
 func (e *editor) utilityWorkspace(compact bool) core.Node {
@@ -73,6 +73,8 @@ func (e *editor) utilitySettings() []core.Node {
 		return []core.Node{e.formPanel()}
 	case request.SearchPDF:
 		return []core.Node{e.searchPanel(nil)}
+	case request.InvoiceToExcel:
+		return []core.Node{e.utilityHint(locales.InvoiceInputHint), e.ocrLanguageControl()}
 	case request.AnnotatePDF, request.RedactPDF:
 		return e.regionSettings()
 	case request.PDFToExcel:
@@ -218,57 +220,85 @@ func (e *editor) formPanel() core.Node {
 }
 
 type searchHit struct {
-	page    int
-	snippet string
+	document indexedSearchPDF
+	page     int
+	snippet  string
 }
 
-func searchPages(pages []string, query string, maxHits int) []searchHit {
-	query = strings.Map(unicode.ToLower, strings.TrimSpace(query))
-	if query == "" {
+func searchDocuments(docs []indexedSearchPDF, queryText string, anyMode bool, maxHits int) []searchHit {
+	query := parseSearchQuery(queryText)
+	if len(query.include) == 0 || maxHits <= 0 {
 		return nil
 	}
+	query.include = deduplicateTerms(query.include)
+	query.exclude = deduplicateTerms(query.exclude)
 	var matches []searchHit
-	for i, page := range pages {
-		if page == "" {
-			continue
-		}
-		folded := strings.Map(unicode.ToLower, page)
-		start, chars := 0, 0
-		var runes []rune
-		for len(matches) < maxHits {
-			offset := strings.Index(folded[start:], query)
-			if offset < 0 {
-				break
+	for _, doc := range docs {
+		for i, page := range doc.Pages {
+			if page == "" {
+				continue
 			}
-			chars += utf8.RuneCountInString(folded[start : start+offset])
-			if runes == nil {
-				runes = []rune(page)
+			folded := strings.Map(unicode.ToLower, page)
+			positions := make([]int, 0, len(query.include))
+			matched, excluded := 0, false
+			for _, term := range query.include {
+				if offset := strings.Index(folded, term); offset >= 0 {
+					matched++
+					positions = append(positions, offset)
+				} else if !anyMode {
+					break
+				}
 			}
-			length := utf8.RuneCountInString(query)
-			left, right := max(0, chars-28), min(len(runes), chars+length+40)
-			context := strings.Join(strings.Fields(string(runes[left:right])), " ")
-			matches = append(matches, searchHit{page: i + 1, snippet: context})
-			start += offset + len(query)
-			chars += length
-		}
-		if len(matches) >= maxHits {
-			break
+			if anyMode && matched == 0 || !anyMode && matched != len(query.include) {
+				continue
+			}
+			for _, term := range query.exclude {
+				if strings.Contains(folded, term) {
+					excluded = true
+					break
+				}
+			}
+			if excluded {
+				continue
+			}
+			slices.Sort(positions)
+			start := utf8.RuneCountInString(folded[:positions[0]])
+			runes := []rune(page)
+			left, right := max(0, start-28), min(len(runes), start+40)
+			matches = append(matches, searchHit{document: doc, page: i + 1,
+				snippet: strings.Join(strings.Fields(string(runes[left:right])), " ")})
+			if len(matches) >= maxHits {
+				return matches
+			}
 		}
 	}
 	return matches
 }
 
+func deduplicateTerms(terms []string) []string {
+	seen := make(map[string]bool, len(terms))
+	unique := terms[:0]
+	for _, term := range terms {
+		if !seen[term] {
+			seen[term] = true
+			unique = append(unique, term)
+		}
+	}
+	return unique
+}
+
 func (e *editor) searchPanel(openPreview func()) core.Node {
 	const maxHits = 200
 	return e.analysisPanel(func(view *core.Scope, data analysisData) core.Node {
-		if len(data.pages) == 0 {
+		if len(data.search) == 0 {
 			return nil
 		}
 		hits := core.NewSignalFunc[[]searchHit](view, nil, nil)
 		searched := core.NewSignal(view, false)
+		anyMode := core.NewSignal(view, false)
 		run := func() {
 			query := e.options.GetUntracked().search
-			hits.Set(searchPages(data.pages, query, maxHits))
+			hits.Set(searchDocuments(data.search, query, anyMode.GetUntracked(), maxHits))
 			searched.Set(true)
 		}
 		field := ui.Input{TestID: "search-query", PlaceholderFunc: func() string { return locales.SearchPDFTitle(e.cx) },
@@ -283,18 +313,29 @@ func (e *editor) searchPanel(openPreview func()) core.Node {
 					return nil
 				}
 				if len(matches) == 0 {
-					return e.utilityHint(locales.NoSearchHits)
+					children := []core.Node{e.utilityHint(locales.NoSearchHits)}
+					if data.notice != nil {
+						children = append(children, e.utilityHint(data.notice))
+					}
+					return core.View{Style: core.Style{Gap: 6}, Children: children}
 				}
-				rows := make([]core.Node, 0, len(matches)+1)
+				rows := make([]core.Node, 0, len(matches)+2)
 				if len(matches) == maxHits {
 					rows = append(rows, e.utilityHint(locales.SearchLimit))
 				}
+				if data.notice != nil {
+					rows = append(rows, e.utilityHint(data.notice))
+				}
 				for _, match := range matches {
 					rows = append(rows, ui.FormRow{
-						TitleFunc:  func() string { return locales.Page(e.cx, match.page) },
+						TitleFunc:  func() string { return locales.SearchResult(e.cx, match.document.Name, match.page) },
 						DetailFunc: func() string { return match.snippet },
+						Disabled:   func() bool { return !match.document.HasFile },
 						OnPress: func() {
-							e.current.Set(match.page)
+							if !match.document.HasFile {
+								return
+							}
+							e.loadPreview(match.document.File, match.page)
 							if openPreview != nil {
 								openPreview()
 							}
@@ -303,6 +344,12 @@ func (e *editor) searchPanel(openPreview func()) core.Node {
 				}
 				return core.View{Style: core.Style{Gap: 4}, Children: rows}
 			}),
+			core.View{Style: core.Style{Gap: 6}, Children: []core.Node{
+				ui.Checkbox{TestID: "search-any-terms", TextFunc: func() string { return locales.SearchAnyTerms(e.cx) },
+					Checked: anyMode.Get, OnChange: anyMode.Set},
+				e.utilityHint(locales.SearchLibraryHint),
+				button(e.cx, locales.ClearSearchIndex, true, e.clearIndexedSearch),
+			}},
 		}}
 	})
 }

@@ -764,7 +764,7 @@
     "status": "available",
     "capability": "search-pdf",
     "platformRequirement": "文件输入输出",
-    "acceptance": "查找已有文字层，点击匹配项跳转到对应页。"
+    "acceptance": "批量选择 PDF，搜索文字层和扫描 OCR，核对文件、页码与查询语法；点击当前已选择的文件结果跳转到对应页。"
   },
   {
     "id": "validate-pdfa",
@@ -1209,6 +1209,19 @@
     "capability": "export-from-pdf",
     "platformRequirement": "文件输入输出",
     "acceptance": "识别文字和扫描表格，修改单元格后导出 XLSX，核对工作表顺序、行列与单元格类型。"
+  },
+  {
+    "id": "invoice-to-excel",
+    "name": "发票转Excel",
+    "categories": [
+      "经常使用的",
+      "从PDF转换"
+    ],
+    "source": "https://github.com/dgh19981102-max/pdf-toolkit",
+    "status": "available",
+    "capability": "invoice-to-excel",
+    "platformRequirement": "文件输入输出、内置OCR",
+    "acceptance": "批量提取发票字段，核对明细、税额与价税合计，并在待复核工作表中检查异常。"
   },
   {
     "id": "pdf-to-jpg",

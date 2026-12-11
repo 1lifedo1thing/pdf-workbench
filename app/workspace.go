@@ -12,7 +12,9 @@ import (
 
 func (e *editor) workspace(compact bool, openPreview func()) core.Node {
 	cx := e.cx
-	hasFiles := core.NewMemo(cx, func() bool { return len(e.files.Get()) > 0 })
+	hasFiles := core.NewMemo(cx, func() bool {
+		return len(e.files.Get()) > 0 || e.tool == request.SearchPDF && len(e.analysis.Get().search) > 0
+	})
 	return core.Dynamic(func(_ *core.Scope) core.Node {
 		var content core.Node
 		switch {
@@ -57,6 +59,12 @@ func (e *editor) fileIntake(compact bool) core.Node {
 	} else if e.tool == request.MergePDF {
 		hint = locales.ChooseFiles
 		action = locales.AddPDF
+	} else if e.tool == request.SearchPDF {
+		hint = locales.SearchLibraryHint
+		action = locales.AddPDF
+	} else if e.tool == request.InvoiceToExcel {
+		hint = locales.InvoiceInputHint
+		action = locales.AddPDF
 	} else if e.isImageImport() {
 		hint, action = locales.ChooseImages, locales.AddImages
 	}
@@ -90,6 +98,12 @@ func (e *editor) documentFile(compact bool) core.Node {
 	}
 	fileName := func() string {
 		files := e.files.Get()
+		if e.tool == request.SearchPDF {
+			return locales.IndexedPDFCount(cx, len(e.analysis.Get().search))
+		}
+		if e.tool == request.InvoiceToExcel {
+			return locales.InvoiceFileCount(cx, len(files))
+		}
 		if len(files) == 0 {
 			return ""
 		}

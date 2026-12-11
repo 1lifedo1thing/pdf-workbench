@@ -80,7 +80,7 @@ func defaultToolOptions() toolOptions {
 func (e *editor) hasToolSettings() bool {
 	switch e.settingsTool() {
 	case request.CompressPDF, request.WatermarkPDF, request.NumberPDF, request.CropPDF, request.MetadataPDF, request.ImagesToPDF, request.PDFToImages,
-		request.ProtectPDF, request.UnlockPDF, request.EmbeddedImages, request.PDFToText, request.SearchPDF, request.ResizePDF,
+		request.ProtectPDF, request.UnlockPDF, request.EmbeddedImages, request.PDFToText, request.SearchPDF, request.InvoiceToExcel, request.ResizePDF,
 		request.NUpPDF, request.BookletPDF, request.HalvePDF, request.FillPDF, request.AnnotatePDF, request.RedactPDF, request.OCRPDF, request.PDFToExcel:
 		return true
 	}
@@ -142,6 +142,8 @@ func (e *editor) applyToolOptions(task *request.Task) {
 		task.ForceOCR = o.forceOCR
 		fallthrough
 	case request.OCRPDF:
+		task.OCRLanguage = o.ocrLanguage
+	case request.InvoiceToExcel:
 		task.OCRLanguage = o.ocrLanguage
 	case request.CompressPDF:
 		task.Lossless = o.lossless

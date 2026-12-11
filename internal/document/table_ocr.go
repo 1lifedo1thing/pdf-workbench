@@ -16,12 +16,12 @@ import (
 // grids also present the occupied cells as compact lines, where sparse entries
 // such as a single digit are less likely to be dropped by page segmentation.
 func readTableScan(ctx context.Context, engine ocr.Engine, scan *image.Gray, area image.Rectangle, grids []tableGrid, dpi int) ([]request.TextBox, error) {
-	tsv, err := engine.Recognize(ctx, scan.Pix, scan.Rect.Dx(), scan.Rect.Dy(), dpi)
+	recognized, err := ocr.RecognizeBest(ctx, engine, scan, dpi)
 	if err != nil {
 		return nil, err
 	}
 	boxes := make([]request.TextBox, 0)
-	for _, word := range readOCRWords(tsv, scan.Rect.Dx(), scan.Rect.Dy()) {
+	for _, word := range readPageOCRWords(recognized, scan.Rect.Dx(), scan.Rect.Dy()) {
 		boxes = append(boxes, scanBox(word, area.Min))
 	}
 

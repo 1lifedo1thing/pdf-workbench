@@ -153,6 +153,7 @@
         </div>
         <p>Use PDF to Excel to extract tables from text PDFs or English and Simplified Chinese scans. Select pages, draw boxes around tables, or scan the whole document. Review and edit cells before saving the XLSX. Each detected table has its own worksheet, including tables that continue on another page.</p>
         <p>For scans with low-confidence cells, choose Next cell to review. Check the source page, then edit the value or choose Mark as reviewed.</p>
+        <p>Invoice to Excel reads batches of digital invoices and scans, extracts fields and item rows, and creates Summary, Items, and Review worksheets. Formulas flag item arithmetic and subtotal, tax, and total mismatches. Compare extracted values with the source PDFs.</p>
         <p>Browse pages of an exported image ZIP before saving. Back to input returns to your settings, and Result preview reopens the generated file.</p>
         <p class="notice">Planned formats include DOC, PPT, XLS, PUB, HEIC, SVG, OFD, UDF, and PostScript, plus PDF export to DOCX, PPTX, ODT, ODS, ODP, and SVG.</p>
       </section>
@@ -222,10 +223,11 @@
         <ul>
           <li>Protect or unlock a PDF with a known password. Document Information shows page dimensions, fonts, and encryption status.</li>
           <li>Extract embedded images, export page text, or search for text and jump to a matching page.</li>
+          <li>Search PDF builds a local text index for multiple PDFs, including OCR from scans. Queries support all terms, phrases, exclusions, or any included term. Clear the index in the tool.</li>
           <li>Resize pages, arrange two or four pages per sheet, create booklets, or split scanned spreads in half.</li>
           <li>Fill existing AcroForm fields or place notes, rectangles, and highlights.</li>
           <li>Permanent redaction rebuilds each page from the processed pixels. The result contains page images.</li>
-          <li>OCR adds a searchable text layer to scans in Simplified Chinese, English, or both. The models are bundled with the app.</li>
+          <li>OCR adds a searchable text layer to scans in Simplified Chinese, English, or both. It tries to deskew pages and retries low-confidence recognition with image enhancement. The models are bundled with the app.</li>
         </ul>
       </section>
 

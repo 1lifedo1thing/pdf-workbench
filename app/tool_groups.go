@@ -56,7 +56,7 @@ func availableToolGroups() []toolGroup {
 		switch {
 		case convert || imageImport:
 			group = importPDF
-		case imageExport || textExport || id == request.PDFToText || id == request.PDFToExcel || id == request.EmbeddedImages:
+		case imageExport || textExport || id == request.PDFToText || id == request.PDFToExcel || id == request.InvoiceToExcel || id == request.EmbeddedImages:
 			group = exportPDF
 		case id == request.InfoPDF || id == request.SearchPDF:
 			group = inspect

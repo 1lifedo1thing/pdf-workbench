@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/i18n"
 	"github.com/nsgo-dev/nsgo/icons/lucide"
 	"github.com/nsgo-dev/nsgo/ui"
 
@@ -103,6 +104,9 @@ func newEditor(cx *core.Scope, tool request.Tool) *editor {
 		e.pageRotations = core.NewSignalFunc[map[int]int](cx, nil, nil)
 		e.pageHistory = core.NewSignalFunc[[]pageEdit](cx, nil, nil)
 	}
+	if tool == request.SearchPDF {
+		e.loadSearchLibrary(nil)
+	}
 	cx.Cleanup(func() {
 		if e.analysisCancel != nil {
 			e.analysisCancel()
@@ -123,18 +127,21 @@ func newEditor(cx *core.Scope, tool request.Tool) *editor {
 type analysisData struct {
 	loading bool
 	err     message
+	notice  message
 	info    *request.PDFInfo
-	pages   []string
+	search  []indexedSearchPDF
 	fields  []request.FormField
 }
 
-func (e *editor) loadAnalysis(file core.File) {
+func (e *editor) loadAnalysis(files []core.File) {
+	if e.tool == request.SearchPDF {
+		e.loadSearchLibrary(files)
+		return
+	}
 	var tool request.Tool
 	switch e.tool {
 	case request.InfoPDF, request.MetadataPDF:
 		tool = request.InfoPDF
-	case request.SearchPDF:
-		tool = request.SearchPDF
 	case request.FillPDF:
 		tool = request.FormFields
 	default:
@@ -147,14 +154,12 @@ func (e *editor) loadAnalysis(file core.File) {
 	e.analysisCancel = cancel
 	e.analysis.Set(analysisData{loading: true})
 	go func() {
-		out, err := generate(ctx, ctx, e.cache, []core.File{file}, request.Task{Tool: tool})
+		out, err := generate(ctx, ctx, e.cache, files, request.Task{Tool: tool})
 		var result analysisData
 		if err == nil && out != nil {
 			switch tool {
 			case request.InfoPDF:
 				err = json.Unmarshal(out.save.Data, &result.info)
-			case request.SearchPDF:
-				err = json.Unmarshal(out.save.Data, &result.pages)
 			case request.FormFields:
 				err = json.Unmarshal(out.save.Data, &result.fields)
 			}
@@ -213,7 +218,7 @@ func (e *editor) pick() {
 		return
 	}
 	kind, imageImport := e.tool.ImageImportKind()
-	multiple := e.tool == request.MergePDF || imageImport
+	multiple := e.tool == request.MergePDF || e.tool == request.SearchPDF || e.tool == request.InvoiceToExcel || imageImport
 	e.fileStatus.Set(nil)
 	e.active.Set(picking)
 	types := []string{"application/pdf", ".pdf"}
@@ -238,17 +243,24 @@ func (e *editor) pick() {
 			return
 		}
 		previous := e.files.GetUntracked()
+		if e.tool == request.InvoiceToExcel && len(previous)+len(picked) > request.MaxInvoiceFiles {
+			release(picked)
+			e.fileStatus.Set(locales.InvoiceFileLimit)
+			return
+		}
 		next := picked
 		if multiple {
 			next = append(slices.Clone(previous), picked...)
 		}
 		e.clearResult()
 		e.files.Set(next)
-		if len(picked) == core.MaxPicked {
+		if e.tool == request.InvoiceToExcel && len(next) >= request.MaxInvoiceFiles {
+			e.fileStatus.Set(locales.InvoiceBatchFull)
+		} else if len(picked) == core.MaxPicked {
 			switch {
 			case imageImport:
 				e.fileStatus.Set(locales.ImagePickerBatch)
-			case e.tool == request.MergePDF:
+			case e.tool == request.MergePDF || e.tool == request.SearchPDF:
 				e.fileStatus.Set(locales.PdfPickerBatch)
 			}
 		}
@@ -271,10 +283,12 @@ func (e *editor) pick() {
 				e.updateOptions(func(o *toolOptions) { o.sheet = "" })
 			}
 			if !e.standaloneUtility() {
-				e.loadPreview(next[0])
+				e.loadPreview(next[0], 1)
 			}
-			e.loadAnalysis(next[0])
+			e.loadAnalysis(next)
 			release(previous)
+		} else if e.tool == request.SearchPDF {
+			e.loadAnalysis(next)
 		}
 	})
 }
@@ -284,12 +298,12 @@ func (e *editor) changeFiles(next []core.File) {
 	e.files.Set(next)
 }
 
-func (e *editor) loadPreview(file core.File) {
+func (e *editor) loadPreview(file core.File, page int) {
 	old := e.preview.GetUntracked()
 	if old != nil {
 		old.stop()
 	}
-	e.preview.Set(newPreviewSession(e, file, nil))
+	e.preview.Set(newPreviewSession(e, file, nil, page))
 }
 
 func (e *editor) setSelected(next map[int]bool) {
@@ -325,6 +339,9 @@ func (e *editor) canGenerate() bool {
 		return len(e.files.Get()) > 0
 	}
 	if e.standaloneUtility() {
+		if e.tool == request.InvoiceToExcel {
+			return len(e.files.Get()) > 0 && e.toolOptionsReady()
+		}
 		return e.tool != request.InfoPDF && len(e.files.Get()) == 1 && e.toolOptionsReady()
 	}
 	if e.tool == request.SearchPDF {
@@ -361,6 +378,13 @@ func (e *editor) startJob() {
 		task.Rotation = e.rotation.GetUntracked()
 	}
 	files := e.files.GetUntracked()
+	if e.tool == request.InvoiceToExcel {
+		task.FileNames = make([]string, len(files))
+		task.Language = i18n.Language(e.cx)
+		for i, file := range files {
+			task.FileNames[i] = file.Name
+		}
+	}
 	e.applyToolOptions(&task)
 	if e.tool == request.PDFToExcel {
 		task.Tool = request.DetectTables
@@ -381,6 +405,8 @@ func (e *editor) startJob() {
 	busy, cancelled, complete := message(locales.Generating), message(locales.TaskCancelled), message(locales.TaskComplete)
 	if e.tool == request.PDFToExcel {
 		busy = locales.DetectingTables
+	} else if e.tool == request.InvoiceToExcel {
+		busy = locales.ExtractingInvoices
 	}
 	if e.tool == request.MergePDF {
 		busy, cancelled, complete = locales.Merging, locales.MergeCancelled, locales.MergeComplete
@@ -472,6 +498,8 @@ func (e *editor) pickButton(compact bool) ui.Button {
 			return locales.PickDocument(cx)
 		case e.tool == request.MergePDF:
 			return locales.AddPDF(cx)
+		case e.tool == request.SearchPDF || e.tool == request.InvoiceToExcel:
+			return locales.AddPDF(cx)
 		case e.isImageImport():
 			return locales.AddImages(cx)
 		case len(e.files.Get()) == 0:
@@ -497,7 +525,7 @@ func (e *editor) selectMergeFile(index int) {
 	e.mergeIndex.Set(index)
 	e.order.Set(nil)
 	e.current.Set(1)
-	e.loadPreview(files[index])
+	e.loadPreview(files[index], 1)
 }
 
 func (e *editor) mergeFiles(files []core.File, openPreview func()) core.Node {
@@ -599,6 +627,8 @@ func (e *editor) resultControls(compact bool) core.Node {
 		generateText, saveText = locales.GenerateZIP, locales.SaveZIP
 	case request.PDFToExcel:
 		generateText, saveText = locales.DetectTables, locales.SaveExcel
+	case request.InvoiceToExcel:
+		generateText, saveText = locales.ExtractInvoices, locales.SaveExcel
 	case request.PDFToText:
 		generateText, saveText = locales.ExtractText, locales.SaveText
 	}

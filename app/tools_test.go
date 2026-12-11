@@ -3,9 +3,11 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"image"
 	"image/png"
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -14,6 +16,7 @@ import (
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/nsgotest"
 	"github.com/pdfcpu/pdfcpu/pkg/api"
+	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
 )
 
 func TestNewToolWorkspaces(t *testing.T) {
@@ -102,16 +105,34 @@ func TestNewToolWorkspaces(t *testing.T) {
 
 func TestSearchAndRedactionWorkspaces(t *testing.T) {
 	t.Run("search", func(t *testing.T) {
+		input, err := os.ReadFile("../testdata/A.pdf")
+		if err != nil {
+			t.Fatal(err)
+		}
+		conf := model.NewDefaultConfiguration()
+		conf.Offline = true
+		var combined bytes.Buffer
+		inputs := []io.ReadSeeker{bytes.NewReader(input), bytes.NewReader(input)}
+		if err := api.MergeRaw(t.Context(), inputs, &combined, false, conf); err != nil {
+			t.Fatal(err)
+		}
+		path := filepath.Join(t.TempDir(), "multi.pdf")
+		if err := os.WriteFile(path, combined.Bytes(), 0o600); err != nil {
+			t.Fatal(err)
+		}
 		app := nsgotest.Start(t, Root, nsgotest.Size(1280, 820), nsgotest.Storage(map[string]string{languageKey: english}))
 		app.PickFiles = func(nsgotest.FilePick) []core.File {
-			return []core.File{{Name: "A.pdf", Path: "../testdata/A.pdf"}}
+			return []core.File{{Name: "multi.pdf", Path: path}}
 		}
 		app.Press("id:search-pdf")
 		app.Press("id:pick-pdf")
 		app.WaitFor("id:search-query", 15*time.Second)
 		app.Type("id:search-query", "page a")
 		app.Press("role:button Find matches")
-		app.WaitFor("text:Page A", 5*time.Second)
+		app.WaitFor("role:button multi.pdf · Page 2", 5*time.Second)
+		app.WaitFor("role:button multi.pdf · Page 2 >> text:Page A", 5*time.Second)
+		app.Press("role:button multi.pdf · Page 2")
+		app.WaitFor("text:2 / 2", 5*time.Second)
 	})
 
 	t.Run("redact", func(t *testing.T) {

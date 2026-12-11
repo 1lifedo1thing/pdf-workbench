@@ -49,9 +49,11 @@ self.onmessage = async ({ data: task }) => {
     const directImage = new Map([["pdf-to-jpg", "jpeg"], ["pdf-to-png", "png"], ["pdf-to-tiff", "tiff"]]).get(options.tool);
     const imageExport = options.tool === "pdf-to-images" || directImage !== undefined;
     const tiff = imageExport && (directImage ?? options.export?.Kind) === "tiff";
-    const goPDFContent = ["redact-pdf", "ocr-pdf", "detect-pdf-tables", "pdf-to-html", "pdf-to-markdown", "pdf-to-rtf", "pdf-to-epub"].includes(options.tool) || tiff;
+    const invoices = options.tool === "invoice-to-excel";
+    const lazyOCR = invoices || options.tool === "detect-pdf-tables" || options.tool === "search-pdf";
+    const goPDFContent = lazyOCR || ["redact-pdf", "ocr-pdf", "pdf-to-html", "pdf-to-markdown", "pdf-to-rtf", "pdf-to-epub"].includes(options.tool) || tiff;
     const exportImages = imageExport && !tiff;
-    const exportText = options.tool === "pdf-to-txt" || options.tool === "search-pdf";
+    const exportText = options.tool === "pdf-to-txt";
     let pdfium;
     if (exportImages || exportText || goPDFContent) {
       const response = await fetch("./__PDFIUM_WASM__");
@@ -63,7 +65,9 @@ self.onmessage = async ({ data: task }) => {
             ? await WebAssembly.compileStreaming(response)
             : await WebAssembly.compile(await response.arrayBuffer());
           const pdf = await browserPDFium(module, { useCanvas: exportImages });
-          if (goPDFContent) {
+          if (invoices) {
+            self.pdfContent = { pdf };
+          } else if (goPDFContent) {
             const count = task.inputs.length === 1 ? pdf.open(task.inputs[0]) : 0;
             if (!count) {
               self.postMessage({ error: "invalidPDF" });
@@ -74,7 +78,7 @@ self.onmessage = async ({ data: task }) => {
             try {
               const reply = exportImages
                 ? await exportPDFImages(pdf, task.inputs, directImage ? { ...options.export, Kind: directImage } : options.export)
-                : extractPDFText(pdf, task.inputs, options.tool === "search-pdf");
+                : extractPDFText(pdf, task.inputs);
               self.postMessage(reply, [reply.result]);
             } catch (error) {
               if (!error.code) console.error(error);
@@ -104,8 +108,8 @@ self.onmessage = async ({ data: task }) => {
       return response.arrayBuffer();
     }
 
-    if (options.tool === "ocr-pdf" || options.tool === "detect-pdf-tables") {
-      const language = options.ocrLanguage || (options.tool === "detect-pdf-tables" ? "chi_sim+eng" : "");
+    if (lazyOCR || options.tool === "ocr-pdf") {
+      const language = options.ocrLanguage || (lazyOCR ? "chi_sim+eng" : "");
       if (!["eng", "chi_sim", "chi_sim+eng"].includes(language)) {
         self.postMessage({ error: "invalidOptions" });
         return;
@@ -120,7 +124,7 @@ self.onmessage = async ({ data: task }) => {
         if (!wasm.ok) throw new Error(`HTTP ${wasm.status}`);
         return initializePDFOCR(wasm, language, eng, chi);
       };
-      if (options.tool === "detect-pdf-tables") {
+      if (lazyOCR) {
         self.openPDFOCR = async () => {
           try {
             return await initialize();

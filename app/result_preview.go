@@ -25,7 +25,7 @@ func (e *editor) loadResultPreview(out *output) {
 	if prior := e.resultPreview.GetUntracked(); prior != nil {
 		prior.stop()
 	}
-	e.resultPreview.Set(newPreviewSession(e, out.previewFile(), out))
+	e.resultPreview.Set(newPreviewSession(e, out.previewFile(), out, 1))
 	e.showResult.Set(true)
 }
 

@@ -13,9 +13,11 @@ async function browserPDFium(module, { useCanvas = true } = {}) {
 
   let pdf;
   let source;
+  let access;
   let document;
   let needsForm;
   let form;
+  let formInfo;
   let pages;
 
   const memory = () => new DataView(pdf.memory.buffer);
@@ -110,11 +112,12 @@ async function browserPDFium(module, { useCanvas = true } = {}) {
         throw Object.assign(new Error("Image exceeds the render limit"), { code: "imageTooLarge" });
       }
       if (needsForm && !form) {
-        const info = pdf.FPDF_FORMFILLINFO_Create();
-        if (!info) throw new Error("Could not allocate PDF form info");
-        form = pdf.FPDFDOC_InitFormFillEnvironment(document, info);
+        formInfo = pdf.FPDF_FORMFILLINFO_Create();
+        if (!formInfo) throw new Error("Could not allocate PDF form info");
+        form = pdf.FPDFDOC_InitFormFillEnvironment(document, formInfo);
         if (!form) {
-          pdf.free(info);
+          pdf.free(formInfo);
+          formInfo = undefined;
           throw new Error("Could not open PDF form");
         }
       }
@@ -141,18 +144,33 @@ async function browserPDFium(module, { useCanvas = true } = {}) {
     }
   }
 
+  function close() {
+    if (form) pdf.FPDFDOC_ExitFormFillEnvironment(form);
+    if (formInfo) pdf.free(formInfo);
+    if (document) pdf.FPDF_CloseDocument(document);
+    if (access) pdf.free(access);
+    source = access = document = form = formInfo = undefined;
+    pages = 0;
+    needsForm = false;
+  }
+
   return {
     open(input) {
+      close();
       if (input.byteLength === 0 || input.byteLength > 0xffffffff) return 0;
       source = new Uint8Array(input);
-      const access = pdf.FPDF_FILEACCESS_Create(source.byteLength, 0);
+      access = pdf.FPDF_FILEACCESS_Create(source.byteLength, 0);
       if (!access) throw new Error("Could not allocate PDF file access");
       document = pdf.FPDF_LoadCustomDocument(access, 0);
-      if (!document || pdf.FPDF_GetSecurityHandlerRevision(document) !== -1) return 0;
+      if (!document || pdf.FPDF_GetSecurityHandlerRevision(document) !== -1) {
+        close();
+        return 0;
+      }
       pages = pdf.FPDF_GetPageCount(document);
       needsForm = pages > 0 && pdf.FPDF_GetFormType(document) !== 0;
       return pages;
     },
+    close,
 
     text(number) {
       const page = pdf.FPDF_LoadPage(document, number - 1);

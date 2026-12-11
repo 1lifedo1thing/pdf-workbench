@@ -12,6 +12,7 @@ import (
 	"io"
 	"math"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/pdfcpu/pdfcpu/pkg/api"
 	"github.com/pdfcpu/pdfcpu/pkg/filter"
@@ -21,6 +22,7 @@ import (
 
 	"pdfworkbench/internal/document/failure"
 	"pdfworkbench/internal/document/request"
+	"pdfworkbench/internal/ocr"
 )
 
 type contentDocument interface {
@@ -59,6 +61,12 @@ func exportText(ctx context.Context, task request.Task, dst io.Writer, module []
 	var indexed []string
 	var found bool
 	bytesRead := 0
+	var engine ocr.Engine
+	defer func() {
+		if engine != nil {
+			engine.Close()
+		}
+	}()
 	for page := 1; page <= doc.PageCount(); page++ {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -67,6 +75,39 @@ func exportText(ctx context.Context, task request.Task, dst io.Writer, module []
 		if err != nil {
 			return err
 		}
+		if task.Tool == request.SearchPDF && utf8.RuneCountInString(strings.TrimSpace(text)) < 30 {
+			if engine == nil {
+				language := task.OCRLanguage
+				if language == "" {
+					language = "chi_sim+eng"
+				}
+				engine, err = ocr.Open(ctx, language)
+				if err != nil {
+					return fmt.Errorf("%w: %w", failure.OCRUnavailable, err)
+				}
+			}
+			const dpi = 200
+			err = doc.WithPixels(ctx, page, dpi, func(pixels image.Image) error {
+				bounds := pixels.Bounds()
+				gray := image.NewGray(image.Rect(0, 0, bounds.Dx(), bounds.Dy()))
+				draw.Draw(gray, gray.Bounds(), pixels, bounds.Min, draw.Src)
+				recognized, err := ocr.RecognizeBest(ctx, engine, gray, dpi)
+				if err != nil {
+					return err
+				}
+				var words []string
+				for _, word := range readOCRWords(recognized.TSV, gray.Rect.Dx(), gray.Rect.Dy()) {
+					words = append(words, word.text)
+				}
+				if len(words) > 0 {
+					text = strings.Join(words, " ")
+				}
+				return nil
+			})
+			if err != nil {
+				return err
+			}
+		}
 		found = found || strings.TrimSpace(text) != ""
 		if task.Tool == request.SearchPDF {
 			bytesRead += len(text)
@@ -74,6 +115,9 @@ func exportText(ctx context.Context, task request.Task, dst io.Writer, module []
 				return failure.ImageTooLarge
 			}
 			indexed = append(indexed, text)
+			if task.Progress != nil {
+				task.Progress(page, doc.PageCount())
+			}
 			continue
 		}
 		if page > 1 {
